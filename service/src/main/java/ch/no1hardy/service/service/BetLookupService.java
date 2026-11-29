@@ -24,19 +24,19 @@ class BetLookupService implements BetLookup {
 
     @Override
     public Map<String, PlacedBet> getBetsByGameId(String userId, Collection<String> gameIds) {
-        return repository.findAllByUser_IdAndGameIdIn(userId, gameIds).stream()
+        return repository.findAllByUserIdAndGameIdIn(userId, gameIds).stream()
                 .map(Bet::toPlacedBet)
                 .collect(Collectors.toMap(PlacedBet::gameId, Function.identity(), (first, second) -> first));
     }
 
     @Override
     public int countActiveBets(String userId) {
-        return (int) repository.findAllByUser_Id(userId).stream().filter(Bet::isActive).count();
+        return (int) repository.findAllByUserId(userId).stream().filter(Bet::isActive).count();
     }
 
     @Override
     public JokerQuota getJokerQuota(Optional<String> userId) {
-        List<Bet> bets = userId.map(repository::findAllByUser_Id).orElse(List.of());
+        List<Bet> bets = userId.map(repository::findAllByUserId).orElse(List.of());
         return new JokerQuota(
                 userHelper.getRemainingDoubleJokers(bets),
                 userHelper.getRemainingTripleJokers(bets),

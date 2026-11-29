@@ -4,13 +4,11 @@ import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.game.PlacedBet;
 import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
-import ch.no1hardy.service.model.user.User;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -28,8 +26,7 @@ public class Bet extends BaseEntity {
     private Integer joker;
 
     @NotNull
-    @ManyToOne
-    private User user;
+    private String userId;
 
     @NotNull
     private String gameId;
@@ -53,7 +50,7 @@ public class Bet extends BaseEntity {
     }
 
     public BetInfo toInfo() {
-        return new BetInfo(getId(), user.getId(), gameId, scoreline, joker);
+        return new BetInfo(getId(), userId, gameId, scoreline, joker);
     }
 
     public PlacedBet toPlacedBet() {

@@ -17,15 +17,15 @@ public interface BetRepository extends ListCrudRepository<Bet, String> {
     }
 
     @Query("""
-            SELECT b.user.id AS userId, CAST(COALESCE(SUM(b.points), 0) AS Integer) AS points
-            FROM Bet b WHERE b.user.id IN :userIds GROUP BY b.user.id""")
+            SELECT b.userId AS userId, CAST(COALESCE(SUM(b.points), 0) AS Integer) AS points
+            FROM Bet b WHERE b.userId IN :userIds GROUP BY b.userId""")
     List<PointsSum> sumPointsByUser(@Param("userIds") Collection<String> userIds);
 
-    List<Bet> findAllByUser_IdInAndDeletedAtIsNull(Collection<String> userIds);
+    List<Bet> findAllByUserIdInAndDeletedAtIsNull(Collection<String> userIds);
 
-    List<Bet> findAllByUser_Id(String userId);
+    List<Bet> findAllByUserId(String userId);
 
-    List<Bet> findAllByUser_IdAndGameIdIn(String userId, Collection<String> gameIds);
+    List<Bet> findAllByUserIdAndGameIdIn(String userId, Collection<String> gameIds);
 
     List<Bet> findAllByGameId(String gameId);
 }

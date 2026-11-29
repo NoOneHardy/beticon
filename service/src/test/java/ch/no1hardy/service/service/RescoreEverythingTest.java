@@ -114,7 +114,7 @@ public class RescoreEverythingTest {
 
     private Bet createBet(User user, Game game, int home, int guest, int joker) {
         Bet bet = new Bet();
-        bet.setUser(user);
+        bet.setUserId(user.getId());
         bet.setGameId(game.getId());
         bet.setScoreline(new Scoreline(home, guest));
         bet.setJoker(joker);

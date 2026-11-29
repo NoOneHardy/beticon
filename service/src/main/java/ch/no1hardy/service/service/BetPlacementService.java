@@ -14,7 +14,7 @@ import ch.no1hardy.service.game.GroupRes;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
 import ch.no1hardy.service.game.GameInfo;
-import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.shared.helper.DateHelper;
 import lombok.AllArgsConstructor;
@@ -29,7 +29,7 @@ import java.util.Set;
 public class BetPlacementService {
     private final GameLookup gameLookup;
     private final BetRepository betRepository;
-    private final CurrentUserService currentUserService;
+    private final AuthService authService;
     private final GameService gameService;
     private final GroupService groupService;
 
@@ -60,7 +60,7 @@ public class BetPlacementService {
 
     private void placeBet(String id, BetReq dto) {
         Optional<GameInfo> found = gameLookup.findGame(id);
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        String userId = authService.getLoggedInUserId().orElseThrow(NotLoggedInException::new);
         GameInfo game = found.orElseThrow(
                 () -> new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden")
         );
@@ -79,14 +79,14 @@ public class BetPlacementService {
 
         if (game.result().isPresent() || !isValid(dto)) return;
 
-        betRepository.findAllByUser_IdAndGameIdIn(user.getId(), List.of(id)).stream()
+        betRepository.findAllByUserIdAndGameIdIn(userId, List.of(id)).stream()
                 .findFirst()
                 .ifPresent(betRepository::delete);
         if (scoreline.isEmpty()) return;
 
         Bet bet = new Bet();
         bet.setGameId(id);
-        bet.setUser(user);
+        bet.setUserId(userId);
         bet.setScoreline(scoreline.get());
         bet.setJoker(Joker.of(dto.joker()).orElseThrow().multiplier());
         betRepository.save(bet);
