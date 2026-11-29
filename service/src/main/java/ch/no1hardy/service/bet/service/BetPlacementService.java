@@ -19,6 +19,7 @@ import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.shared.helper.DateHelper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,12 +34,14 @@ public class BetPlacementService {
     private final GameService gameService;
     private final GroupService groupService;
 
+    @Transactional
     public BetGameRes uploadBet(String id, BetReq dto)
             throws BetPlaceException, NotFoundException, NotLoggedInException {
         placeBet(id, dto);
         return gameService.getGame(id);
     }
 
+    @Transactional
     public GroupRes updateBets(String id, List<BetReq> bets) {
         Set<String> gameIds = groupService.getActiveGameIds(id);
 
