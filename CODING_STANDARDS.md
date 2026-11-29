@@ -27,7 +27,7 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
   - `domain`: value records and the rules of the concept
   - `config`: `@Configuration` classes
 - Ask the user before adding a folder that isn't listed here. `shared` is sorted by topic instead (`error`, `persistence`, `mapping`, `helper`, ADR 0002).
-- Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway saves nothing (ADR 0003).
+- Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway saves nothing (ADR 0003). A use case that writes nothing to the database, such as one that only stores a file, has none.
 - One controller per concept, in the module that owns it. Admin is a role, not a concept: an admin endpoint lives in the module that owns what it changes.
 - Business logic lives in service classes and `domain`, not controllers.
 - API contracts expose DTOs, mapped from entities with MapStruct.
