@@ -1,7 +1,7 @@
 #!/bin/sh
 # Forward the hook payload to `graphify hook-guard search` only for searches over files: the Grep tool, or a Bash
 # command that starts rg/ag/ack/find/git grep or a recursive grep. A grep reading a pipe filters command output, so
-# segments after a single `|` are skipped; tests live in graphify-search-guard.test.sh.
+# segments after a single `|` are skipped.
 is_file_search() {
   printf '%s\n' "$1" | awk '{ gsub(/\|\||&&|;|\$\(|`|\(/, "\nS "); gsub(/\|/, "\nP "); print "S " $0 }' | awk '
     /^S / {
@@ -29,4 +29,4 @@ run=0
 [ "$tool" = "Grep" ] && run=1
 [ "$tool" = "Bash" ] && is_file_search "$cmd" && run=1
 [ "$run" = 1 ] || exit 0
-printf '%s' "$input" | "${GRAPHIFY_BIN:-/home/no1hardy/.local/bin/graphify}" hook-guard search
+printf '%s' "$input" | /home/no1hardy/.local/bin/graphify hook-guard search
