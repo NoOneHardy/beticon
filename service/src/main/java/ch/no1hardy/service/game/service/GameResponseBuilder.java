@@ -41,6 +41,7 @@ public class GameResponseBuilder {
     }
 
     public List<BetGameRes> toDto(List<Game> games) {
+        requireLoggedInUserId();
         return gameMapper.toDto(games, loadData(games));
     }
 
@@ -66,8 +67,11 @@ public class GameResponseBuilder {
     private Map<String, PlacedBet> loadBets(List<Game> games) {
         if (games.isEmpty()) return Map.of();
 
-        String userId = authService.getLoggedInUserId().orElseThrow(NotLoggedInException::new);
-        return betLookup.getBetsByGameId(userId, games.stream().map(Game::getId).toList());
+        return betLookup.getBetsByGameId(requireLoggedInUserId(), games.stream().map(Game::getId).toList());
+    }
+
+    private String requireLoggedInUserId() {
+        return authService.getLoggedInUserId().orElseThrow(NotLoggedInException::new);
     }
 
     private GameTeams loadTeams(List<Game> games) {

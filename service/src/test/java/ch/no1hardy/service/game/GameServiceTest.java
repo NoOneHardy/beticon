@@ -282,6 +282,7 @@ public class GameServiceTest extends GameModuleTestBase {
     @Test
     @DisplayName("getRecentResults() - should return empty list when no games are available")
     void recentResultsNoGames() {
+        SecurityHelper.mockUserLogin(authService, "user-1");
         when(repository.findAll()).thenReturn(List.of());
         List<BetGameRes> result = service.getRecentResults();
         assertEquals(0, result.size());

@@ -162,11 +162,17 @@ class GameBetDataTest {
     }
 
     @Test
-    @DisplayName("list(), getGame(String), getGroup(String) - should fail without a login as soon as there is a game")
+    @DisplayName("list() - should fail without a login even if there are no games")
+    void failsWithoutLoginAndGames() {
+        SecurityHelper.mockNoLogin(authService);
+
+        assertThatThrownBy(() -> gameService.list()).isExactlyInstanceOf(NotLoggedInException.class);
+    }
+
+    @Test
+    @DisplayName("list(), getGame(String), getGroup(String) - should fail without a login when there is a game")
     void failsWithoutLogin() {
         SecurityHelper.mockNoLogin(authService);
-        assertThat(gameService.list()).isEmpty();
-
         insertGame("g1", "a", null);
 
         assertThatThrownBy(() -> gameService.list()).isExactlyInstanceOf(NotLoggedInException.class);
