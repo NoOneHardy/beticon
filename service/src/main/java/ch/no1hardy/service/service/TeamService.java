@@ -1,7 +1,7 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.exception.MissingRequestBodyException;
-import ch.no1hardy.service.exception.MissingRequestPropertyException;
+import ch.no1hardy.service.shared.error.MissingRequestBodyException;
+import ch.no1hardy.service.shared.error.MissingRequestPropertyException;
 import ch.no1hardy.service.front.team.TeamReq;
 import ch.no1hardy.service.front.team.TeamRes;
 import ch.no1hardy.service.mapper.TeamMapperImpl;

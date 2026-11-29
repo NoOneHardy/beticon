@@ -1,6 +1,5 @@
-package ch.no1hardy.service.exception;
+package ch.no1hardy.service.shared.error;
 
-import ch.no1hardy.service.shared.error.ApiException;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.http.HttpStatus;
