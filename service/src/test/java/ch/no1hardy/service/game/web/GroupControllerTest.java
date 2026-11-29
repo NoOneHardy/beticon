@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import ch.no1hardy.service.game.BetGameRes;
 import org.springframework.test.web.servlet.RequestBuilder;
 import ch.no1hardy.service.ApiTestBase;
+import ch.no1hardy.service.exception.BetPlaceException;
 import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.game.GroupRes;
 import ch.no1hardy.service.game.JokerQuota;
@@ -324,5 +325,18 @@ public class GroupControllerTest extends ApiTestBase {
     @DisplayName("PUT /group/{id}/results - refuses a user who is not an admin")
     void refusesResultsForUser() throws Exception {
         assertRefused(updateResults());
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("PUT /group/{id}/bets - answers a game that has started with a bad request")
+    void answersToBetsOnStartedGame() throws Exception {
+        when(betService.updateBets(any(), any())).thenThrow(new BetPlaceException("started", "Bereits begonnen"));
+
+        mockMvc.perform(updateBets())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("started"))
+                .andExpect(jsonPath("$.displayMessage").value("Bereits begonnen"))
+                .andExpect(jsonPath("$.status").value(400));
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.ApiTestBase;
+import ch.no1hardy.service.exception.BetPlaceException;
 import ch.no1hardy.service.front.game.BetReq;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -297,5 +298,28 @@ public class GameControllerTest extends ApiTestBase {
     @DisplayName("PUT /game/{id}/bet - refuses a visitor who is not logged in")
     void refusesBetWithoutLogin() throws Exception {
         assertRefused(uploadBet());
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("PUT /game/{id}/bet - answers a game that has started with a bad request")
+    void answersToBetOnStartedGame() throws Exception {
+        when(betService.uploadBet(any(), any())).thenThrow(new BetPlaceException("started", "Bereits begonnen"));
+
+        mockMvc.perform(uploadBet())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("started"))
+                .andExpect(jsonPath("$.displayMessage").value("Bereits begonnen"))
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("PUT /game/{id}/bet - takes missing values as null")
+    void parsesIncompleteBetRequest() throws Exception {
+        mockMvc.perform(put("/game/game-1/bet").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk());
+
+        verify(betService).uploadBet("game-1", new BetReq(null, null, null, null));
     }
 }
