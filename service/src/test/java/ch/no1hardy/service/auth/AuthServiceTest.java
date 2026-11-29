@@ -55,21 +55,21 @@ public class AuthServiceTest {
 
     @Test
     @DisplayName("Optional<String> getLoggedInUserId() - should return empty when no user is logged in")
-    void getLoggedInUser01() {
+    void getLoggedInUserId01() {
         when(securityContext.getAuthentication()).thenReturn(null);
         assertTrue(authService.getLoggedInUserId().isEmpty());
     }
 
     @Test
     @DisplayName("Optional<String> getLoggedInUserId() - should return empty when no user is logged in")
-    void getLoggedInUser02() {
+    void getLoggedInUserId02() {
         when(authentication.getPrincipal()).thenReturn("anonymousUser");
         assertTrue(authService.getLoggedInUserId().isEmpty());
     }
 
     @Test
     @DisplayName("Optional<String> getLoggedInUserId() - should return the user id if user is logged in")
-    void getLoggedInUser03() {
+    void getLoggedInUserId03() {
         AuthenticatedUser user = new AuthenticatedUser(new Credentials("test-user-id", "hash", "USER"));
         when(authentication.getPrincipal()).thenReturn(user);
 

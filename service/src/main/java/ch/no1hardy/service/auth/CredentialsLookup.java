@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface CredentialsLookup {
     /**
-     * @throws ApiException the owning module's not-found error, which the authentication filter answers with
+     * @throws ApiException the owning module's not-found error, if there is no such user
      */
     Credentials getCredentials(String userId) throws ApiException;
 

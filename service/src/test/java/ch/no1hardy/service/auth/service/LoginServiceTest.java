@@ -34,7 +34,6 @@ class LoginServiceTest {
     @MockitoBean
     private LoginHooks loginHooks;
 
-    /** ServiceApplication initialises the storage on startup. */
     @MockitoBean
     private StorageService storageService;
 

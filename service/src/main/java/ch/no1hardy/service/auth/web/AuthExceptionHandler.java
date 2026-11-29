@@ -55,7 +55,7 @@ public class AuthExceptionHandler {
     }
 
     @ExceptionHandler(ExpiredJwtException.class)
-    public ResponseEntity<ApiError> handleExpiredEntity(ExpiredJwtException ex) {
+    public ResponseEntity<ApiError> handleExpiredJwtException(ExpiredJwtException ex) {
         return ResponseEntity.status(403)
                 .body(new ApiError(ex.getMessage(), "Die Session ist abgelaufen", 403, LocalDateTime.now()));
     }
