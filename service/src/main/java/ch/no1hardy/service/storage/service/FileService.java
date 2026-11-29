@@ -1,6 +1,6 @@
 package ch.no1hardy.service.storage.service;
 
-import ch.no1hardy.service.storage.StorageException;
+import ch.no1hardy.service.storage.domain.StorageException;
 import ch.no1hardy.service.storage.config.StorageProperties;
 import ch.no1hardy.service.storage.StorageService;
 import org.slf4j.Logger;

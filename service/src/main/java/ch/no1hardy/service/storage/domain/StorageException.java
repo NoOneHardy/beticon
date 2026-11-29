@@ -1,4 +1,4 @@
-package ch.no1hardy.service.storage;
+package ch.no1hardy.service.storage.domain;
 
 import ch.no1hardy.service.shared.error.ApiException;
 import lombok.Data;

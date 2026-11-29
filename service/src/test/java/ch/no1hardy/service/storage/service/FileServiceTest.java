@@ -1,6 +1,6 @@
 package ch.no1hardy.service.storage.service;
 
-import ch.no1hardy.service.storage.StorageException;
+import ch.no1hardy.service.storage.domain.StorageException;
 import ch.no1hardy.service.storage.config.StorageProperties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
