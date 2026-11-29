@@ -15,6 +15,10 @@ Run from the repo root:
 
 A change to an entity mapping is done once `bootRun` starts against MySQL: `ddl-auto: validate` checks the entities there, while the tests only check them on H2. It needs the MySQL container (`docker compose up -d mysql`). Stop it after the `Started ServiceApplication` line. It also applies the branch's migrations to the dev database, so prove a new migration on a throwaway container first.
 
+## Reading code
+
+Find the lines with `grep -n` first, then read those ranges. Read a whole file only when you change most of it.
+
 ## Configuration
 
 `application.yml` reads its settings from environment variables: `DATABASE_HOST`/`DATABASE_USER`/`DATABASE_PW`, `SECRET_KEY` (JWT), `SMTP_*`, and the optional `BASE_URL` (frontend URL used in email links), `JOKER_DOUBLE`, `JOKER_TRIPLE`. `bootRun` loads `service/.env` (copy it from `.env.example`) into its environment through the root `build.gradle.kts`. That parser keeps everything after the `=`, so the inline `# …` comments from `.env.example` have to be deleted, or they end up in the values. The `local` profile (`--args='--spring.profiles.active=local'`) points email links at http://localhost:26000 and fixes the Joker limits.
