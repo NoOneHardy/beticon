@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model.game;
+package ch.no1hardy.service.bet.persistence;
 
 import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.game.PlacedBet;
@@ -40,14 +40,6 @@ public class Bet extends BaseEntity {
     private Scoreline scoreline;
 
     private Integer points;
-
-    public Integer getScoreTeamHome() {
-        return scoreline == null ? null : scoreline.home();
-    }
-
-    public Integer getScoreTeamGuest() {
-        return scoreline == null ? null : scoreline.guest();
-    }
 
     public BetInfo toInfo() {
         return new BetInfo(getId(), userId, gameId, scoreline, joker);

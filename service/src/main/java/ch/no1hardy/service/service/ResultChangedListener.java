@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.bet.BetService;
+
 import ch.no1hardy.service.game.ResultChanged;
 import lombok.AllArgsConstructor;
 import org.springframework.context.event.EventListener;

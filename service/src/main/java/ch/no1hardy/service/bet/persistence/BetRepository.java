@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model.game;
+package ch.no1hardy.service.bet.persistence;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.ListCrudRepository;

@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.bet.BetService;
+
 import ch.no1hardy.service.game.GameLookup;
 import ch.no1hardy.service.game.PointsLookup;
 import ch.no1hardy.service.bet.BetInfo;

@@ -1,6 +1,5 @@
-package ch.no1hardy.service.model;
+package ch.no1hardy.service.bet.persistence;
 
-import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.game.Scoreline;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;

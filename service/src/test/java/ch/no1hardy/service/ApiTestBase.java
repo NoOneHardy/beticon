@@ -2,7 +2,7 @@ package ch.no1hardy.service;
 
 import ch.no1hardy.service.service.AdminService;
 import ch.no1hardy.service.auth.AuthService;
-import ch.no1hardy.service.service.BetPlacementService;
+import ch.no1hardy.service.bet.service.BetPlacementService;
 import ch.no1hardy.service.service.DashboardService;
 import ch.no1hardy.service.config.ApiResponseAdvice;
 import ch.no1hardy.service.auth.config.SecurityConfiguration;

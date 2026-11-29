@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.game;
+package ch.no1hardy.service.bet.web;
 
 public record BetReq(
         String game,

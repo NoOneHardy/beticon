@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.bet.BetService;
+
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.mapper.PointsChangeMapper;

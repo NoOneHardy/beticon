@@ -1,12 +1,14 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.bet.service.BetPlacementService;
+
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.auth.SecurityHelper;
-import ch.no1hardy.service.exception.BetPlaceException;
+import ch.no1hardy.service.bet.domain.BetPlaceException;
 import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.shared.error.NotFoundException;
-import ch.no1hardy.service.front.game.BetReq;
+import ch.no1hardy.service.bet.web.BetReq;
 import ch.no1hardy.service.game.web.BetRes;
 import ch.no1hardy.service.game.GroupRes;
 import jakarta.persistence.EntityManager;

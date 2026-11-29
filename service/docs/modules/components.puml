@@ -33,7 +33,9 @@ Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplic
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Team, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
-Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Game, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Auth, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)

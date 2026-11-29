@@ -2,12 +2,8 @@ package ch.no1hardy.service.game.web;
 
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import java.time.LocalDateTime;
-import ch.no1hardy.service.game.BetGameRes;
 import org.springframework.test.web.servlet.RequestBuilder;
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.exception.BetPlaceException;
-import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.game.GroupRes;
 import ch.no1hardy.service.game.JokerQuota;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +14,8 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import java.util.List;
 
+import static ch.no1hardy.service.game.web.GameResponses.GROUP_JSON;
+import static ch.no1hardy.service.game.web.GameResponses.group;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -84,37 +82,6 @@ public class GroupControllerTest extends ApiTestBase {
     }
 
     @Test
-    @WithMockUser
-    @DisplayName("PUT /group/{id}/bets - parses the list of bets sent by the group view")
-    void parsesBetListRequest() throws Exception {
-        mockMvc.perform(
-                put("/group/group-a/bets")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                [
-                                  {"game": "game-1", "scoreTeamHome": 1, "scoreTeamGuest": 1, "joker": 3},
-                                  {"game": "game-2", "scoreTeamHome": null, "scoreTeamGuest": null, "joker": 1}
-                                ]
-                                """)
-        )
-                .andExpect(status().isOk());
-
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<BetReq>> captor = ArgumentCaptor.forClass(List.class);
-        verify(betPlacementService).updateBets(eq("group-a"), captor.capture());
-        List<BetReq> forwarded = captor.getValue();
-        assertEquals(2, forwarded.size());
-        assertEquals("game-1", forwarded.get(0).game());
-        assertEquals(1, forwarded.get(0).scoreTeamHome());
-        assertEquals(1, forwarded.get(0).scoreTeamGuest());
-        assertEquals(3, forwarded.get(0).joker());
-        assertEquals("game-2", forwarded.get(1).game());
-        assertNull(forwarded.get(1).scoreTeamHome());
-        assertNull(forwarded.get(1).scoreTeamGuest());
-        assertEquals(1, forwarded.get(1).joker());
-    }
-
-    @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /group/{id}/results - parses the list of results sent by the group view")
     void parsesResultListRequest() throws Exception {
@@ -137,54 +104,12 @@ public class GroupControllerTest extends ApiTestBase {
         assertEquals(2, forwarded.getFirst().scoreTeamGuest());
     }
 
-    private static final String GROUP_JSON = """
-            {
-              "id": "group-a",
-              "name": "Gruppe A",
-              "percentage": 50.0,
-              "percentageResult": 25.0,
-              "lastSavedAt": "2026-06-10T10:00:00",
-              "lastSavedAtResult": "2026-06-12T10:00:00",
-              "jokerQuota": {
-                "remainingDoubleJokers": 2, "remainingTripleJokers": 1, "doubleJokerLimit": 10, "tripleJokerLimit": 6
-              },
-              "games": [{
-                "id": "game-1", "timestamp": "2026-06-11T18:00:00", "teamHome": null, "teamGuest": null,
-                "result": null, "bet": null, "groupId": "group-a", "groupName": "Gruppe A"
-              }],
-              "isKnockout": true
-            }
-            """;
-
-    private static GroupRes group() {
-        return new GroupRes(
-                "group-a",
-                "Gruppe A",
-                50.0,
-                25.0,
-                LocalDateTime.of(2026, 6, 10, 10, 0),
-                LocalDateTime.of(2026, 6, 12, 10, 0),
-                new JokerQuota(2, 1, 10, 6),
-                List.of(
-                        new BetGameRes(
-                                "game-1", LocalDateTime.of(2026, 6, 11, 18, 0), null, null, null, null, "group-a",
-                                "Gruppe A"
-                        )
-                ),
-                true
-        );
-    }
-
     private MockHttpServletRequestBuilder createGroup() {
         return post("/group")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"name": "Gruppe A", "isKnockout": true, "order": 3, "thumbnail": "final.png"}
                         """);
-    }
-
-    private MockHttpServletRequestBuilder updateBets() {
-        return put("/group/group-a/bets").contentType(MediaType.APPLICATION_JSON).content("[]");
     }
 
     private MockHttpServletRequestBuilder updateResults() {
@@ -204,7 +129,7 @@ public class GroupControllerTest extends ApiTestBase {
     private void assertRefused(RequestBuilder request) throws Exception {
         mockMvc.perform(request).andExpect(status().isForbidden());
 
-        verifyNoInteractions(groupService, betPlacementService);
+        verifyNoInteractions(groupService);
     }
 
     @Test
@@ -297,21 +222,6 @@ public class GroupControllerTest extends ApiTestBase {
     }
 
     @Test
-    @WithMockUser
-    @DisplayName("PUT /group/{id}/bets - answers with the group")
-    void answersToBets() throws Exception {
-        when(betPlacementService.updateBets(any(), any())).thenReturn(group());
-
-        assertAnswersWithGroup(updateBets());
-    }
-
-    @Test
-    @DisplayName("PUT /group/{id}/bets - refuses a visitor who is not logged in")
-    void refusesBetsWithoutLogin() throws Exception {
-        assertRefused(updateBets());
-    }
-
-    @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /group/{id}/results - answers with the group")
     void answersToResults() throws Exception {
@@ -325,19 +235,5 @@ public class GroupControllerTest extends ApiTestBase {
     @DisplayName("PUT /group/{id}/results - refuses a user who is not an admin")
     void refusesResultsForUser() throws Exception {
         assertRefused(updateResults());
-    }
-
-    @Test
-    @WithMockUser
-    @DisplayName("PUT /group/{id}/bets - answers a game that has started with a bad request")
-    void answersToBetsOnStartedGame() throws Exception {
-        when(betPlacementService.updateBets(any(), any()))
-                .thenThrow(new BetPlaceException("started", "Bereits begonnen"));
-
-        mockMvc.perform(updateBets())
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("started"))
-                .andExpect(jsonPath("$.displayMessage").value("Bereits begonnen"))
-                .andExpect(jsonPath("$.status").value(400));
     }
 }

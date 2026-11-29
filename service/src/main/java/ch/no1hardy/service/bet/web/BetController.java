@@ -1,9 +1,8 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.bet.web;
 
 import ch.no1hardy.service.game.BetGameRes;
-import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.game.GroupRes;
-import ch.no1hardy.service.service.BetPlacementService;
+import ch.no1hardy.service.bet.service.BetPlacementService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;

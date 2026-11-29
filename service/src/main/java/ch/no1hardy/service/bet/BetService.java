@@ -1,8 +1,7 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.bet;
 
-import ch.no1hardy.service.bet.BetInfo;
-import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.BetRepository;
+import ch.no1hardy.service.bet.persistence.Bet;
+import ch.no1hardy.service.bet.persistence.BetRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

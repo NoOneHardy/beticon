@@ -2,15 +2,12 @@ package ch.no1hardy.service.game.web;
 
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import ch.no1hardy.service.team.TeamRes;
 import java.util.List;
 import ch.no1hardy.service.game.BetGameRes;
 import org.springframework.test.web.servlet.RequestBuilder;
 import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.exception.BetPlaceException;
-import ch.no1hardy.service.front.game.BetReq;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -19,6 +16,8 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import java.time.LocalDateTime;
 
+import static ch.no1hardy.service.game.web.GameResponses.GAME_JSON;
+import static ch.no1hardy.service.game.web.GameResponses.game;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -33,55 +32,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class GameControllerTest extends ApiTestBase {
-    private static final String GAME_JSON = """
-            {
-              "id": "game-1",
-              "timestamp": "2026-06-11T18:00:00",
-              "teamHome": {
-                "id": "sui", "name": "Schweiz", "shortName": "SUI", "flag": "sui.png",
-                "previousGames": [{
-                  "id": "game-0",
-                  "teamHome": {"id": "sui", "name": "Schweiz", "shortName": "SUI", "flag": "sui.png"},
-                  "teamGuest": {"id": "ger", "name": "Deutschland", "shortName": "GER", "flag": "ger.png"},
-                  "result": {"id": "result-0", "gameId": null, "scoreTeamHome": 3, "scoreTeamGuest": 0},
-                  "group": "Gruppe A"
-                }]
-              },
-              "teamGuest": {
-                "id": "ger", "name": "Deutschland", "shortName": "GER", "flag": "ger.png", "previousGames": []
-              },
-              "result": {"id": "result-1", "gameId": "game-1", "scoreTeamHome": 2, "scoreTeamGuest": 1},
-              "bet": {
-                "id": "bet-1", "gameId": "game-1", "scoreTeamHome": 1, "scoreTeamGuest": 0, "joker": 2,
-                "points": {
-                  "correctWinner": 5, "correctGoalsHome": null, "correctGoalsGuest": null, "correctGoalsTotal": null,
-                  "joker": 2, "total": 10
-                }
-              },
-              "groupId": "group-a",
-              "groupName": "Gruppe A"
-            }
-            """;
-
-    private static BetGameRes game() {
-        TeamRes sui = new TeamRes("sui", "Schweiz", "SUI", "sui.png");
-        TeamRes ger = new TeamRes("ger", "Deutschland", "GER", "ger.png");
-        ScoreRes previousResult = new ScoreRes("result-0", null, 3, 0);
-        PointsBreakdownRes points = new PointsBreakdownRes(5, null, null, null, 2, 10);
-        return new BetGameRes(
-                "game-1",
-                LocalDateTime.of(2026, 6, 11, 18, 0),
-                new ExtendedTeamRes(
-                        sui, List.of(new PreviousGameRes("game-0", sui, ger, previousResult, "Gruppe A"))
-                ),
-                new ExtendedTeamRes(ger, List.of()),
-                new ScoreRes("result-1", "game-1", 2, 1),
-                new BetRes("bet-1", "game-1", 1, 0, 2, points),
-                "group-a",
-                "Gruppe A"
-        );
-    }
-
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /game - parses the create game request sent by the admin frontend")
@@ -130,28 +80,6 @@ public class GameControllerTest extends ApiTestBase {
         assertEquals(1, forwarded.scoreTeamGuest());
     }
 
-    @Test
-    @WithMockUser
-    @DisplayName("PUT /game/{id}/bet - parses the bet request")
-    void parsesBetRequest() throws Exception {
-        mockMvc.perform(
-                put("/game/game-1/bet")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"game": "game-1", "scoreTeamHome": 0, "scoreTeamGuest": 3, "joker": 2}
-                                """)
-        )
-                .andExpect(status().isOk());
-
-        ArgumentCaptor<BetReq> captor = ArgumentCaptor.forClass(BetReq.class);
-        verify(betPlacementService).uploadBet(eq("game-1"), captor.capture());
-        BetReq forwarded = captor.getValue();
-        assertEquals("game-1", forwarded.game());
-        assertEquals(0, forwarded.scoreTeamHome());
-        assertEquals(3, forwarded.scoreTeamGuest());
-        assertEquals(2, forwarded.joker());
-    }
-
     private MockHttpServletRequestBuilder createGame() {
         return post("/game")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -168,14 +96,6 @@ public class GameControllerTest extends ApiTestBase {
                         """);
     }
 
-    private MockHttpServletRequestBuilder uploadBet() {
-        return put("/game/game-1/bet")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"game": "game-1", "scoreTeamHome": 1, "scoreTeamGuest": 0, "joker": 2}
-                        """);
-    }
-
     private void assertAnswersWithGame(RequestBuilder request) throws Exception {
         mockMvc.perform(request)
                 .andExpect(status().isOk())
@@ -189,7 +109,7 @@ public class GameControllerTest extends ApiTestBase {
     private void assertRefused(RequestBuilder request) throws Exception {
         mockMvc.perform(request).andExpect(status().isForbidden());
 
-        verifyNoInteractions(gameService, betPlacementService);
+        verifyNoInteractions(gameService);
     }
 
     @Test
@@ -283,44 +203,5 @@ public class GameControllerTest extends ApiTestBase {
     @DisplayName("PUT /game/{id}/result - refuses a user who is not an admin")
     void refusesResultForUser() throws Exception {
         assertRefused(uploadResult());
-    }
-
-    @Test
-    @WithMockUser
-    @DisplayName("PUT /game/{id}/bet - answers with the game")
-    void answersToBet() throws Exception {
-        when(betPlacementService.uploadBet(any(), any())).thenReturn(game());
-
-        assertAnswersWithGame(uploadBet());
-    }
-
-    @Test
-    @DisplayName("PUT /game/{id}/bet - refuses a visitor who is not logged in")
-    void refusesBetWithoutLogin() throws Exception {
-        assertRefused(uploadBet());
-    }
-
-    @Test
-    @WithMockUser
-    @DisplayName("PUT /game/{id}/bet - answers a game that has started with a bad request")
-    void answersToBetOnStartedGame() throws Exception {
-        when(betPlacementService.uploadBet(any(), any()))
-                .thenThrow(new BetPlaceException("started", "Bereits begonnen"));
-
-        mockMvc.perform(uploadBet())
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("started"))
-                .andExpect(jsonPath("$.displayMessage").value("Bereits begonnen"))
-                .andExpect(jsonPath("$.status").value(400));
-    }
-
-    @Test
-    @WithMockUser
-    @DisplayName("PUT /game/{id}/bet - takes missing values as null")
-    void parsesIncompleteBetRequest() throws Exception {
-        mockMvc.perform(put("/game/game-1/bet").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk());
-
-        verify(betPlacementService).uploadBet("game-1", new BetReq(null, null, null, null));
     }
 }

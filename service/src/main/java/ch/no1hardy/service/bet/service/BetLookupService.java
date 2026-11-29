@@ -1,10 +1,9 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.bet.service;
 
 import ch.no1hardy.service.game.BetLookup;
 import ch.no1hardy.service.game.JokerQuota;
-import ch.no1hardy.service.mapper.UserHelper;
-import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.BetRepository;
+import ch.no1hardy.service.bet.persistence.Bet;
+import ch.no1hardy.service.bet.persistence.BetRepository;
 import ch.no1hardy.service.game.PlacedBet;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 class BetLookupService implements BetLookup {
     private final BetRepository repository;
-    private final UserHelper userHelper;
+    private final JokerQuotaService jokerQuotaService;
 
     @Override
     public Map<String, PlacedBet> getBetsByGameId(String userId, Collection<String> gameIds) {
@@ -36,12 +35,6 @@ class BetLookupService implements BetLookup {
 
     @Override
     public JokerQuota getJokerQuota(Optional<String> userId) {
-        List<Bet> bets = userId.map(repository::findAllByUserId).orElse(List.of());
-        return new JokerQuota(
-                userHelper.getRemainingDoubleJokers(bets),
-                userHelper.getRemainingTripleJokers(bets),
-                userHelper.getDoubleJokerLimit(),
-                userHelper.getTripleJokerLimit()
-        );
+        return jokerQuotaService.getQuota(userId.map(repository::findAllByUserId).orElse(List.of()));
     }
 }
