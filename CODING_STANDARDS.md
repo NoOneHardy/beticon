@@ -46,8 +46,8 @@ The old layer packages are being drained: validation and derivation methods stil
 
 - A value rule is a value record that checks itself in its compact constructor (`Username`, `EmailAddress`). Input that is skipped instead of rejected goes through a factory that returns an `Optional`, e.g. a `Scoreline` built from the goals of a request.
 - The service builds the value records from the DTO. Whether invalid input is skipped or rejected is the use case's choice, and it must still be able to tell invalid from blank input: negative goals leave a Bet untouched, blank goals remove it.
-- `web` validates nothing: it deserializes and hands over. Request DTOs are plain data, without `validate*()`, `isValid()` or normalizing methods.
-- Explicit checks, no Bean Validation on requests. Bean Validation stays only as a persistence guard on entities and embeddables (`Scoreline`).
+- `web` validates nothing: it deserializes and hands over. Request DTOs are plain data, without `validate*()`, `isValid()` or normalizing methods. Defaults in the compact constructor are fine.
+- Explicit checks, no Bean Validation on requests. Bean Validation stays only as a persistence guard on entities and embeddables: `Scoreline` itself rejects missing and negative goals that way. Method and constructor parameters carry no `@NotNull`; those still there go when their code moves.
 - Entities keep their `String` fields: a value record such as `Username` is built to check, without a JPA converter.
 
 ### Records for immutable objects
