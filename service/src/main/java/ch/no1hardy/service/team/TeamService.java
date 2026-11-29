@@ -9,6 +9,7 @@ import ch.no1hardy.service.team.persistence.TeamRepository;
 import ch.no1hardy.service.storage.StorageService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collection;
@@ -39,6 +40,7 @@ public class TeamService {
         return repository.findAllById(ids).stream().collect(Collectors.toMap(Team::getId, mapper::toDto));
     }
 
+    @Transactional
     public TeamRes create(TeamReq dto) {
         if (dto == null) throw new MissingRequestBodyException();
 
