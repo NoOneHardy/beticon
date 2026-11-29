@@ -15,6 +15,6 @@ Every write use case is `@Transactional` at its entry point into the module, so 
 
 ## Consequences
 
-- `auth` sits at the bottom of the graph. It owns a `Credentials` record and a `CredentialsLookup` interface that `user` implements, and `getLoggedInUser()` returns the logged-in user's id or principal, not the `User` entity.
+- `auth` sits at the bottom of the graph. It owns a `Credentials` record and a `CredentialsLookup` interface that `user` implements, and `getLoggedInUserId()` returns the logged-in user's id, not the `User` entity.
 - `notification` owns the catalogue of notification types, the opt-out check and the `/preferences/notifications` endpoints. `preferences` stores per-user values by key without knowing what the keys mean.
 - Adding async or guaranteed delivery later means adding the event publication registry and its table, and accepting the change in timing.
