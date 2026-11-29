@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional
 class BetPlacementTest {
     @Autowired
-    private BetService service;
+    private BetPlacementService service;
     @Autowired
     private JdbcTemplate jdbcTemplate;
     @PersistenceContext

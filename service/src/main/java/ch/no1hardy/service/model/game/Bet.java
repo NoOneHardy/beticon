@@ -1,5 +1,6 @@
 package ch.no1hardy.service.model.game;
 
+import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.game.PlacedBet;
 import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
@@ -41,9 +42,6 @@ public class Bet extends BaseEntity {
     })
     private Scoreline scoreline;
 
-    /**
-     * The stored Points of this Bet. Null while the Game has no Result.
-     */
     private Integer points;
 
     public Integer getScoreTeamHome() {
@@ -54,8 +52,8 @@ public class Bet extends BaseEntity {
         return scoreline == null ? null : scoreline.guest();
     }
 
-    public PointsBreakdown score(Scoreline result) {
-        return Scoring.score(scoreline, result, joker);
+    public BetInfo toInfo() {
+        return new BetInfo(getId(), user.getId(), gameId, scoreline, joker);
     }
 
     public PlacedBet toPlacedBet() {

@@ -9,15 +9,15 @@ import ch.no1hardy.service.front.dashboard.Statistics;
 import ch.no1hardy.service.front.dashboard.UserSummary;
 import ch.no1hardy.service.front.home.HomeRes;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
-import ch.no1hardy.service.model.game.Bet;
+import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.model.game.PointsBreakdown;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserApplicationStatus;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -32,6 +32,7 @@ public class DashboardService {
     private final GameService gameService;
     private final LeaderboardService leaderboardService;
     private final GroupService groupService;
+    private final BetService betService;
     private final PointsBreakdownService pointsBreakdownService;
 
     /**
@@ -50,16 +51,13 @@ public class DashboardService {
         );
     }
 
-    /**
-     * Retrieves global statistics for all users.
-     * @return a GlobalStatistics object containing total points, exact bets, and wasted jokers
-     */
     public GlobalStatistics getGlobalStatistics() {
         List<User> users = userService.listRaw();
+        Collection<PointsBreakdown> breakdowns = getBreakdowns(users);
         return new GlobalStatistics(
                 users.stream().mapToInt(User::getPoints).sum(),
-                users.stream().mapToInt(this::getExactBets).sum(),
-                users.stream().mapToInt(this::getWastedJokers).sum()
+                count(breakdowns, PointsBreakdown::isExact),
+                count(breakdowns, PointsBreakdown::isWastedJoker)
         );
     }
 
@@ -97,38 +95,32 @@ public class DashboardService {
         return getStatistics(user);
     }
 
-    /**
-     * Calculates statistics for a specific user.
-     * @param user the user for whom to calculate statistics
-     * @return statistics for the specified user
-     */
-    public Statistics getStatistics(@NotNull User user) {
+    public Statistics getStatistics(User user) {
         return new Statistics(getTotalGoalsBet(user), getExactBets(user), getWastedJokers(user));
     }
 
-    /**
-     * Calculates the total number of goals bet by the user.
-     * @param user the user for whom to calculate total goals bet
-     * @return total number of goals bet by the user
-     */
-    public int getTotalGoalsBet(@NotNull User user) {
-        return user.getBets().stream()
-                .filter(Bet::isActive)
-                .mapToInt(bet -> bet.getScoreTeamHome() + bet.getScoreTeamGuest())
-                .sum();
+    public int getTotalGoalsBet(User user) {
+        return getActiveBets(List.of(user)).stream().mapToInt(bet -> bet.scoreline().total()).sum();
     }
 
-    public int getExactBets(@NotNull User user) {
-        return countBreakdowns(user, PointsBreakdown::isExact);
+    public int getExactBets(User user) {
+        return count(getBreakdowns(List.of(user)), PointsBreakdown::isExact);
     }
 
-    public int getWastedJokers(@NotNull User user) {
-        return countBreakdowns(user, PointsBreakdown::isWastedJoker);
+    public int getWastedJokers(User user) {
+        return count(getBreakdowns(List.of(user)), PointsBreakdown::isWastedJoker);
     }
 
-    private int countBreakdowns(User user, Predicate<PointsBreakdown> condition) {
-        List<Bet> bets = user.getBets().stream().filter(Bet::isActive).toList();
-        return (int) pointsBreakdownService.getBreakdownsByBetId(bets).values().stream().filter(condition).count();
+    private Collection<PointsBreakdown> getBreakdowns(List<User> users) {
+        return pointsBreakdownService.getBreakdownsByBetId(getActiveBets(users)).values();
+    }
+
+    private List<BetInfo> getActiveBets(List<User> users) {
+        return betService.getActiveBetsOfUsers(users.stream().map(User::getId).toList());
+    }
+
+    private int count(Collection<PointsBreakdown> breakdowns, Predicate<PointsBreakdown> condition) {
+        return (int) breakdowns.stream().filter(condition).count();
     }
 
     /**

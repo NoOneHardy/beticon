@@ -144,7 +144,7 @@ public class GameControllerTest extends ApiTestBase {
                 .andExpect(status().isOk());
 
         ArgumentCaptor<BetReq> captor = ArgumentCaptor.forClass(BetReq.class);
-        verify(betService).uploadBet(eq("game-1"), captor.capture());
+        verify(betPlacementService).uploadBet(eq("game-1"), captor.capture());
         BetReq forwarded = captor.getValue();
         assertEquals("game-1", forwarded.game());
         assertEquals(0, forwarded.scoreTeamHome());
@@ -189,7 +189,7 @@ public class GameControllerTest extends ApiTestBase {
     private void assertRefused(RequestBuilder request) throws Exception {
         mockMvc.perform(request).andExpect(status().isForbidden());
 
-        verifyNoInteractions(gameService, betService);
+        verifyNoInteractions(gameService, betPlacementService);
     }
 
     @Test
@@ -289,7 +289,7 @@ public class GameControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("PUT /game/{id}/bet - answers with the game")
     void answersToBet() throws Exception {
-        when(betService.uploadBet(any(), any())).thenReturn(game());
+        when(betPlacementService.uploadBet(any(), any())).thenReturn(game());
 
         assertAnswersWithGame(uploadBet());
     }
@@ -304,7 +304,8 @@ public class GameControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("PUT /game/{id}/bet - answers a game that has started with a bad request")
     void answersToBetOnStartedGame() throws Exception {
-        when(betService.uploadBet(any(), any())).thenThrow(new BetPlaceException("started", "Bereits begonnen"));
+        when(betPlacementService.uploadBet(any(), any()))
+                .thenThrow(new BetPlaceException("started", "Bereits begonnen"));
 
         mockMvc.perform(uploadBet())
                 .andExpect(status().isBadRequest())
@@ -320,6 +321,6 @@ public class GameControllerTest extends ApiTestBase {
         mockMvc.perform(put("/game/game-1/bet").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isOk());
 
-        verify(betService).uploadBet("game-1", new BetReq(null, null, null, null));
+        verify(betPlacementService).uploadBet("game-1", new BetReq(null, null, null, null));
     }
 }

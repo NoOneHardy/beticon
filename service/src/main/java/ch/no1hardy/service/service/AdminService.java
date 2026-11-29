@@ -4,7 +4,6 @@ import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.mapper.PointsChangeMapper;
 import ch.no1hardy.service.mapper.UserMapperImpl;
-import ch.no1hardy.service.model.game.BetRepository;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserApplicationStatus;
 import ch.no1hardy.service.model.user.UserRepository;
@@ -28,7 +27,7 @@ public class AdminService {
     private NotificationService notificationService;
     private UserMapperImpl userMapper;
     private UserRepository userRepository;
-    private BetRepository betRepository;
+    private BetService betService;
     private PointsService pointsService;
     private PointsChangeMapper pointsChangeMapper;
 
@@ -62,18 +61,13 @@ public class AdminService {
         return userMapper.toDto(userRepository.save(user));
     }
 
-    /**
-     * Rebuilds every Bet's Points and every user's total from Bets and Results (see ADR-0001).
-     *
-     * @return the users whose total changed, with the old and the new value
-     */
     @Transactional
     public List<PointsChangeRes> rescoreEverything() {
         List<User> users = userRepository.findAll();
         Map<String, Integer> oldTotals = new HashMap<>();
         users.forEach(user -> oldTotals.put(user.getId(), user.getPoints()));
 
-        pointsService.rescoreBets(betRepository.findAll());
+        pointsService.rescoreBets(betService.getAllBets());
         pointsService.recomputeTotals(users);
 
         List<PointsChangeRes> changes = users.stream()
