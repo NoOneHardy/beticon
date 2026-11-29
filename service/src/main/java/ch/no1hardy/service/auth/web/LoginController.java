@@ -3,7 +3,6 @@ package ch.no1hardy.service.auth.web;
 import ch.no1hardy.service.auth.LoginHooks;
 import ch.no1hardy.service.auth.service.JwtService;
 import ch.no1hardy.service.auth.service.LoginService;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -35,13 +34,7 @@ public class LoginController {
     @PostMapping("/log-out")
     public Boolean logout(HttpServletResponse response) {
         logger.info("POST /log-out");
-        Cookie cookie = new Cookie("jwt", null);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setPath("/");
-        cookie.setMaxAge(0);
-
-        response.addCookie(cookie);
+        response.addCookie(JwtService.expiredJwtCookie());
         return true;
     }
 }

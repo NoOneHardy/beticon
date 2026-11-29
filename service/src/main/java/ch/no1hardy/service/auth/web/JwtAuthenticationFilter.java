@@ -63,7 +63,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 try {
                     userDetails = this.userDetailsService.loadUserByUsername(id);
                 } catch (ApiException e) {
-                    clearCookie(response);
+                    response.addCookie(JwtService.expiredJwtCookie());
                     handlerExceptionResolver.resolveException(request, response, null, e);
                     return;
                 }
@@ -84,20 +84,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             filterChain.doFilter(request, response);
         } catch (ExpiredJwtException exception) {
-            clearCookie(response);
+            response.addCookie(JwtService.expiredJwtCookie());
             handlerExceptionResolver.resolveException(request, response, null, exception);
         } catch (Exception exception) {
             handlerExceptionResolver.resolveException(request, response, null, exception);
         }
-    }
-
-    private void clearCookie(HttpServletResponse response) {
-        Cookie cookie = new Cookie("jwt", null);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setPath("/");
-        cookie.setMaxAge(0);
-
-        response.addCookie(cookie);
     }
 }
