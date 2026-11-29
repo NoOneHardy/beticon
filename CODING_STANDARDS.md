@@ -99,6 +99,7 @@ The test tree mirrors the module structure. The old layer packages are being dra
   - Until the layer packages are gone, it sets `verifyAutomatically = false`: the automatic check doesn't know the ignore list of `ModularityTest`.
 - API tests extend the one shared `ApiTestBase` (`@WebMvcTest`, every module's services mocked), so they share one context. A mock a new API test needs is declared there. `ApiTestBase` lives in the root test package, the API tests in their module's `web`.
 - Test helpers follow the types they build: Game fixtures in `game`, Bet fixtures in `bet`, security helpers in `auth`, generic ones in `shared`. Fixtures refer to other modules by ID (ADR 0005).
+- A new test that crosses code not yet in a module goes into the layer package of that code, until a module ticket splits it.
 - Besides `ApiTestBase`, the root test package holds only app-wide tests: context loads, `ModularityTest`, and a few `@SpringBootTest` end-to-end tests for chains that cross modules.
 
 ## Frontend (Angular)
