@@ -35,10 +35,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
-/**
- * The notifications about new Games and Results, on the real database and without a surrounding transaction, because
- * they are sent after the commit.
- */
 @SpringBootTest
 class GameNotificationTest {
     @Autowired

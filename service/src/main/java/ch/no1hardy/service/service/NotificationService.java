@@ -79,11 +79,9 @@ public class NotificationService {
         }));
     }
 
-    /**
-     * The ranking is the one at the time of the call: of several Results entered in one transaction, each has its own.
-     */
     public void notifyUsersRankingChange() {
         logFailure(RANKING_CHANGE, () -> {
+            // read before the commit: of several Results entered in one transaction, each has its own ranking
             List<RankingRes> leaderboard = leaderboardService.getLeaderboard();
             afterCommit.run(() -> logFailure(RANKING_CHANGE, () -> {
                 for (RankingRes res : leaderboard) {

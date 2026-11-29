@@ -166,8 +166,6 @@ public class GroupServiceTest extends GameModuleTestBase {
         assertEquals(75.0, percentage);
     }
 
-    // --- updateResults ---
-
     @Test
     @DisplayName("updateResults() - should throw NotFoundException when group does not exist")
     void updateResults_shouldThrowNotFoundExceptionWhenGroupNotFound() {
@@ -291,7 +289,7 @@ public class GroupServiceTest extends GameModuleTestBase {
         when(responses.toDto(group)).thenReturn(expected);
 
         ResultReq result1 = resultReq("game-1", 2, 0);
-        ResultReq result2 = resultReq("game-2", 1, 0); // identical scores → skipped
+        ResultReq result2 = resultReq("game-2", 1, 0);
 
         GroupRes actual = service.updateResults("group-1", List.of(result1, result2));
 
@@ -299,8 +297,6 @@ public class GroupServiceTest extends GameModuleTestBase {
         verify(gameService, never()).uploadResult(eq("game-2"), any());
         assertEquals(expected, actual);
     }
-
-    // --- helpers ---
 
     private Game activeGame(String id) {
         Game game = new Game();

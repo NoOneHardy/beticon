@@ -8,9 +8,6 @@ import java.util.Optional;
 
 @Embeddable
 public record Scoreline(@NotNull @PositiveOrZero Integer home, @NotNull @PositiveOrZero Integer guest) {
-    /**
-     * The Scoreline of entered goals, where a missing score counts as 0. Empty when both are missing or one is negative.
-     */
     public static Optional<Scoreline> of(Integer home, Integer guest) {
         if (isBlank(home, guest)) return Optional.empty();
 

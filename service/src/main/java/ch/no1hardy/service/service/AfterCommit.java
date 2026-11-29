@@ -7,9 +7,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Until notification delivers after the commit itself (ADR 0003).
- */
 @Component
 class AfterCommit {
     private final TransactionTemplate outsideTransaction;

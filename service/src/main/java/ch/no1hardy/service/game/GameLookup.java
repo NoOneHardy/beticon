@@ -10,10 +10,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * Game data for other modules. Apart from GameService, because the implementations of BetLookup and PointsLookup,
- * which GameService needs for its responses, look Games up here.
- */
 @Service
 @AllArgsConstructor
 public class GameLookup {
@@ -23,9 +19,6 @@ public class GameLookup {
         return repository.findById(id).map(Game::toInfo);
     }
 
-    /**
-     * Games without a Result are left out.
-     */
     public Map<String, Scoreline> getResultsByGameId(Collection<String> gameIds) {
         return repository.findAllById(gameIds).stream()
                 .filter(game -> game.getResult() != null)

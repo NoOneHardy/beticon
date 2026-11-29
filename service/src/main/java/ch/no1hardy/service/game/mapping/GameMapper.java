@@ -31,9 +31,6 @@ import java.util.List;
         uses = GroupRepository.class
 )
 public abstract class GameMapper {
-    /**
-     * The Team ids are not taken from the request: the caller sets those of known Teams.
-     */
     @Mapping(target = "teamHomeId", ignore = true)
     @Mapping(target = "teamGuestId", ignore = true)
     public abstract Game toEntity(GameReq dto);

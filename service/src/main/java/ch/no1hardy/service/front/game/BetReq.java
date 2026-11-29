@@ -22,9 +22,6 @@ public record BetReq(
         return !isNull() && scoreline().isTie();
     }
 
-    /**
-     * @return the goals as a Scoreline, a missing score counted as 0; null when both are missing
-     */
     public Scoreline scoreline() {
         if (isNull()) return null;
         return new Scoreline(

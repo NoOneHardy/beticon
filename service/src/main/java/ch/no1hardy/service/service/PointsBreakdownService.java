@@ -27,9 +27,6 @@ public class PointsBreakdownService implements PointsLookup {
                 .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().toBetPoints()));
     }
 
-    /**
-     * Bets on Games without a Result are left out.
-     */
     public Map<String, PointsBreakdown> getBreakdownsByBetId(Collection<Bet> bets) {
         List<String> gameIds = bets.stream().map(Bet::getGameId).distinct().toList();
         Map<String, Scoreline> results = gameLookup.getResultsByGameId(gameIds);

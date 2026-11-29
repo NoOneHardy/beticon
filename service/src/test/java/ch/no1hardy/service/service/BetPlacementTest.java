@@ -26,10 +26,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Placing Bets on a Game or a whole Group, on the real database. The rows are inserted by SQL, so the fixtures don't
- * depend on how the entities reference each other.
- */
 @SpringBootTest
 @Transactional
 class BetPlacementTest {

@@ -37,9 +37,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Entering Results and creating Games and Groups, on the real database and without a surrounding transaction.
- */
 class GameWritesTest extends GameModuleTestBase {
     @TestConfiguration
     static class Listener {

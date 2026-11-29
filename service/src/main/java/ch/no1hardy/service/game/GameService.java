@@ -47,9 +47,6 @@ public class GameService {
         return responses.toDto(game);
     }
 
-    /**
-     * An unknown id becomes null, so it fails like a missing one instead of on the foreign key.
-     */
     private String knownTeamId(String id) {
         return id != null && teamService.getTeamsById(List.of(id)).containsKey(id) ? id : null;
     }

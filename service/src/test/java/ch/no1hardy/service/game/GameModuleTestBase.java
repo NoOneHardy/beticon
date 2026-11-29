@@ -6,9 +6,6 @@ import ch.no1hardy.service.team.TeamService;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/**
- * The game module alone, with what it needs from other modules mocked.
- */
 @ApplicationModuleTest(verifyAutomatically = false)
 public abstract class GameModuleTestBase {
     @MockitoBean

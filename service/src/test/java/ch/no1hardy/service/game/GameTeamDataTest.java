@@ -21,10 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-/**
- * The Team data in Game and Group responses, with the Games on the real database. The rows are inserted by SQL,
- * so the fixtures don't depend on how the entities reference each other.
- */
 @Transactional
 class GameTeamDataTest extends GameModuleTestBase {
     @Autowired

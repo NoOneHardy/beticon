@@ -6,9 +6,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/**
- * Rescores inside the transaction of the Result entry, so a failed rescore also undoes the Result.
- */
 @Component
 @AllArgsConstructor
 class ResultChangedListener {
@@ -16,6 +13,7 @@ class ResultChangedListener {
     private final BetRepository betRepository;
     private final NotificationService notificationService;
 
+    // inside the transaction of the Result entry, so a failed rescore also undoes the Result
     @EventListener
     void rescore(ResultChanged event) {
         pointsService.snapshotLastReviewedPoints();

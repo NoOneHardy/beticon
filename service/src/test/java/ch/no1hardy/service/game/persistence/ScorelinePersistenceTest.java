@@ -18,7 +18,6 @@ public class ScorelinePersistenceTest extends GameModuleTestBase {
     @Autowired
     private ScoreRepository repository;
 
-    /** Saves the Result and returns the property paths the persistence layer rejected it for. */
     private Set<String> rejectedPaths(Score result) {
         Throwable cause = assertThrows(RuntimeException.class, () -> repository.save(result));
         while (cause != null && !(cause instanceof ConstraintViolationException))

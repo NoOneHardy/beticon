@@ -7,9 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/**
- * The Teams of the Games being mapped, loaded at once, with all Games these Teams play.
- */
 public record GameTeams(Map<String, TeamRes> teamsById, List<Game> games) {
     TeamRes team(String id) {
         return teamsById.get(id);

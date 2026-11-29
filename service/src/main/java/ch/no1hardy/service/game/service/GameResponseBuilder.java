@@ -25,9 +25,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Builds the Game and Group responses, with the data of other modules loaded once per response.
- */
 @Service
 @AllArgsConstructor
 public class GameResponseBuilder {
@@ -47,7 +44,7 @@ public class GameResponseBuilder {
         try {
             return gameMapper.toDto(games, loadData(games));
         } catch (NotLoggedInException e) {
-            // keeps the answer of GET /game without a login at 500
+            // keeps the answer of GET /game without a login at 500 (#554)
             throw new RuntimeException(e);
         }
     }

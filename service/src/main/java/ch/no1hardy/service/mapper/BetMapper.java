@@ -8,9 +8,6 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface BetMapper {
-    /**
-     * The Game and User are not looked up from the request: the caller sets the Game bet on and the logged-in User.
-     */
     @Mapping(target = "gameId", ignore = true)
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "scoreline", expression = "java(dto.scoreline())")
