@@ -4,6 +4,7 @@ import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.game.GameReq;
 import ch.no1hardy.service.front.game.ResultReq;
+import ch.no1hardy.service.model.notification.NotificationType;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.orm.jpa.EntityManagerHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -23,6 +25,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 
 /**
  * The notifications about new Games and Results, on the real database and without a surrounding transaction, because
@@ -41,6 +48,8 @@ class GameNotificationTest {
 
     @MockitoBean
     private AuthService authService;
+    @MockitoSpyBean
+    private PreferencesService preferencesService;
 
     @BeforeEach
     void beforeEach() {
@@ -209,5 +218,22 @@ class GameNotificationTest {
         assertThat(group.lastSavedAtResult()).isNull();
         assertThat(group.games().getFirst().result()).isNull();
         assertThat(group.games().getFirst().bet().points()).isNull();
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should keep the result and the points when notifying fails")
+    void keepsResultWhenNotifyingFails() {
+        insertGame("g1");
+        insertBet("me", "g1", 2, 1);
+        doThrow(new IllegalStateException("notification failed"))
+                .when(preferencesService).hasDisabledNotification(any(), any(), any());
+
+        assertDoesNotThrow(() -> gameService.uploadResult("g1", new ResultReq("g1", 2, 1)));
+
+        verify(preferencesService).hasDisabledNotification(any(), any(), eq(NotificationType.NEW_RESULT));
+        verify(preferencesService).hasDisabledNotification(any(), any(), eq(NotificationType.RANKING_UPDATE));
+        assertThat(notificationsOf("me")).isEmpty();
+        assertThat(jdbcTemplate.queryForList("select score_team_home from score", Integer.class)).containsExactly(2);
+        assertThat(jdbcTemplate.queryForList("select points from bet", Integer.class)).containsExactly(10);
     }
 }

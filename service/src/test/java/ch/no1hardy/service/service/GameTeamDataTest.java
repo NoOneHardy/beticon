@@ -1,9 +1,6 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.front.game.GameReq;
-import ch.no1hardy.service.model.game.GameRepository;
-import ch.no1hardy.service.model.notification.Notification;
-import ch.no1hardy.service.model.notification.NotificationRepository;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 /**
- * The Team data in Game and Group responses and in notifications, on the real database. The rows are inserted by SQL,
+ * The Team data in Game and Group responses, on the real database. The rows are inserted by SQL,
  * so the fixtures don't depend on how the entities reference each other.
  */
 @SpringBootTest
@@ -42,12 +39,6 @@ class GameTeamDataTest {
     @Autowired
     private GroupService groupService;
     @Autowired
-    private NotificationService notificationService;
-    @Autowired
-    private GameRepository gameRepository;
-    @Autowired
-    private NotificationRepository notificationRepository;
-    @Autowired
     private UserRepository userRepository;
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -56,8 +47,6 @@ class GameTeamDataTest {
 
     @MockitoBean
     private CurrentUserService currentUserService;
-    @MockitoBean
-    private GlobalDataService globalDataService;
 
     @BeforeEach
     void beforeEach() {
@@ -201,7 +190,7 @@ class GameTeamDataTest {
     }
 
     @Test
-    @DisplayName("create(GameReq) - should create a game between the requested teams and notify with their names")
+    @DisplayName("create(GameReq) - should create a game between the requested teams")
     void createsGame() {
         insertGroup("a", false, null);
 
@@ -211,8 +200,6 @@ class GameTeamDataTest {
         assertThat(game.teamGuest().team().id()).isEqualTo("fra");
         assertThat(jdbcTemplate.queryForMap("select team_home_id, team_guest_id from game where id = ?", game.id()))
                 .containsEntry("team_home_id", "sui").containsEntry("team_guest_id", "fra");
-        assertThat(notificationRepository.findAll()).extracting(Notification::getContent)
-                .containsExactly("Am 11.6.26 spielt Frankreich gegen Schweiz. Gib jetzt deinen Tipp ab.");
     }
 
     @ParameterizedTest
@@ -234,17 +221,5 @@ class GameTeamDataTest {
             jdbcTemplate.update("delete from `beticon-group`");
             jdbcTemplate.update("delete from `beticon-user`");
         }
-    }
-
-    @Test
-    @DisplayName("notifyUsersNewResult(Game) - should name both teams")
-    void notifiesNewResult() {
-        insertGroup("a", false, null);
-        insertGame("g1", "a", "sui", "fra");
-
-        notificationService.notifyUsersNewResult(gameRepository.findById("g1").orElseThrow());
-
-        assertThat(notificationRepository.findAll()).extracting(Notification::getContent)
-                .containsExactly("Das Resultat vom 11.6.26 - Schweiz gegen Frankreich - ist nun verfügbar.");
     }
 }

@@ -17,14 +17,12 @@ import ch.no1hardy.service.model.game.*;
 import ch.no1hardy.service.model.user.User;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 
-@Slf4j
 @Service
 @AllArgsConstructor
 public class GameService {
@@ -56,24 +54,11 @@ public class GameService {
      */
     public BetGameRes uploadResult(String id, ResultReq dto) {
         ResultEntryService.ResultEntry entry = resultEntryService.enter(id, dto);
-        if (entry.resultEntered()) notifyUsersNewResult(entry.game());
-        return entry.response();
-    }
-
-    private void notifyUsersNewResult(@NotNull Game game) {
-        try {
-            notificationService.notifyUsersNewResult(game);
-        } catch (RuntimeException e) {
-            log.error("Result of game {} is saved, but notifying the users about it failed", game.getId(), e);
-        }
-        try {
+        if (entry.resultEntered()) {
+            notificationService.notifyUsersNewResult(entry.game());
             notificationService.notifyUsersRankingChange();
-        } catch (RuntimeException e) {
-            log.error(
-                    "Result of game {} is saved, but notifying the users about their ranking change failed",
-                    game.getId(), e
-            );
         }
+        return entry.response();
     }
 
     /**
