@@ -164,6 +164,21 @@ class GameTeamDataTest {
     }
 
     @Test
+    @DisplayName("getGroup(String) - should show previous opponents that play in no game of the group")
+    void showsPreviousOpponentsOfOtherGroups() {
+        insertGroup("a", false, null);
+        insertGroup("b", false, null);
+        insertGame("g1", "a", "fra", "sui");
+        insertResult("g1", 1, 2);
+        insertGame("g2", "b", "sui", "ger");
+
+        var game = groupService.getGroup("b").games().getFirst();
+
+        assertThat(game.teamHome().previousGames()).singleElement()
+                .satisfies(previous -> assertThat(previous.teamHome().name()).isEqualTo("Frankreich"));
+    }
+
+    @Test
     @DisplayName("getCardGroups() - should show the flag of every team once, or the thumbnail of a knockout group")
     void showsThumbnails() {
         insertGroup("a", false, "ignored.png");
