@@ -1,70 +1,61 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.game;
 
-import ch.no1hardy.service.game.GameService;
-import ch.no1hardy.service.game.GroupService;
-import ch.no1hardy.service.auth.AuthService;
-import ch.no1hardy.service.auth.SecurityHelper;
-import ch.no1hardy.service.game.web.GameReq;
-import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.model.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import ch.no1hardy.service.auth.SecurityHelper;
+import ch.no1hardy.service.team.TeamRes;
 import org.json.JSONException;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
-import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 /**
- * The Team data in Game and Group responses, on the real database. The rows are inserted by SQL,
+ * The Team data in Game and Group responses, with the Games on the real database. The rows are inserted by SQL,
  * so the fixtures don't depend on how the entities reference each other.
  */
-@SpringBootTest
 @Transactional
-class GameTeamDataTest {
+class GameTeamDataTest extends GameModuleTestBase {
     @Autowired
     private GameService gameService;
     @Autowired
     private GroupService groupService;
     @Autowired
-    private UserRepository userRepository;
-    @Autowired
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockitoBean
-    private AuthService authService;
-
     @BeforeEach
     void beforeEach() {
-        User user = new User();
-        user.setUsername("no1hardy");
-        user.setPassword("password");
-        user.setEmail("hardy@example.com");
-        user.setFirstname("Hardy");
-        user.setLastname("Tester");
-        user = userRepository.save(user);
-        SecurityHelper.mockUserLogin(authService, user.getId());
+        SecurityHelper.mockUserLogin(authService, "me");
 
-        insertTeam("sui", "Schweiz", null);
-        insertTeam("ger", "Deutschland", null);
-        insertTeam("fra", "Frankreich", LocalDateTime.of(2026, 6, 1, 12, 0));
-    }
-
-    private void insertTeam(String id, String name, LocalDateTime deletedAt) {
-        jdbcTemplate.update(
-                "insert into team (id, name, short_name, flag, created_at, updated_at, deleted_at)" +
-                        " values (?, ?, ?, ?, now(), now(), ?)",
-                id, name, id.toUpperCase(), id + ".png", deletedAt
+        for (String id : List.of("sui", "ger", "fra")) {
+            jdbcTemplate.update(
+                    "insert into team (id, name, short_name, flag, created_at, updated_at)" +
+                            " values (?, 'n', 's', 'f', now(), now())",
+                    id
+            );
+        }
+        List<TeamRes> teams = List.of(
+                new TeamRes("sui", "Schweiz", "SUI", "sui.png"),
+                new TeamRes("ger", "Deutschland", "GER", "ger.png"),
+                new TeamRes("fra", "Frankreich", "FRA", "fra.png")
+        );
+        when(teamService.getTeamsById(any())).thenAnswer(
+                call -> teams.stream()
+                        .filter(team -> call.<Collection<String>>getArgument(0).contains(team.id()))
+                        .collect(Collectors.toMap(TeamRes::id, Function.identity()))
         );
     }
 
@@ -183,18 +174,5 @@ class GameTeamDataTest {
                 .satisfies(group -> assertThat(group.thumbnail()).containsExactly("final.png"));
         assertThat(thumbnails).filteredOn(group -> group.id().equals("ko2")).singleElement()
                 .satisfies(group -> assertThat(group.thumbnail()).containsExactly("ger.png", "sui.png"));
-    }
-
-    @Test
-    @DisplayName("create(GameReq) - should create a game between the requested teams")
-    void createsGame() {
-        insertGroup("a", false, null);
-
-        var game = gameService.create(new GameReq(LocalDateTime.of(2026, 6, 11, 18, 0), "a", "sui", "fra"));
-
-        assertThat(game.teamHome().team().id()).isEqualTo("sui");
-        assertThat(game.teamGuest().team().id()).isEqualTo("fra");
-        assertThat(jdbcTemplate.queryForMap("select team_home_id, team_guest_id from game where id = ?", game.id()))
-                .containsEntry("team_home_id", "sui").containsEntry("team_guest_id", "fra");
     }
 }

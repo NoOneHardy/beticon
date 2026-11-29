@@ -1,6 +1,5 @@
 package ch.no1hardy.service.game;
 
-import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.GameRepository;
@@ -8,7 +7,6 @@ import ch.no1hardy.service.game.persistence.Score;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
@@ -19,16 +17,9 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
-public class GameServiceTest {
+public class GameServiceTest extends GameModuleTestBase {
     @Autowired
     private GameService service;
-
-    @MockitoBean
-    private AuthService authService;
-
-    @MockitoBean
-    private BetLookup betLookup;
 
     @MockitoBean
     private GameRepository repository;

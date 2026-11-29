@@ -1,5 +1,6 @@
 package ch.no1hardy.service.game.mapping;
 
+import ch.no1hardy.service.game.GameModuleTestBase;
 import ch.no1hardy.service.game.web.BetRes;
 import ch.no1hardy.service.game.BetPoints;
 import ch.no1hardy.service.game.persistence.Game;
@@ -7,15 +8,13 @@ import ch.no1hardy.service.game.PlacedBet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-public class GameMapperTest {
+public class GameMapperTest extends GameModuleTestBase {
     @Autowired
     private GameMapper gameMapper;
 

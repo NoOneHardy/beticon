@@ -1,11 +1,11 @@
 package ch.no1hardy.service.game.persistence;
 
+import ch.no1hardy.service.game.GameModuleTestBase;
 import ch.no1hardy.service.game.Scoreline;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -14,8 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest
-public class ScorelinePersistenceTest {
+public class ScorelinePersistenceTest extends GameModuleTestBase {
     @Autowired
     private ScoreRepository repository;
 

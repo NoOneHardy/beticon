@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
@@ -26,8 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest
-public class GroupServiceTest {
+public class GroupServiceTest extends GameModuleTestBase {
     @Autowired
     private GroupService service;
 
@@ -37,9 +35,6 @@ public class GroupServiceTest {
     private GameResponseBuilder responses;
     @MockitoBean
     private GameService gameService;
-    @MockitoBean
-    private BetLookup betLookup;
-
     @BeforeEach
     void beforeEach() {
         Group mockGroup = new Group();
