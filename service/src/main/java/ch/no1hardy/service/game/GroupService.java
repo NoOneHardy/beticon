@@ -69,24 +69,16 @@ public class GroupService {
     }
 
     public GroupRes getGroup(String id) {
-        Group group = repository.findById(id).orElse(null);
-        if (group == null) throw new NotFoundException(
-                "Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden"
-        );
-        return responses.toDto(group);
+        return responses.toDto(find(id));
     }
 
     public Set<String> getActiveGameIds(String id) {
-        return repository.findById(id).orElseThrow(
-                () -> new NotFoundException("Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden")
-        ).getGames().stream().filter(Game::isActive).map(Game::getId).collect(Collectors.toSet());
+        return find(id).getGames().stream().filter(Game::isActive).map(Game::getId).collect(Collectors.toSet());
     }
 
     @Transactional
     public GroupRes updateResults(String id, List<ResultReq> results) {
-        Group group = repository.findById(id).orElseThrow(
-                () -> new NotFoundException("Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden")
-        );
+        Group group = find(id);
 
         for (ResultReq result : results) {
             Optional<Game> gameOptional = group.getGames().stream()
@@ -145,6 +137,12 @@ public class GroupService {
                 this.getOverallPercentage(),
                 this.getOverallResultPercentage(),
                 this.getCardGroups()
+        );
+    }
+
+    private Group find(String id) {
+        return repository.findById(id).orElseThrow(
+                () -> new NotFoundException("Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden")
         );
     }
 }

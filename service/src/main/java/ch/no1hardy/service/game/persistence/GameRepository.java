@@ -8,7 +8,5 @@ import java.util.List;
 
 @Repository
 public interface GameRepository extends ListCrudRepository<Game, String> {
-    Game getById(String id);
-
     List<Game> findAllByTeamHomeIdInOrTeamGuestIdInOrderById(Collection<String> homeIds, Collection<String> guestIds);
 }

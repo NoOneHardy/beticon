@@ -118,21 +118,10 @@ public class DashboardService {
                 .sum();
     }
 
-    /**
-     * Calculates the number of Exact Bets placed by the user.
-     * @param user the user for whom to calculate Exact Bets
-     * @return number of Exact Bets placed by the user
-     */
     public int getExactBets(@NotNull User user) {
         return countBreakdowns(user, PointsBreakdown::isExact);
     }
 
-    /**
-     * Calculates the number of wasted jokers of the user.
-     * A joker is wasted if it was used on a bet that earned no points; it counts once per bet, whatever its multiplier.
-     * @param user the user for whom to calculate wasted jokers
-     * @return number of wasted jokers of the user
-     */
     public int getWastedJokers(@NotNull User user) {
         return countBreakdowns(user, PointsBreakdown::isWastedJoker);
     }

@@ -31,8 +31,6 @@ public class PointsService {
     /**
      * Scores each Bet against its Game's current Result and stores the total on the Bet.
      * A Bet whose Game has no Result gets its Points cleared (null).
-     *
-     * @param bets the Bets to re-score
      */
     @Transactional
     public void rescoreBets(@NotNull Collection<Bet> bets) {

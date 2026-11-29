@@ -54,9 +54,6 @@ public class GameService {
         return id != null && teamService.getTeamsById(List.of(id)).containsKey(id) ? id : null;
     }
 
-    /**
-     * A blank Result removes the existing one.
-     */
     @Transactional
     public BetGameRes uploadResult(String id, ResultReq dto) {
         return resultEntryService.enter(id, dto);
