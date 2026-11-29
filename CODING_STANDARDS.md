@@ -32,8 +32,24 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### DTOs
 
-- DTOs carry data only. Validation that is business logic lives in a service or the domain.
+- DTOs carry data only; their checks live where "Validation" puts them.
 - A DTO value that may be missing is `Optional<T>`, so the caller sees it can be absent and doesn't null-check by hand.
+
+### Validation
+
+Validation methods still on DTOs in the old layer packages move out with their module's ticket.
+
+| Kind of rule | Examples | Lives in |
+|---|---|---|
+| **Value rule**: what makes one value valid, whatever the use case | username length, email pattern, goals not negative | the owning module's `domain` |
+| **Use-case rule**: what one operation needs | required fields, the username is free, the current password matches | the module's service |
+
+- A value rule is a value record that checks itself in its compact constructor (`Username`, `EmailAddress`). Input that is skipped instead of rejected goes through a factory that returns an `Optional`, e.g. a `Scoreline` built from the goals of a request.
+- The service builds the value records from the DTO. Whether invalid input is skipped or rejected is the use case's choice.
+- `web` validates nothing: it deserializes and hands over. Request DTOs are plain data, without `validate*()`, `isValid()` or normalizing methods.
+- Explicit checks, no Bean Validation on requests. Bean Validation stays only as a persistence guard on entities and embeddables (`Scoreline`).
+- Entities keep their `String` fields: value records are for checking, not for storing.
+- No `validation` sub-package.
 
 ### Records for immutable objects
 
