@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.dashboard.DashboardData;
 import ch.no1hardy.service.front.dashboard.GlobalStatistics;
 import ch.no1hardy.service.front.dashboard.Statistics;

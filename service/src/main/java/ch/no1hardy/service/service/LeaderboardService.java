@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
 import ch.no1hardy.service.model.user.User;
 import jakarta.validation.constraints.NotNull;

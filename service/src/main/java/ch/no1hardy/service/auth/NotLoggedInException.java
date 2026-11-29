@@ -1,4 +1,4 @@
-package ch.no1hardy.service.exception.user;
+package ch.no1hardy.service.auth;
 
 import ch.no1hardy.service.shared.error.ApiException;
 import lombok.Data;

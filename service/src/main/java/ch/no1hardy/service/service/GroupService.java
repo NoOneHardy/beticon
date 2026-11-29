@@ -5,7 +5,7 @@ import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.exception.MissingRequestBodyException;
 import ch.no1hardy.service.exception.MissingRequestPropertyException;
 import ch.no1hardy.service.exception.NotFoundException;
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.game.ScoreReq;
