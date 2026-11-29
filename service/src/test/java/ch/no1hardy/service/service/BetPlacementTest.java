@@ -194,7 +194,7 @@ class BetPlacementTest {
     }
 
     @Test
-    @DisplayName("uploadBet() - should reject a tie in a knockout group, negative ones included")
+    @DisplayName("uploadBet() - should reject a tie in a knockout group, even without a joker")
     void rejectsKnockoutTie() {
         insertGame("g1", "a", tomorrow, null);
         jdbcTemplate.update("update `beticon-group` set is_knockout = true");
@@ -206,8 +206,20 @@ class BetPlacementTest {
                 .isEqualTo("Spiel 'g1' ist in einer K.O.-Gruppe und kann nicht unentschieden enden");
         assertThatThrownBy(() -> service.uploadBet("g1", new BetReq("g1", null, 0, 1)))
                 .isInstanceOf(KnockoutTieException.class);
-        assertThatThrownBy(() -> service.uploadBet("g1", new BetReq("g1", -1, -1, 1)))
+        assertThatThrownBy(() -> service.uploadBet("g1", new BetReq("g1", 1, 1, null)))
                 .isInstanceOf(KnockoutTieException.class);
+    }
+
+    @Test
+    @DisplayName("uploadBet() - should leave the bet untouched on negative goals in a knockout group, level ones included")
+    void skipsNegativeKnockoutTie() {
+        insertGame("g1", "a", tomorrow, null);
+        jdbcTemplate.update("update `beticon-group` set is_knockout = true");
+        insertBet("me", "g1", 2, 1, 2, "2026-06-10 10:00:00");
+
+        service.uploadBet("g1", new BetReq("g1", -1, -1, 1));
+
+        assertThat(betsOf("me")).containsExactly("g1 2:1 x2");
     }
 
     @Test
@@ -230,6 +242,23 @@ class BetPlacementTest {
         assertThat(group.percentage()).isEqualTo(33.33333333333333);
         assertThat(group.jokerQuota().remainingDoubleJokers()).isEqualTo(9);
         assertThat(group.games().getFirst().bet().scoreTeamHome()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("updateBets() - should skip invalid bets before checking their game, and remove blank ones")
+    void skipsInvalidBetsOfGroup() {
+        insertGame("g1", "a", yesterday, null);
+        insertGame("g2", "a", tomorrow, null);
+        insertBet("me", "g2", 2, 1, 2, "2026-06-10 10:00:00");
+
+        service.updateBets(
+                "a", List.of(
+                        new BetReq("g1", -1, 0, 1), new BetReq("g1", 0, -1, 1), new BetReq("g1", 1, 0, null),
+                        new BetReq("g2", null, null, 1)
+                )
+        );
+
+        assertThat(betsOf("me")).isEmpty();
     }
 
     @Test
