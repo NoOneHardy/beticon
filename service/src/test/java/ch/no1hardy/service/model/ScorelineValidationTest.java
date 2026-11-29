@@ -66,4 +66,22 @@ public class ScorelineValidationTest {
 
         assertFalse(invalidPaths(result).stream().anyMatch(path -> path.startsWith("scoreline")));
     }
+
+    @Test
+    @DisplayName("Score - should reject a Result with negative goals")
+    void shouldRejectResultWithNegativeGoals() {
+        Score result = new Score();
+        result.setScoreline(new Scoreline(-1, -2));
+
+        assertTrue(invalidPaths(result).containsAll(Set.of("scoreline.home", "scoreline.guest")));
+    }
+
+    @Test
+    @DisplayName("Bet - should reject a Bet with negative goals")
+    void shouldRejectBetWithNegativeGoals() {
+        Bet bet = new Bet();
+        bet.setScoreline(new Scoreline(0, -1));
+
+        assertTrue(invalidPaths(bet).contains("scoreline.guest"));
+    }
 }
