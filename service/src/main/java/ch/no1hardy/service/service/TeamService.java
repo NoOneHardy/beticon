@@ -7,6 +7,7 @@ import ch.no1hardy.service.front.team.TeamRes;
 import ch.no1hardy.service.mapper.TeamMapperImpl;
 import ch.no1hardy.service.model.team.Team;
 import ch.no1hardy.service.model.team.TeamRepository;
+import ch.no1hardy.service.storage.StorageService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,7 +20,7 @@ import java.util.List;
 public class TeamService {
     private final TeamRepository repository;
     private final TeamMapperImpl mapper;
-    private final FileService fileService;
+    private final StorageService storageService;
 
     public List<TeamRes> list() {
         return repository.findAll().stream()
@@ -41,6 +42,6 @@ public class TeamService {
     }
 
     public String uploadFlag(MultipartFile flag) {
-        return fileService.storeFlag(flag);
+        return storageService.storeFlag(flag);
     }
 }

@@ -16,7 +16,6 @@ import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.service.PreferencesService;
 import ch.no1hardy.service.service.TeamService;
 import ch.no1hardy.service.service.UserService;
-import ch.no1hardy.service.storage.StorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -87,9 +86,6 @@ public abstract class ApiTestBase {
 
     @MockitoBean
     protected LeaderboardService leaderboardService;
-
-    @MockitoBean
-    protected StorageService storageService;
 
     @MockitoBean
     protected GlobalDataService globalDataService;

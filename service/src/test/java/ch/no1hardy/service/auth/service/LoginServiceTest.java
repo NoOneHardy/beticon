@@ -3,7 +3,6 @@ package ch.no1hardy.service.auth.service;
 import ch.no1hardy.service.auth.Credentials;
 import ch.no1hardy.service.auth.CredentialsLookup;
 import ch.no1hardy.service.auth.LoginHooks;
-import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,9 +32,6 @@ class LoginServiceTest {
 
     @MockitoBean
     private LoginHooks loginHooks;
-
-    @MockitoBean
-    private StorageService storageService;
 
     @BeforeEach
     void beforeEach() {

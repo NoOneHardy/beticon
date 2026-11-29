@@ -1,13 +1,12 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.storage.service;
 
-import ch.no1hardy.service.exception.StorageException;
-import ch.no1hardy.service.storage.StorageProperties;
+import ch.no1hardy.service.storage.StorageException;
+import ch.no1hardy.service.storage.config.StorageProperties;
 import ch.no1hardy.service.storage.StorageService;
-import ch.no1hardy.service.storage.StorageUtils;
-import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,35 +19,26 @@ import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
-public class FileService implements StorageService {
+public class FileService implements StorageService, CommandLineRunner {
     private final Logger logger = LoggerFactory.getLogger(FileService.class);
     private final Path root;
 
     @Autowired
     public FileService(StorageProperties props) {
-        if (props.getLocation().trim().isEmpty()) {
+        if (props.location().trim().isEmpty()) {
             throw new IllegalArgumentException("File upload location can not be empty.");
         }
 
-        this.root = StorageUtils.resolvePath(props.getLocation());
+        this.root = StorageUtils.resolvePath(props.location());
     }
 
     @Override
-    public void init() {
+    public void run(String... args) {
         Path rootPath = StorageUtils.initDirectory(root);
         logger.info("Init storage directory: {}", rootPath.toAbsolutePath());
     }
 
-    @Override
-    public String store(MultipartFile file) {
-        return store(file, "");
-    }
-
-    public String store(MultipartFile file, @NotNull String subDirectory) {
-        return store(file, subDirectory, file.getOriginalFilename());
-    }
-
-    public String store(MultipartFile file, @NotNull String subDirectory, String name) {
+    private String store(MultipartFile file, String subDirectory, String name) {
         try {
             if (file.isEmpty() || file.getOriginalFilename() == null) throw new StorageException(
                     "File upload empty.", "Fehler beim Speichern der Datei.", HttpStatus.BAD_REQUEST
@@ -72,10 +62,12 @@ public class FileService implements StorageService {
         }
     }
 
-    public String storeAvatar(MultipartFile avatarFile, @NotNull String userId) {
+    @Override
+    public String storeAvatar(MultipartFile avatarFile, String userId) {
         return store(avatarFile, "avatars", userId);
     }
 
+    @Override
     public String storeFlag(MultipartFile flagFile) {
         return store(flagFile, "flags", UUID.randomUUID().toString());
     }

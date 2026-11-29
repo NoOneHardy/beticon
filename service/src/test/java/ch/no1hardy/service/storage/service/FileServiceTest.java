@@ -1,7 +1,7 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.storage.service;
 
-import ch.no1hardy.service.exception.StorageException;
-import ch.no1hardy.service.storage.StorageProperties;
+import ch.no1hardy.service.storage.StorageException;
+import ch.no1hardy.service.storage.config.StorageProperties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -112,9 +112,9 @@ class FileServiceTest {
     }
 
     @Test
-    @DisplayName("init() - should create the storage directory")
+    @DisplayName("run(String...) - should create the storage directory")
     void createsDirectory() {
-        service.init();
+        service.run();
 
         assertThat(Files.isDirectory(ROOT)).isTrue();
     }
@@ -128,9 +128,7 @@ class FileServiceTest {
     }
 
     private FileService serviceFor(String location) {
-        StorageProperties properties = new StorageProperties();
-        properties.setLocation(location);
-        return new FileService(properties);
+        return new FileService(new StorageProperties(location));
     }
 
     private MultipartFile image(String filename, String content) {

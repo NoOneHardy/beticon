@@ -20,6 +20,7 @@ import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import ch.no1hardy.service.model.verification.VerificationCode;
 import ch.no1hardy.service.model.verification.VerificationCodeType;
+import ch.no1hardy.service.storage.StorageService;
 import io.micrometer.common.lang.Nullable;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -66,7 +67,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     private final GroupRepository groupRepository;
     private final UserMapper mapper;
     private final PasswordEncoder passwordEncoder;
-    private final FileService fileService;
+    private final StorageService storageService;
     private final CurrentUserService currentUserService;
     private final VerificationService verificationService;
     private final MailService mailService;
@@ -266,7 +267,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
 
     public UserRes updateAvatar(@NotNull MultipartFile avatar) {
         User currentUser = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
-        currentUser.setAvatarUrl(fileService.storeAvatar(avatar, currentUser.getId()));
+        currentUser.setAvatarUrl(storageService.storeAvatar(avatar, currentUser.getId()));
         return mapper.toDto(repository.save(currentUser));
     }
 
