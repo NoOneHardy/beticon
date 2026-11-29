@@ -17,7 +17,17 @@ Rules reviewers (human or agent) check changes against.
 
 ### Layers
 
-- One controller per domain (`GameController`, `UserController`, `AdminController`, …). Business logic lives in service classes, not controllers.
+The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …) are being drained into modules. These rules describe the target; code still in a layer package meets them when its module ticket moves it.
+
+- A module's root package holds only its interface (`service/CLAUDE.md` "Where things live"). The rest is sorted into role sub-packages. The usual ones are a guide, and a module has only those it needs:
+  - `web`: controllers and their request and response DTOs
+  - `persistence`: JPA entities and repositories
+  - `mapping`: MapStruct mappers
+  - `domain`: value records and the rules of the concept
+- Ask the user before adding a folder that isn't listed here.
+- Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway saves nothing (ADR 0003).
+- One controller per concept, in the module that owns it. Admin is a role, not a concept: an admin endpoint lives in the module that owns what it changes.
+- Business logic lives in service classes and `domain`, not controllers.
 - API contracts expose DTOs, mapped from entities with MapStruct.
 
 ### DTOs
