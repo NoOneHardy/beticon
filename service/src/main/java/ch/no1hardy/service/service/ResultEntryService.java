@@ -1,7 +1,7 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.exception.KnockoutTieException;
-import ch.no1hardy.service.exception.NotFoundException;
+import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.front.game.BetGameRes;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.mapper.GameMapper;

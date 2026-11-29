@@ -12,7 +12,7 @@ import ch.no1hardy.service.front.game.PreviousGameRes;
 import ch.no1hardy.service.front.game.ScoreRes;
 import org.springframework.test.web.servlet.RequestBuilder;
 import ch.no1hardy.service.exception.KnockoutTieException;
-import ch.no1hardy.service.exception.NotFoundException;
+import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.front.game.GameReq;
