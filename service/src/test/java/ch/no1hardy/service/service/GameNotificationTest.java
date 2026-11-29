@@ -53,6 +53,8 @@ class GameNotificationTest {
     @MockitoBean
     private AuthService authService;
     @MockitoSpyBean
+    private LeaderboardService leaderboardService;
+    @MockitoSpyBean
     private PreferencesService preferencesService;
 
     @BeforeEach
@@ -272,5 +274,18 @@ class GameNotificationTest {
         assertThat(jdbcTemplate.queryForList("select id from score")).isEmpty();
         assertThat(jdbcTemplate.queryForObject("select points from bet", Integer.class)).isNull();
         assertThat(notificationsOf("me")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should keep the result and the points when the ranking fails")
+    void keepsResultWhenRankingFails() {
+        insertGame("g1");
+        insertBet("me", "g1", 2, 1);
+        doThrow(new IllegalStateException("ranking failed")).when(leaderboardService).getLeaderboard();
+
+        assertDoesNotThrow(() -> gameService.uploadResult("g1", new ResultReq("g1", 2, 1)));
+
+        assertThat(jdbcTemplate.queryForList("select points from bet", Integer.class)).containsExactly(10);
+        assertThat(notificationsOf("me")).singleElement().asString().startsWith("NEW_RESULT");
     }
 }
