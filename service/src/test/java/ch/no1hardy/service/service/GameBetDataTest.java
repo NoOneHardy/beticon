@@ -162,7 +162,7 @@ class GameBetDataTest {
     }
 
     @Test
-    @DisplayName("list() - should fail without a login as soon as there is a game")
+    @DisplayName("list(), getGame(String), getGroup(String) - should fail without a login as soon as there is a game")
     void failsWithoutLogin() {
         SecurityHelper.mockNoLogin(authService);
         assertThat(gameService.list()).isEmpty();
