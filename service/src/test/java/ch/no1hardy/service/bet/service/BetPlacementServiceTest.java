@@ -246,6 +246,17 @@ class BetPlacementServiceTest extends BetModuleTestBase {
     }
 
     @Test
+    @DisplayName("updateBets() - should keep the old bets when the response fails")
+    void rollsBackBetsOfGroupWhenTheResponseFails() {
+        insertBet("me", "g1", 2, 1, 2);
+        when(groupService.getGroup("a")).thenThrow(new IllegalStateException("response failed"));
+
+        assertThatThrownBy(() -> service.updateBets("a", List.of(bet("g1", 0, 3, 1)))).hasMessage("response failed");
+
+        assertThat(betsOf("me")).containsExactly("g1 2:1 x2");
+    }
+
+    @Test
     @DisplayName("updateBets() - should pass on that the group is unknown")
     void rejectsBetsOfUnknownGroup() {
         when(groupService.getActiveGameIds("x")).thenThrow(new NotFoundException("Group x not found", "x"));
