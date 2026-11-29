@@ -40,8 +40,6 @@ public class TeamServiceTest {
         mockTeam.setName("Team 1");
         mockTeam.setId("team-1");
         mockTeam.setShortName("T1");
-        mockTeam.setGamesHome(List.of());
-        mockTeam.setGamesGuest(List.of());
 
         when(repository.save(any(Team.class))).thenReturn(mockTeam);
     }

@@ -2,7 +2,6 @@ package ch.no1hardy.service.model.game;
 
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.model.team.Team;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -11,6 +10,8 @@ import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 @Data
 @Entity
@@ -26,12 +27,10 @@ public class Game extends BaseEntity {
     private Group group;
 
     @NotNull
-    @ManyToOne
-    private Team teamHome;
+    private String teamHomeId;
 
     @NotNull
-    @ManyToOne
-    private Team teamGuest;
+    private String teamGuestId;
 
     @OneToOne
     private Score result;
@@ -40,6 +39,10 @@ public class Game extends BaseEntity {
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
     private List<Bet> bets = List.of();
+
+    public Stream<String> teamIds() {
+        return Stream.of(teamHomeId, teamGuestId).filter(Objects::nonNull);
+    }
 
     public Boolean isInFuture() {
         return LocalDateTime.now().isBefore(this.getTimestamp());

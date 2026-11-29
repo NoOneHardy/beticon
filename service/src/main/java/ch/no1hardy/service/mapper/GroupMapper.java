@@ -7,13 +7,12 @@ import ch.no1hardy.service.front.group.GroupRes;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.Score;
 import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.model.group.GroupRepository;
-import ch.no1hardy.service.model.team.Team;
+import ch.no1hardy.service.front.team.TeamRes;
 import org.mapstruct.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Mapper(
@@ -36,8 +35,8 @@ public interface GroupMapper extends EntityMapper<Group, GroupReq, GroupRes> {
 
     @Mapping(target = "percentage", source = "games", qualifiedByName = "getPercentage")
     @Mapping(target = "percentageResult", source = "games", qualifiedByName = "getPercentageResult")
-    @Mapping(target = "thumbnail", source = "id", qualifiedByName = "getThumbnail")
-    CardGroupRes toCard(Group entity, @Context GroupRepository groupRepository);
+    @Mapping(target = "thumbnail", source = ".", qualifiedByName = "getThumbnail")
+    CardGroupRes toCard(Group entity, @Context Map<String, TeamRes> teamsById);
 
     @Named("getPercentageResult")
     default Double getPercentageResult(List<Game> games) {
@@ -57,26 +56,15 @@ public interface GroupMapper extends EntityMapper<Group, GroupReq, GroupRes> {
     }
 
     @Named("getThumbnail")
-    default List<String> getThumbnail(String id, @Context GroupRepository groupRepository) {
-        Group group = groupRepository.findById(id).orElse(null);
-        if (group == null) return List.of();
-
+    default List<String> getThumbnail(Group group, @Context Map<String, TeamRes> teamsById) {
         if (group.getIsKnockout() && group.getThumbnail() != null) {
             return List.of(group.getThumbnail());
         }
 
-        List<Game> games = group.getGames();
-        if (games.isEmpty()) return List.of();
-
-        List<Team> teams = new ArrayList<>();
-        for (Game game : games) {
-            if (game.getTeamHome() != null && !teams.contains(game.getTeamHome())) {
-                teams.add(game.getTeamHome());
-            }
-            if (game.getTeamGuest() != null && !teams.contains(game.getTeamGuest())) {
-                teams.add(game.getTeamGuest());
-            }
-        }
-        return teams.stream().map(Team::getFlag).toList();
+        return group.getGames().stream()
+                .flatMap(Game::teamIds)
+                .distinct()
+                .map(id -> teamsById.get(id).flag())
+                .toList();
     }
 }

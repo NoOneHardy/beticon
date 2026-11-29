@@ -37,7 +37,7 @@ public class GameService {
     private final NotificationService notificationService;
 
     public List<BetGameRes> list() {
-        return repository.findAll().stream().filter(Game::isActive).map(mapper::toDto).toList();
+        return mapper.toDto(repository.findAll().stream().filter(Game::isActive).toList());
     }
 
     public BetGameRes create(GameReq dto) {
@@ -137,14 +137,14 @@ public class GameService {
      * @throws NotLoggedInException if the user is not logged in
      */
     public List<BetGameRes> getUpcomingGames() throws NotLoggedInException {
-        return getAllActiveGames().stream()
+        List<Game> upcoming = getAllActiveGames().stream()
                 .filter(g -> !g.hasResult())
                 .filter(g -> g.getTimestamp().isAfter(LocalDateTime.now()))
                 .filter(g -> g.getTimestamp().isBefore(LocalDateTime.now().plusDays(5)))
                 .sorted(Comparator.comparing(Game::getTimestamp))
                 .limit(5)
-                .map(mapper::toDto)
                 .toList();
+        return mapper.toDto(upcoming);
     }
 
     /**
@@ -154,11 +154,12 @@ public class GameService {
      * @throws NotLoggedInException if the user is not logged in
      */
     public List<BetGameRes> getRecentResults() throws NotLoggedInException, UserNotFoundException {
-        return getAllActiveGames().stream()
+        List<Game> recent = getAllActiveGames().stream()
                 .filter(Game::hasResult)
                 .sorted((g1, g2) -> g2.getResult().getUpdatedAt().compareTo(g1.getResult().getUpdatedAt()))
                 .limit(5)
-                .map(mapper::toDto).toList();
+                .toList();
+        return mapper.toDto(recent);
     }
 
     public List<Game> getAllActiveGames() {

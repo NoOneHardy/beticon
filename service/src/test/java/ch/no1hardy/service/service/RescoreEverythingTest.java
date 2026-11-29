@@ -9,8 +9,7 @@ import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.GameRepository;
 import ch.no1hardy.service.model.group.Group;
 import ch.no1hardy.service.model.group.GroupRepository;
-import ch.no1hardy.service.model.team.Team;
-import ch.no1hardy.service.model.team.TeamRepository;
+import ch.no1hardy.service.front.team.TeamReq;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +46,7 @@ public class RescoreEverythingTest {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private TeamRepository teamRepository;
+    private TeamService teamService;
     @Autowired
     private GroupRepository groupRepository;
 
@@ -72,8 +71,8 @@ public class RescoreEverythingTest {
         group.setName("Group " + UUID.randomUUID());
         group = groupRepository.save(group);
 
-        Team home = createTeam();
-        Team guest = createTeam();
+        String home = createTeam();
+        String guest = createTeam();
         scoredGame = createGame(group, home, guest, 1);
         openGame = createGame(group, home, guest, 2);
 
@@ -91,20 +90,16 @@ public class RescoreEverythingTest {
         gameService.uploadResult(scoredGame.getId(), result);
     }
 
-    private Team createTeam() {
-        Team team = new Team();
-        team.setName("Team " + UUID.randomUUID());
-        team.setShortName("TST");
-        team.setFlag("flag");
-        return teamRepository.save(team);
+    private String createTeam() {
+        return teamService.create(new TeamReq("Team " + UUID.randomUUID(), "flag", "TST")).id();
     }
 
-    private Game createGame(Group group, Team home, Team guest, int daysAgo) {
+    private Game createGame(Group group, String home, String guest, int daysAgo) {
         Game game = new Game();
         game.setGroup(group);
         game.setTimestamp(LocalDateTime.now().minusDays(daysAgo));
-        game.setTeamHome(home);
-        game.setTeamGuest(guest);
+        game.setTeamHomeId(home);
+        game.setTeamGuestId(guest);
         return gameRepository.save(game);
     }
 
