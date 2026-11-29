@@ -15,14 +15,9 @@ import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/**
- * Enters, corrects or removes the Result of a Game as one transaction: the Result and what the listeners of
- * {@link ResultChanged} save are saved together or not at all (ADR 0001, ADR 0003).
- */
 @Service
 @RequiredArgsConstructor
 public class ResultEntryService {
@@ -33,7 +28,6 @@ public class ResultEntryService {
     private final EntityManager entityManager;
     private final GameResponseBuilder responses;
 
-    @Transactional
     public BetGameRes enter(String id, ResultReq dto) {
         Game game = repository.findById(id).orElse(null);
         if (game == null) throw new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden");

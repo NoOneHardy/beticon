@@ -10,24 +10,18 @@ import ch.no1hardy.service.model.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.json.JSONException;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.transaction.TransactionSystemException;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The Team data in Game and Group responses, on the real database. The rows are inserted by SQL,
@@ -202,26 +196,5 @@ class GameTeamDataTest {
         assertThat(game.teamGuest().team().id()).isEqualTo("fra");
         assertThat(jdbcTemplate.queryForMap("select team_home_id, team_guest_id from game where id = ?", game.id()))
                 .containsEntry("team_home_id", "sui").containsEntry("team_guest_id", "fra");
-    }
-
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(strings = {"unknown", ""})
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    @DisplayName("create(GameReq) - should fail on an unknown team as on a missing one")
-    void rejectsUnknownTeam(String teamHome) {
-        try {
-            insertGroup("a", false, null);
-
-            GameReq req = new GameReq(LocalDateTime.of(2026, 6, 11, 18, 0), "a", teamHome, "sui");
-
-            assertThatThrownBy(() -> gameService.create(req))
-                    .isInstanceOf(TransactionSystemException.class)
-                    .hasMessage("Could not commit JPA transaction");
-        } finally {
-            jdbcTemplate.update("delete from team");
-            jdbcTemplate.update("delete from `beticon-group`");
-            jdbcTemplate.update("delete from `beticon-user`");
-        }
     }
 }

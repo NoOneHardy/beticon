@@ -5,6 +5,7 @@ import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.GameReq;
+import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.model.notification.NotificationType;
 import jakarta.persistence.EntityManagerFactory;
@@ -28,6 +29,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -252,5 +254,23 @@ class GameNotificationTest {
 
         assertThat(notificationsOf("me")).isEmpty();
         assertThat(notificationsOf("other")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("updateResults() - should store, score and notify nothing when one of the results is refused")
+    void dropsEverythingWhenAResultIsRefused() {
+        insertGame("g1");
+        insertGame("g2");
+        insertBet("me", "g1", 2, 1);
+        jdbcTemplate.update("update `beticon-group` set is_knockout = true");
+
+        assertThrows(
+                KnockoutTieException.class,
+                () -> groupService.updateResults("a", List.of(new ResultReq("g1", 2, 1), new ResultReq("g2", 1, 1)))
+        );
+
+        assertThat(jdbcTemplate.queryForList("select id from score")).isEmpty();
+        assertThat(jdbcTemplate.queryForObject("select points from bet", Integer.class)).isNull();
+        assertThat(notificationsOf("me")).isEmpty();
     }
 }

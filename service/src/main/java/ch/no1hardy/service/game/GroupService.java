@@ -17,6 +17,7 @@ import ch.no1hardy.service.game.persistence.Group;
 import ch.no1hardy.service.game.persistence.GroupRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
@@ -35,6 +36,7 @@ public class GroupService {
     private final AuthService authService;
     private final BetLookup betLookup;
 
+    @Transactional
     public GroupRes create(GroupReq dto) {
         if (dto == null) throw new MissingRequestBodyException();
         if (dto.name() == null) throw new MissingRequestPropertyException("name", "string");
@@ -80,6 +82,7 @@ public class GroupService {
         ).getGames().stream().filter(Game::isActive).map(Game::getId).collect(Collectors.toSet());
     }
 
+    @Transactional
     public GroupRes updateResults(String id, List<ResultReq> results) {
         Group group = repository.findById(id).orElseThrow(
                 () -> new NotFoundException("Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden")

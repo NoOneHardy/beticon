@@ -10,8 +10,10 @@ import ch.no1hardy.service.game.web.GameReq;
 import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.game.mapping.GameMapper;
 import ch.no1hardy.service.team.TeamService;
+import jakarta.persistence.EntityManager;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -26,16 +28,20 @@ public class GameService {
     private final GameResponseBuilder responses;
     private final TeamService teamService;
     private final NotificationService notificationService;
+    private final EntityManager entityManager;
 
     public List<BetGameRes> list() {
         return responses.toDto(getAllActiveGames());
     }
 
+    @Transactional
     public BetGameRes create(GameReq dto) {
         Game game = mapper.toEntity(dto);
         game.setTeamHomeId(knownTeamId(dto.teamHome()));
         game.setTeamGuestId(knownTeamId(dto.teamGuest()));
         game = repository.save(game);
+        // an incomplete Game must fail before anyone is notified about it
+        entityManager.flush();
 
         notificationService.notifyUsersNewGame(game.toInfo());
         return responses.toDto(game);
@@ -51,6 +57,7 @@ public class GameService {
     /**
      * A blank Result removes the existing one.
      */
+    @Transactional
     public BetGameRes uploadResult(String id, ResultReq dto) {
         return resultEntryService.enter(id, dto);
     }
