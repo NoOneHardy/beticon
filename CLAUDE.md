@@ -39,7 +39,7 @@ Rules:
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `NoOneHardy/beticon` (via the `gh` CLI), with gitmoji-prefixed titles and labels chosen from the existing set. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `NoOneHardy/beticon` (via the `gh` CLI). Creating, starting or finishing an issue → follow `docs/agents/issue-tracker.md` (title, labels, board fields, closing).
 
 ### Domain docs
 
