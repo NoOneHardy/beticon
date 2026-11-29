@@ -1,5 +1,6 @@
 package ch.no1hardy.service.mapper;
 
+import ch.no1hardy.service.shared.mapping.EntityMapper;
 import ch.no1hardy.service.front.game.*;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.Game;

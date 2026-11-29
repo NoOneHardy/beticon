@@ -1,6 +1,4 @@
-package ch.no1hardy.service;
-
-import ch.no1hardy.service.common.DateHelper;
+package ch.no1hardy.service.shared.helper;
 
 import java.time.LocalDateTime;
 import java.util.function.Function;

@@ -1,6 +1,6 @@
 package ch.no1hardy.service.config;
 
-import ch.no1hardy.service.exception.ApiError;
+import ch.no1hardy.service.shared.error.ApiError;
 import ch.no1hardy.service.front.BaseResponse;
 import ch.no1hardy.service.front.GlobalData;
 import lombok.AllArgsConstructor;

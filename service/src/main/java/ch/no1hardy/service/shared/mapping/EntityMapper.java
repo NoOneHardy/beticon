@@ -1,4 +1,4 @@
-package ch.no1hardy.service.mapper;
+package ch.no1hardy.service.shared.mapping;
 
 import org.mapstruct.MappingTarget;
 

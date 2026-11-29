@@ -1,7 +1,7 @@
 package ch.no1hardy.service.model.user;
 
-import ch.no1hardy.service.common.ListHelper;
-import ch.no1hardy.service.model.BaseEntity;
+import ch.no1hardy.service.shared.helper.ListHelper;
+import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.preferences.NotificationPreference;

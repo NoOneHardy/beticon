@@ -19,7 +19,7 @@ Run from the repo root:
 
 ## Where things live
 
-- Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (exception/); `ApiResponseAdvice` (config/) wraps successful responses in the `BaseResponse` envelope.
+- Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/); `ApiResponseAdvice` (config/) wraps successful responses in the `BaseResponse` envelope.
 - Authentication: `JwtAuthenticationFilter` validates tokens.
 - Verification and password-reset emails: `MailService` (service/).
-- Helper classes: `DateHelper`, `StringHelper`, `ListHelper`.
+- Helper classes: `DateHelper`, `StringHelper`, `ListHelper` (shared/helper/).

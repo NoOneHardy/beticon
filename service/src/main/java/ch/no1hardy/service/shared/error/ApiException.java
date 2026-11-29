@@ -1,4 +1,4 @@
-package ch.no1hardy.service.exception;
+package ch.no1hardy.service.shared.error;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

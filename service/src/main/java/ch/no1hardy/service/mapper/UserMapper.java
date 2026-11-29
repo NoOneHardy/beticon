@@ -1,5 +1,6 @@
 package ch.no1hardy.service.mapper;
 
+import ch.no1hardy.service.shared.mapping.EntityMapper;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.model.user.User;

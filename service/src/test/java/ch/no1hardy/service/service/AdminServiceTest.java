@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.TestUtils;
+import ch.no1hardy.service.shared.helper.TestUtils;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.model.user.User;
 import org.junit.jupiter.api.DisplayName;

@@ -1,4 +1,4 @@
-package ch.no1hardy.service.common;
+package ch.no1hardy.service.shared.helper;
 
 import jakarta.validation.constraints.NotNull;
 

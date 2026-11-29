@@ -5,7 +5,7 @@ import ch.no1hardy.service.service.AuthService;
 import ch.no1hardy.service.service.DashboardService;
 import ch.no1hardy.service.config.ApiResponseAdvice;
 import ch.no1hardy.service.config.SecurityConfiguration;
-import ch.no1hardy.service.exception.GlobalExceptionHandler;
+import ch.no1hardy.service.shared.error.GlobalExceptionHandler;
 import ch.no1hardy.service.service.GameService;
 import ch.no1hardy.service.service.GlobalDataService;
 import ch.no1hardy.service.service.GroupService;

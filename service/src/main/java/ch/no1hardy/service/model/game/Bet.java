@@ -1,7 +1,7 @@
 package ch.no1hardy.service.model.game;
 
 import ch.no1hardy.service.front.game.BetReq;
-import ch.no1hardy.service.model.BaseEntity;
+import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.user.User;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;

@@ -1,6 +1,6 @@
 package ch.no1hardy.service.exception.verification;
 
-import ch.no1hardy.service.exception.ApiException;
+import ch.no1hardy.service.shared.error.ApiException;
 import org.springframework.http.HttpStatus;
 
 public class VerificationException extends ApiException {

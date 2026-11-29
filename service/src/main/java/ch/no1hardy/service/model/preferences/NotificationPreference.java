@@ -1,7 +1,7 @@
 package ch.no1hardy.service.model.preferences;
 
 import ch.no1hardy.service.front.preferences.NotificationPreferenceReq;
-import ch.no1hardy.service.model.BaseEntity;
+import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.notification.Channel;
 import ch.no1hardy.service.model.notification.NotificationType;
 import ch.no1hardy.service.model.user.User;

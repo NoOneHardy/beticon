@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model;
+package ch.no1hardy.service.shared.persistence;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
