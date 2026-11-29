@@ -150,6 +150,13 @@ You'll need **Java 25**, **Node 22** with **pnpm**, and **Docker**.
    ./gradlew :service:bootRun --args='--spring.profiles.active=local'
    ```
 
+   Flyway builds the schema from the migrations in `service/src/main/resources/db/migration` on the first start. A local database created before Flyway (by Hibernate's `ddl-auto: update`) may have drifted from production, so recreate it from V1 rather than letting it baseline: stop MySQL, drop its volume and start it again.
+
+   ```bash
+   docker compose rm -sf mysql && docker volume rm beticon-dev-mysql-data
+   docker compose up -d mysql
+   ```
+
 3. **Start the frontend:**
 
    ```bash
