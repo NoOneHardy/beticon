@@ -12,8 +12,11 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -28,6 +31,13 @@ public class TeamService {
                 .sorted(Comparator.comparing(Team::getName))
                 .map(mapper::toDto)
                 .toList();
+    }
+
+    /**
+     * Includes deleted Teams, because Games keep referring to them. Unknown ids are left out.
+     */
+    public Map<String, TeamRes> getTeamsById(Collection<String> ids) {
+        return repository.findAllById(ids).stream().collect(Collectors.toMap(Team::getId, mapper::toDto));
     }
 
     public TeamRes create(TeamReq dto) {

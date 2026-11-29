@@ -8,6 +8,7 @@ import ch.no1hardy.service.model.team.Team;
 import ch.no1hardy.service.model.team.TeamRepository;
 import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -117,5 +119,27 @@ public class TeamServiceTest {
         });
         assertEquals("Request body is missing property 'flag' of type 'string'", eFlag.getMessage());
         assertEquals(HttpStatus.BAD_REQUEST, eFlag.getStatus());
+    }
+
+    @Test
+    @DisplayName("getTeamsById(Collection<String>) - should map the known ids to their teams, deleted ones included")
+    void getsTeamsById() {
+        Team active = new Team();
+        active.setId("team-1");
+        active.setName("Alpha");
+        Team deleted = new Team();
+        deleted.setId("team-2");
+        deleted.setName("Bravo");
+        deleted.delete();
+        List<String> ids = List.of("team-1", "team-2", "unknown");
+        when(repository.findAllById(ids)).thenReturn(List.of(active, deleted));
+
+        assertEquals(
+                Map.of(
+                        "team-1", new TeamRes("team-1", "Alpha", null, null),
+                        "team-2", new TeamRes("team-2", "Bravo", null, null)
+                ),
+                teamService.getTeamsById(ids)
+        );
     }
 }
