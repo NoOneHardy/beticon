@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.json.JsonCompareMode;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.List;
@@ -119,12 +120,10 @@ public class TeamControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("POST /team/flag - refuses a user who is not an admin")
     void refusesFlagForUser() throws Exception {
-        mockMvc.perform(multipart("/team/flag").file(flag)).andExpect(status().isForbidden());
-
-        verifyNoInteractions(teamService);
+        assertRefused(multipart("/team/flag").file(flag));
     }
 
-    private void assertRefused(MockHttpServletRequestBuilder request) throws Exception {
+    private void assertRefused(RequestBuilder request) throws Exception {
         mockMvc.perform(request).andExpect(status().isForbidden());
 
         verifyNoInteractions(teamService);
