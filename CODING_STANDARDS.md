@@ -67,7 +67,7 @@ The old layer packages are being drained: validation and derivation methods stil
 
 - A request is never changed in place (no `clamp()`-style methods). A value derived from a request is built in `domain` as a new value, e.g. a `Scoreline` whose missing score counts as 0, or a Joker that is 1 when the request's is outside 1 to 3.
 - Name a derivation after what it does. A method that only fills in a missing value is not "clamped".
-- A derivation does not throw on a missing value; it returns an empty `Optional`.
+- A derivation does not throw on input that validation rejects anyway; it returns an empty `Optional` when there is nothing to derive from (both goals are missing).
 
 ### Domain types over loose values
 
