@@ -183,17 +183,6 @@ public class GroupServiceTest {
     }
 
     @Test
-    @DisplayName("updateResults() - should skip results with negative scores")
-    void updateResults_shouldSkipInvalidResults() {
-        Group group = groupWith("group-1", List.of(activeGame("game-1")));
-        when(repository.findById("group-1")).thenReturn(Optional.of(group));
-
-        service.updateResults("group-1", List.of(resultReq("game-1", -1, 0)));
-
-        verify(gameService, never()).uploadResult(any(), any());
-    }
-
-    @Test
     @DisplayName("updateResults() - should skip results with no matching game in group")
     void updateResults_shouldSkipResultsWithNoMatchingGame() {
         Group group = groupWith("group-1", List.of(activeGame("game-1")));

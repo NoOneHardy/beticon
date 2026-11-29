@@ -4,5 +4,5 @@ public record ResultReq(
         String game,
         Integer scoreTeamHome,
         Integer scoreTeamGuest
-) implements ScoreReq {
+) {
 }

@@ -7,7 +7,6 @@ import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.game.ResultReq;
-import ch.no1hardy.service.front.game.ScoreReq;
 import ch.no1hardy.service.front.group.CardGroupRes;
 import ch.no1hardy.service.front.group.GroupOptionRes;
 import ch.no1hardy.service.front.group.GroupReq;
@@ -87,7 +86,7 @@ public class GroupService {
                 () -> new NotFoundException("Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden")
         );
 
-        for (ResultReq result : results.stream().filter(ScoreReq::isValid).toList()) {
+        for (ResultReq result : results) {
             Optional<Game> gameOptional = group.getGames().stream()
                     .filter(g -> g.isActive() && g.getId().equals(result.game())).findFirst();
             if (gameOptional.isEmpty()) continue;

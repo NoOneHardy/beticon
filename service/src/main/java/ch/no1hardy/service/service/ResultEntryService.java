@@ -4,17 +4,19 @@ import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.front.game.BetGameRes;
 import ch.no1hardy.service.front.game.ResultReq;
-import ch.no1hardy.service.mapper.GameMapper;
 import ch.no1hardy.service.model.game.BetRepository;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.GameRepository;
 import ch.no1hardy.service.model.game.Score;
 import ch.no1hardy.service.model.game.ScoreRepository;
+import ch.no1hardy.service.model.game.Scoreline;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 /**
  * Enters, corrects or removes the Result of a Game as one transaction: the Result, the Points of the Game's Bets
@@ -28,7 +30,6 @@ public class ResultEntryService {
     private final ScoreRepository scoreRepository;
     private final PointsService pointsService;
     private final EntityManager entityManager;
-    private final GameMapper mapper;
     private final GameResponseBuilder responses;
     private final BetRepository betRepository;
 
@@ -56,9 +57,11 @@ public class ResultEntryService {
         Game game = repository.findById(id).orElse(null);
         if (game == null) throw new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden");
 
-        if (!dto.isValid()) return new ResultEntry(game, responses.toDto(game), false);
+        boolean blank = dto.scoreTeamHome() == null && dto.scoreTeamGuest() == null;
+        Optional<Scoreline> scoreline = Scoreline.of(dto.scoreTeamHome(), dto.scoreTeamGuest());
+        if (!blank && scoreline.isEmpty()) return new ResultEntry(game, responses.toDto(game), false);
 
-        if (!dto.isNull() && game.getGroup().getIsKnockout() && dto.isTie()) {
+        if (game.isKnockout() && scoreline.map(Scoreline::isTie).orElse(false)) {
             throw new KnockoutTieException(
                     "Game " + id + " is in a knockout group and cannot end in a tie",
                     "Spiel '" + id + "' ist in einer K.O.-Gruppe und kann nicht unentschieden enden"
@@ -66,10 +69,11 @@ public class ResultEntryService {
         }
 
         removeExistingResult(game);
-        if (dto.isNull()) return new ResultEntry(game, responses.toDto(repository.save(game)), false);
+        if (blank) return new ResultEntry(game, responses.toDto(repository.save(game)), false);
 
         pointsService.snapshotLastReviewedPoints();
-        Score result = mapper.toEntity(dto);
+        Score result = new Score();
+        result.setScoreline(scoreline.get());
         result.setGame(game);
         result = scoreRepository.save(result);
         game.setResult(result);

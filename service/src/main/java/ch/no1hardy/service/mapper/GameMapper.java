@@ -6,7 +6,6 @@ import ch.no1hardy.service.front.game.ExtendedTeamRes;
 import ch.no1hardy.service.front.game.GameReq;
 import ch.no1hardy.service.front.game.PointsBreakdownRes;
 import ch.no1hardy.service.front.game.PreviousGameRes;
-import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.game.ScoreRes;
 import ch.no1hardy.service.model.game.BetPoints;
 import ch.no1hardy.service.model.game.Game;
@@ -38,13 +37,6 @@ public abstract class GameMapper {
     @Mapping(target = "teamHomeId", ignore = true)
     @Mapping(target = "teamGuestId", ignore = true)
     public abstract Game toEntity(GameReq dto);
-
-    /**
-     * The Game is not looked up from the request: the caller sets the Game the Result was entered for.
-     */
-    @Mapping(target = "game", ignore = true)
-    @Mapping(target = "scoreline", expression = "java(dto.scoreline())")
-    public abstract Score toEntity(ResultReq dto);
 
     @Mapping(target = "bet", expression = "java(toDto(data.betOn(game), data))")
     @Mapping(target = "groupId", source = "group.id")
