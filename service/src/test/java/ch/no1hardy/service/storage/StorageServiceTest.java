@@ -1,4 +1,4 @@
-package ch.no1hardy.service.storage.service;
+package ch.no1hardy.service.storage;
 
 import ch.no1hardy.service.storage.domain.StorageException;
 import ch.no1hardy.service.storage.config.StorageProperties;
@@ -19,11 +19,11 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class FileServiceTest {
+class StorageServiceTest {
     // Relative like the default location.
-    private static final Path ROOT = Path.of("build/file-service-test");
+    private static final Path ROOT = Path.of("build/storage-service-test");
 
-    private FileService service;
+    private StorageService service;
 
     @BeforeEach
     void beforeEach() throws IOException {
@@ -41,7 +41,7 @@ class FileServiceTest {
     void storesAvatar() {
         String url = service.storeAvatar(image("me.png", "avatar"), "user-1");
 
-        assertThat(url).isEqualTo("/cdn/file-service-test/avatars/user-1.png");
+        assertThat(url).isEqualTo("/cdn/storage-service-test/avatars/user-1.png");
         assertThat(ROOT.resolve("avatars/user-1.png")).hasContent("avatar");
     }
 
@@ -77,7 +77,7 @@ class FileServiceTest {
         String first = service.storeFlag(image("flag.svg", "first"));
         String second = service.storeFlag(image("flag.svg", "second"));
 
-        assertThat(first).matches("/cdn/file-service-test/flags/[0-9a-f-]{36}\\.svg").isNotEqualTo(second);
+        assertThat(first).matches("/cdn/storage-service-test/flags/[0-9a-f-]{36}\\.svg").isNotEqualTo(second);
         assertThat(Path.of("build" + first.substring("/cdn".length()))).hasContent("first");
         assertThat(Path.of("build" + second.substring("/cdn".length()))).hasContent("second");
     }
@@ -106,15 +106,15 @@ class FileServiceTest {
     }
 
     @Test
-    @DisplayName("FileService(StorageProperties) - should reject a blank location")
+    @DisplayName("StorageService(StorageProperties) - should reject a blank location")
     void rejectsBlankLocation() {
         assertThatThrownBy(() -> serviceFor("  ")).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("run(String...) - should create the storage directory")
+    @DisplayName("init() - should create the storage directory")
     void createsDirectory() {
-        service.run();
+        service.init();
 
         assertThat(Files.isDirectory(ROOT)).isTrue();
     }
@@ -127,8 +127,8 @@ class FileServiceTest {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    private FileService serviceFor(String location) {
-        return new FileService(new StorageProperties(location));
+    private StorageService serviceFor(String location) {
+        return new StorageService(new StorageProperties(location));
     }
 
     private MultipartFile image(String filename, String content) {
