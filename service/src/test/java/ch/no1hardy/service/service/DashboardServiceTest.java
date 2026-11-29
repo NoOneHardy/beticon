@@ -292,7 +292,6 @@ public class DashboardServiceTest {
     void shouldNotCountJokersOnBetsThatEarnedPoints() {
         User user = createUser("user-1");
 
-        // exact with x2, correct winner only with x3, correct total goals only with x2
         placeBet("bet-1", user, "game-1", 2, 3, 2);
         placeBet("bet-2", user, "game-2", 1, 3, 3);
         placeBet("bet-3", user, "game-3", 0, 3, 2);
