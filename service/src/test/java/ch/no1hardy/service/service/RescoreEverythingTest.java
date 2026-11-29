@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.front.admin.PointsChangeRes;
 import ch.no1hardy.service.model.game.Scoreline;
 import ch.no1hardy.service.front.game.ResultReq;
@@ -9,7 +10,7 @@ import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.GameRepository;
 import ch.no1hardy.service.model.group.Group;
 import ch.no1hardy.service.model.group.GroupRepository;
-import ch.no1hardy.service.front.team.TeamReq;
+import ch.no1hardy.service.team.TeamHelper;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,8 +72,8 @@ public class RescoreEverythingTest {
         group.setName("Group " + UUID.randomUUID());
         group = groupRepository.save(group);
 
-        String home = createTeam();
-        String guest = createTeam();
+        String home = TeamHelper.createTeam(teamService);
+        String guest = TeamHelper.createTeam(teamService);
         scoredGame = createGame(group, home, guest, 1);
         openGame = createGame(group, home, guest, 2);
 
@@ -88,10 +89,6 @@ public class RescoreEverythingTest {
 
         ResultReq result = new ResultReq(null, 2, 1);
         gameService.uploadResult(scoredGame.getId(), result);
-    }
-
-    private String createTeam() {
-        return teamService.create(new TeamReq("Team " + UUID.randomUUID(), "flag", "TST")).id();
     }
 
     private Game createGame(Group group, String home, String guest, int daysAgo) {

@@ -7,7 +7,7 @@ import ch.no1hardy.service.front.group.GroupRes;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.Score;
 import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import org.mapstruct.*;
 
 import java.time.LocalDateTime;

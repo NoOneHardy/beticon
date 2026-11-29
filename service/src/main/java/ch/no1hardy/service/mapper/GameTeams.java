@@ -1,6 +1,6 @@
 package ch.no1hardy.service.mapper;
 
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.model.game.Game;
 
 import java.util.List;

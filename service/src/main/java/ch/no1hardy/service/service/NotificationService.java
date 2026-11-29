@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
 import ch.no1hardy.service.exception.user.UsernameNotFoundException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
@@ -9,7 +10,7 @@ import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.notification.NotificationRepository;
 import ch.no1hardy.service.model.notification.NotificationType;
 import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;

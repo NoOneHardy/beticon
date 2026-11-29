@@ -1,8 +1,7 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.team.web;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.front.team.TeamReq;
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

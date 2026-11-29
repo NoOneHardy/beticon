@@ -1,9 +1,9 @@
-package ch.no1hardy.service.mapper;
+package ch.no1hardy.service.team.mapping;
 
 import ch.no1hardy.service.shared.mapping.EntityMapper;
-import ch.no1hardy.service.front.team.TeamReq;
-import ch.no1hardy.service.front.team.TeamRes;
-import ch.no1hardy.service.model.team.Team;
+import ch.no1hardy.service.team.web.TeamReq;
+import ch.no1hardy.service.team.TeamRes;
+import ch.no1hardy.service.team.persistence.Team;
 import org.mapstruct.*;
 
 @Mapper(

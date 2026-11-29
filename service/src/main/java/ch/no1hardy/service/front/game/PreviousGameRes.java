@@ -1,6 +1,6 @@
 package ch.no1hardy.service.front.game;
 
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 
 public record PreviousGameRes(
         String id,

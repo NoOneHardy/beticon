@@ -1,12 +1,11 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.team;
 
 import ch.no1hardy.service.shared.error.MissingRequestBodyException;
 import ch.no1hardy.service.shared.error.MissingRequestPropertyException;
-import ch.no1hardy.service.front.team.TeamReq;
-import ch.no1hardy.service.front.team.TeamRes;
-import ch.no1hardy.service.mapper.TeamMapperImpl;
-import ch.no1hardy.service.model.team.Team;
-import ch.no1hardy.service.model.team.TeamRepository;
+import ch.no1hardy.service.team.web.TeamReq;
+import ch.no1hardy.service.team.mapping.TeamMapper;
+import ch.no1hardy.service.team.persistence.Team;
+import ch.no1hardy.service.team.persistence.TeamRepository;
 import ch.no1hardy.service.storage.StorageService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class TeamService {
     private final TeamRepository repository;
-    private final TeamMapperImpl mapper;
+    private final TeamMapper mapper;
     private final StorageService storageService;
 
     public List<TeamRes> list() {

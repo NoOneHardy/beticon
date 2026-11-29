@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.BetPlaceException;
 import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.shared.error.MissingRequestBodyException;
@@ -12,7 +13,7 @@ import ch.no1hardy.service.front.game.ScoreReq;
 import ch.no1hardy.service.front.group.CardGroupRes;
 import ch.no1hardy.service.front.group.GroupOptionRes;
 import ch.no1hardy.service.front.group.GroupReq;
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.front.group.GroupRes;
 import ch.no1hardy.service.front.group.OverviewRes;
 import ch.no1hardy.service.mapper.GroupMapperImpl;

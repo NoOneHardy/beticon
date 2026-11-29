@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model.team;
+package ch.no1hardy.service.team.persistence;
 
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import jakarta.persistence.Entity;

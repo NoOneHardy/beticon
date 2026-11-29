@@ -8,9 +8,9 @@ import ch.no1hardy.service.model.game.GameRepository;
 import ch.no1hardy.service.model.game.PointsBreakdown;
 import ch.no1hardy.service.model.game.Score;
 import ch.no1hardy.service.model.group.GroupRepository;
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.model.user.UserRepository;
-import ch.no1hardy.service.service.TeamService;
+import ch.no1hardy.service.team.TeamService;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 

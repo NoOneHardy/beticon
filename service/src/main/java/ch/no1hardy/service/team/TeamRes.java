@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.team;
+package ch.no1hardy.service.team;
 
 public record TeamRes(
         String id,
