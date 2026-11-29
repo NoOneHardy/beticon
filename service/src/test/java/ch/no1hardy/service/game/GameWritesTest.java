@@ -300,4 +300,19 @@ class GameWritesTest extends GameModuleTestBase {
 
         assertThat(count("`beticon-group`")).isEqualTo(2);
     }
+
+    @Test
+    @DisplayName("updateResults() - should announce only the results that changed, by the home or the guest goals")
+    void announcesChangedResultsOnly() {
+        groupService.updateResults("a", List.of(result("g1", 2, 1), result("g2", 2, 1)));
+        listener.events.clear();
+
+        groupService.updateResults("a", List.of(result("g1", 2, 1), result("g2", 3, 1)));
+        groupService.updateResults("a", List.of(result("g1", 2, 0), result("g2", 3, 1)));
+
+        assertThat(listener.events).containsExactly(
+                new ResultChanged("g2", Optional.empty()), new ResultChanged("g2", Optional.of(new Scoreline(3, 1))),
+                new ResultChanged("g1", Optional.empty()), new ResultChanged("g1", Optional.of(new Scoreline(2, 0)))
+        );
+    }
 }
