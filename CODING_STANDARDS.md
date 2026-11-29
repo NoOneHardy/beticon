@@ -4,7 +4,7 @@ Rules reviewers (human or agent) check changes against.
 
 ## Comments
 
-- A comment says only what the code, the `GLOSSARY.md` or graphify can't: a non-obvious reason, a gotcha, a link to an issue. Purpose and `@return` comments that repeat the name or signature are removed, including ones already in files a change touches.
+- A comment says only what the code, the `GLOSSARY.md` or graphify can't: a non-obvious reason, a gotcha, a link to an issue. Purpose and `@return` comments that repeat the name or signature are removed, including existing ones on the classes and methods a change rewrites or moves.
 - A comment sits on the code it explains, never on another method's behaviour.
 - If a comment is needed to tell two methods apart, rename them.
 
