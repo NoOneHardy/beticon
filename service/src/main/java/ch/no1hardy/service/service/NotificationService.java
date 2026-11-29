@@ -52,13 +52,6 @@ public class NotificationService {
         repository.save(notification);
     }
 
-    /**
-     * Notifies all users about a new game.
-     * This method iterates through all users and creates a notification for each user
-     * with the details of the new game.
-     *
-     * @param game the game for which the notification is created
-     */
     public void notifyUsersNewGame(@NotNull Game game) {
         Map<String, TeamRes> teamsById = teamsOf(game);
         for (User user : userService.listRaw()) {
@@ -68,13 +61,6 @@ public class NotificationService {
         globalDataService.updateGlobalData();
     }
 
-    /**
-     * Notifies all users about a new game result.
-     * This method iterates through all users and creates a notification for each user
-     * with the details of the new game result.
-     *
-     * @param game the game for which the result is available
-     */
     public void notifyUsersNewResult(@NotNull Game game) {
         Map<String, TeamRes> teamsById = teamsOf(game);
         for (User user : userService.listRaw()) {

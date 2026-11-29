@@ -130,12 +130,6 @@ public class GameService {
         }
     }
 
-    /**
-     * Returns a list of upcoming games that are still active and have not yet started.
-     *
-     * @return a list of upcoming games
-     * @throws NotLoggedInException if the user is not logged in
-     */
     public List<BetGameRes> getUpcomingGames() throws NotLoggedInException {
         List<Game> upcoming = getAllActiveGames().stream()
                 .filter(g -> !g.hasResult())
@@ -147,12 +141,6 @@ public class GameService {
         return mapper.toDto(upcoming);
     }
 
-    /**
-     * Returns the most recent results of games that are still active.
-     *
-     * @return a list of the most recent game results
-     * @throws NotLoggedInException if the user is not logged in
-     */
     public List<BetGameRes> getRecentResults() throws NotLoggedInException, UserNotFoundException {
         List<Game> recent = getAllActiveGames().stream()
                 .filter(Game::hasResult)

@@ -106,9 +106,6 @@ public abstract class GameMapper implements EntityMapper<Game, GameReq, BetGameR
         return teams.team(teamId);
     }
 
-    /**
-     * The Result of a previous Game is sent without its Game's id.
-     */
     @Named("toPreviousResult")
     @Mapping(target = "gameId", ignore = true)
     protected abstract ScoreRes toPreviousResult(Score entity);
