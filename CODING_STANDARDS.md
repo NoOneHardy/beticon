@@ -75,6 +75,14 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 - Tests are written first, integration tests included. Each new test is seen failing for the reason it claims before it is made green.
 
+The test tree mirrors the module structure. The old layer packages are being drained: each module ticket moves and converts the tests of the code it moves, and tests still in a layer package keep their shape until then.
+
+- A test sits in the same module and role sub-package as its subject (`GameControllerTest` in `game.web`). Admin endpoint tests follow their endpoints to the owning modules.
+- A service, persistence or mapper test that needs a Spring context is an `@ApplicationModuleTest` in the default STANDALONE mode: the module plus `shared`, with the other modules' interfaces it calls as `@MockitoBean`s. A listener is tested in its own module by publishing its event.
+- API tests extend the one shared `ApiTestBase` (`@WebMvcTest`, every module's services mocked), so they share one context. A mock a new API test needs is declared there. `ApiTestBase` lives in the root test package, the API tests in their module's `web`.
+- Test helpers follow the types they build: Game fixtures in `game`, Bet fixtures in `bet`, security helpers in `auth`, generic ones in `shared`. Fixtures refer to other modules by ID (ADR 0005).
+- Besides `ApiTestBase`, the root test package holds only app-wide tests: context loads, `ModularityTest`, and a few `@SpringBootTest` end-to-end tests for chains that cross modules.
+
 ## Frontend (Angular)
 
 - Mechanical frontend rules are enforced by `frontend/eslint.config.js`.
