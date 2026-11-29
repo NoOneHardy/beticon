@@ -5,8 +5,7 @@ import java.time.LocalDateTime;
 public record PlacedBet(
         String id,
         String gameId,
-        Integer scoreTeamHome,
-        Integer scoreTeamGuest,
+        Scoreline scoreline,
         Integer joker,
         LocalDateTime updatedAt
 ) {

@@ -359,7 +359,7 @@ public class GameServiceTest extends GameModuleTestBase {
         Score score1 = GameHelper.createScore("score-1", game1, 2, 1);
         score1.setUpdatedAt(LocalDateTime.now().minusDays(1));
         when(betLookup.getBetsByGameId("user-1", List.of("game-2", "game-1")))
-                .thenReturn(Map.of("game-1", new PlacedBet("bet-1", "game-1", 2, 1, 1, null)));
+                .thenReturn(Map.of("game-1", new PlacedBet("bet-1", "game-1", new Scoreline(2, 1), 1, null)));
 
         Game game2 = GameHelper.createGame("game-2");
         Score score2 = new Score();

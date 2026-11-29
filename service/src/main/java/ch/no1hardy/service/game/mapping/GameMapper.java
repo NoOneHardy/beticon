@@ -47,6 +47,8 @@ public abstract class GameMapper {
 
     public abstract List<BetGameRes> toDto(List<Game> games, @Context GameData data);
 
+    @Mapping(target = "scoreTeamHome", source = "scoreline.home")
+    @Mapping(target = "scoreTeamGuest", source = "scoreline.guest")
     @Mapping(target = "points", expression = "java(toDto(data.pointsOf(bet)))")
     protected abstract BetRes toDto(PlacedBet bet, @Context GameData data);
 

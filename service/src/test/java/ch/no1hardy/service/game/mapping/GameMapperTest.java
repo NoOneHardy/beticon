@@ -5,6 +5,7 @@ import ch.no1hardy.service.game.web.BetRes;
 import ch.no1hardy.service.game.BetPoints;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.PlacedBet;
+import ch.no1hardy.service.game.Scoreline;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,7 @@ public class GameMapperTest extends GameModuleTestBase {
     private BetRes map(Map<String, BetPoints> points) {
         Game game = new Game();
         game.setId("game-1");
-        PlacedBet bet = new PlacedBet("bet-1", "game-1", 2, 1, 2, null);
+        PlacedBet bet = new PlacedBet("bet-1", "game-1", new Scoreline(2, 1), 2, null);
         GameData data = new GameData(new GameTeams(Map.of(), List.of()), Map.of("game-1", bet), points);
         return gameMapper.toDto(game, data).bet();
     }

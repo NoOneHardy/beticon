@@ -32,7 +32,7 @@ public class ResultEntryService {
         Game game = repository.findById(id).orElse(null);
         if (game == null) throw new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden");
 
-        boolean blank = dto.scoreTeamHome() == null && dto.scoreTeamGuest() == null;
+        boolean blank = Scoreline.isBlank(dto.scoreTeamHome(), dto.scoreTeamGuest());
         Optional<Scoreline> scoreline = Scoreline.of(dto.scoreTeamHome(), dto.scoreTeamGuest());
         if (!blank && scoreline.isEmpty()) return responses.toDto(game);
 

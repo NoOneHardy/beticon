@@ -69,6 +69,6 @@ public class Bet extends BaseEntity {
     }
 
     public PlacedBet toPlacedBet() {
-        return new PlacedBet(getId(), gameId, getScoreTeamHome(), getScoreTeamGuest(), joker, getUpdatedAt());
+        return new PlacedBet(getId(), gameId, scoreline, joker, getUpdatedAt());
     }
 }
