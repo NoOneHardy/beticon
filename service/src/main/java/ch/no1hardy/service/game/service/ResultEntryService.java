@@ -52,8 +52,6 @@ public class ResultEntryService {
         result = scoreRepository.save(result);
         game.setResult(result);
         Game saved = repository.save(game);
-        // the Result's change date is set on flush
-        entityManager.flush();
 
         // before the event, so the new Result is notified about before the ranking change it leads to
         notificationService.notifyUsersNewResult(saved.toInfo());
