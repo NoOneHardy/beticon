@@ -169,10 +169,8 @@ class GameBetDataTest {
 
         insertGame("g1", "a", null);
 
-        assertThatThrownBy(() -> gameService.list())
-                .isExactlyInstanceOf(RuntimeException.class)
-                .hasCauseInstanceOf(NotLoggedInException.class)
-                .hasMessage("NotLoggedInException(status=401 UNAUTHORIZED)");
+        assertThatThrownBy(() -> gameService.list()).isExactlyInstanceOf(NotLoggedInException.class);
+        assertThatThrownBy(() -> gameService.getGame("g1")).isExactlyInstanceOf(NotLoggedInException.class);
         assertThatThrownBy(() -> groupService.getGroup("a")).isExactlyInstanceOf(NotLoggedInException.class);
     }
 

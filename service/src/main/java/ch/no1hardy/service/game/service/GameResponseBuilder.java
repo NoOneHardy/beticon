@@ -41,12 +41,7 @@ public class GameResponseBuilder {
     }
 
     public List<BetGameRes> toDto(List<Game> games) {
-        try {
-            return gameMapper.toDto(games, loadData(games));
-        } catch (NotLoggedInException e) {
-            // keeps the answer of GET /game without a login at 500 (#554)
-            throw new RuntimeException(e);
-        }
+        return gameMapper.toDto(games, loadData(games));
     }
 
     public GroupRes toDto(Group group) {
