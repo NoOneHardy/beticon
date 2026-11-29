@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FileServiceTest {
-    // Relative like the default location: the URL drops the first path segment.
+    // Relative like the default location.
     private static final Path ROOT = Path.of("build/file-service-test");
 
     private FileService service;
