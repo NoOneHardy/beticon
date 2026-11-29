@@ -4,6 +4,7 @@ import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.game.ResultReq;
+import ch.no1hardy.service.model.game.ResultChanged;
 import ch.no1hardy.service.model.game.Scoreline;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
@@ -20,12 +21,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +45,7 @@ import static org.mockito.Mockito.doCallRealMethod;
  * Notifications are stubbed because they are not under test here.
  */
 @SpringBootTest
+@RecordApplicationEvents
 public class ResultEntryTest {
     @Autowired
     private GameService service;
@@ -58,6 +64,9 @@ public class ResultEntryTest {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private TransactionTemplate transaction;
+
+    @Autowired
+    private ApplicationEvents events;
 
     @MockitoSpyBean
     private PointsService pointsService;
@@ -331,5 +340,31 @@ public class ResultEntryTest {
         assertEquals(10, total(winnerUser));
         assertEquals(0, total(missUser));
         assertEquals(reviewedBefore, lastReviewed(exactUser));
+    }
+
+    private List<Optional<Scoreline>> announcedResults() {
+        return events.stream(ResultChanged.class)
+                .filter(event -> event.gameId().equals(game.getId()))
+                .map(ResultChanged::result)
+                .toList();
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should announce an entered, a corrected and a removed Result")
+    void shouldAnnounceResultChanges() {
+        enterResult(null, null);
+        enterResult(-1, 0);
+        assertEquals(List.of(), announcedResults());
+
+        enterResult(2, 1);
+        assertEquals(List.of(Optional.of(new Scoreline(2, 1))), announcedResults());
+
+        events.clear();
+        enterResult(1, 0);
+        assertEquals(List.of(Optional.empty(), Optional.of(new Scoreline(1, 0))), announcedResults());
+
+        events.clear();
+        enterResult(null, null);
+        assertEquals(List.of(Optional.empty()), announcedResults());
     }
 }

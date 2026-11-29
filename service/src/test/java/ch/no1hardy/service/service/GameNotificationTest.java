@@ -236,4 +236,19 @@ class GameNotificationTest {
         assertThat(jdbcTemplate.queryForList("select score_team_home from score", Integer.class)).containsExactly(2);
         assertThat(jdbcTemplate.queryForList("select points from bet", Integer.class)).containsExactly(10);
     }
+
+    @Test
+    @DisplayName("uploadResult() - should not notify about the ranking change of a removed result")
+    void keepsRemovedResultQuiet() {
+        insertUser("other");
+        insertGame("g1");
+        insertBet("other", "g1", 2, 1);
+        gameService.uploadResult("g1", new ResultReq("g1", 2, 1));
+        jdbcTemplate.update("delete from notification");
+
+        gameService.uploadResult("g1", new ResultReq("g1", null, null));
+
+        assertThat(notificationsOf("me")).isEmpty();
+        assertThat(notificationsOf("other")).isEmpty();
+    }
 }

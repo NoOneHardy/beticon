@@ -48,20 +48,10 @@ public class GameService {
     }
 
     /**
-     * Enters, corrects or removes the Result of a Game, then notifies the users about a new Result.
-     * The notifications run after the Result entry has committed, so a failing notification never undoes it.
-     *
-     * @param id  the ID of the Game
-     * @param dto the Result; a blank one removes the existing Result
-     * @return the updated Game
+     * A blank Result removes the existing one.
      */
     public BetGameRes uploadResult(String id, ResultReq dto) {
-        ResultEntryService.ResultEntry entry = resultEntryService.enter(id, dto);
-        if (entry.resultEntered()) {
-            notificationService.notifyUsersNewResult(entry.game().toInfo());
-            notificationService.notifyUsersRankingChange();
-        }
-        return entry.response();
+        return resultEntryService.enter(id, dto);
     }
 
     public BetGameRes getGame(String id) {
