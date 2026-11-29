@@ -10,17 +10,12 @@ import ch.no1hardy.service.model.verification.VerificationCodeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +24,7 @@ import java.util.Optional;
 @Entity
 @Table(name = "beticon-user")
 @EqualsAndHashCode(callSuper = false)
-public class User extends BaseEntity implements UserDetails {
+public class User extends BaseEntity {
     /**
      * The username of the user. This is used for login and must be unique.
      */
@@ -121,48 +116,6 @@ public class User extends BaseEntity implements UserDetails {
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
     private List<VerificationCode> verificationCodes = List.of();
-
-    /**
-     * The authorities granted to the user. This is used for authorization.
-     */
-    @Override
-    @Transient
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role.name());
-        return List.of(authority);
-    }
-
-    /**
-     * Returns whether the account has not expired.
-     */
-    @Override
-    public boolean isAccountNonExpired() {
-        return UserDetails.super.isAccountNonExpired();
-    }
-
-    /**
-     * Returns whether the account is not locked.
-     */
-    @Override
-    public boolean isAccountNonLocked() {
-        return UserDetails.super.isAccountNonLocked();
-    }
-
-    /**
-     * Returns whether the credentials (password) are not expired.
-     */
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return UserDetails.super.isCredentialsNonExpired();
-    }
-
-    /**
-     * Returns whether the user is active. This is used to determine if the user can log in.
-     */
-    @Override
-    public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
-    }
 
     /**
      * Returns whether the user has confirmed their email and has been manually approved by an admin and. This is used to determine if the user should be included in the ranking.

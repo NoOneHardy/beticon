@@ -16,7 +16,7 @@ import java.util.function.Function;
 @AllArgsConstructor
 public class LeaderboardService {
     private final UserService userService;
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
 
     /**
      * Returns the leaderboard of all users, sorted by their current points.
@@ -49,7 +49,7 @@ public class LeaderboardService {
      * @throws NotLoggedInException  if the user is not logged in
      */
     public List<RankingRes> getUserLeaderboard() throws NotLoggedInException {
-        return authService.getLoggedInUser()
+        return currentUserService.getLoggedInUser()
                 .map(this::getUserLeaderboard)
                 .orElseThrow(NotLoggedInException::new);
     }

@@ -2,8 +2,8 @@ package ch.no1hardy.service.controller;
 
 import ch.no1hardy.service.front.admin.PointsChangeRes;
 import ch.no1hardy.service.service.AdminService;
-import ch.no1hardy.service.service.AuthService;
-import ch.no1hardy.service.service.JwtService;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.service.JwtService;
 import ch.no1hardy.service.service.NotificationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

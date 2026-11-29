@@ -55,7 +55,7 @@ public class RescoreEverythingTest {
     private NotificationService notificationService;
 
     @MockitoBean
-    private AuthService authService;
+    private CurrentUserService currentUserService;
 
     private Game scoredGame;
     private Game openGame;
@@ -85,7 +85,7 @@ public class RescoreEverythingTest {
         openBet = createBet(driftedUser, openGame, 1, 1, 1);
         winnerBet = createBet(untouchedUser, scoredGame, 1, 0, 2);
 
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(driftedUser));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(driftedUser));
 
         ResultReq result = new ResultReq(null, 2, 1);
         gameService.uploadResult(scoredGame.getId(), result);

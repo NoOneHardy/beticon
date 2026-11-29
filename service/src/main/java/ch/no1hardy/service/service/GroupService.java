@@ -35,7 +35,7 @@ public class GroupService {
     private final GroupRepository repository;
     private final GroupMapperImpl mapper;
     private final GameService gameService;
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
 
     public GroupRes create(GroupReq dto) {
         if (dto == null) throw new MissingRequestBodyException();
@@ -136,7 +136,7 @@ public class GroupService {
      * @return the overall percentage of games bet by the logged-in user
      */
     public Double getOverallPercentage() throws NotLoggedInException {
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         return getOverallPercentage(user);
     }
 

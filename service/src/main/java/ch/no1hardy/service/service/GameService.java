@@ -31,7 +31,7 @@ public class GameService {
     private final GameRepository repository;
     private final BetRepository betRepository;
     private final ResultEntryService resultEntryService;
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
     private final GameMapper mapper;
     private final UserHelper userHelper;
     private final NotificationService notificationService;
@@ -89,7 +89,7 @@ public class GameService {
     public BetGameRes uploadBet(@NotNull String id, @NotNull BetReq dto)
             throws BetPlaceException, NotFoundException, NotLoggedInException {
         Game game = repository.findById(id).orElse(null);
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         if (game == null) throw new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden");
 
         if (game.getTimestamp().isBefore(DateHelper.getCurrentAbsoluteDate())) {

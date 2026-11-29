@@ -1,8 +1,7 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.auth.web;
 
-import ch.no1hardy.service.exception.NotFoundException;
-import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.service.JwtService;
+import ch.no1hardy.service.shared.error.ApiException;
+import ch.no1hardy.service.auth.service.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -63,7 +62,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails;
                 try {
                     userDetails = this.userDetailsService.loadUserByUsername(id);
-                } catch (NotFoundException e) {
+                } catch (ApiException e) {
                     clearCookie(response);
                     handlerExceptionResolver.resolveException(request, response, null, e);
                     return;
@@ -79,7 +78,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
 
-                    response.addCookie(jwtService.generateJwtCookie(((User) userDetails).getId()));
+                    response.addCookie(jwtService.generateJwtCookie(userDetails.getUsername()));
                 }
             }
 

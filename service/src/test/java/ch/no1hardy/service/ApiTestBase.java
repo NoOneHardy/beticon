@@ -1,15 +1,16 @@
 package ch.no1hardy.service;
 
 import ch.no1hardy.service.service.AdminService;
-import ch.no1hardy.service.service.AuthService;
+import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.service.DashboardService;
 import ch.no1hardy.service.config.ApiResponseAdvice;
-import ch.no1hardy.service.config.SecurityConfiguration;
+import ch.no1hardy.service.auth.config.SecurityConfiguration;
+import ch.no1hardy.service.auth.service.LoginService;
 import ch.no1hardy.service.shared.error.GlobalExceptionHandler;
 import ch.no1hardy.service.service.GameService;
 import ch.no1hardy.service.service.GlobalDataService;
 import ch.no1hardy.service.service.GroupService;
-import ch.no1hardy.service.service.JwtService;
+import ch.no1hardy.service.auth.service.JwtService;
 import ch.no1hardy.service.service.LeaderboardService;
 import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.service.PreferencesService;
@@ -59,6 +60,9 @@ public abstract class ApiTestBase {
 
     @MockitoBean
     protected JwtService jwtService;
+
+    @MockitoBean
+    protected LoginService loginService;
 
     @MockitoBean
     protected AuthService authService;

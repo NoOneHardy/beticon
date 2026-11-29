@@ -1,12 +1,10 @@
 package ch.no1hardy.service.controller;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.front.user.LoginReq;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
-import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -16,8 +14,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -119,28 +115,6 @@ public class UserControllerTest extends ApiTestBase {
         assertEquals("Hardy", forwarded.firstname());
         assertEquals("Tester", forwarded.lastname());
         assertEquals("secret-password", forwarded.password());
-    }
-
-    @Test
-    @DisplayName("POST /login - parses the login request")
-    void parsesLoginRequest() throws Exception {
-        UserRes user = new UserRes("user-1", null, null, null, null, null, null, null, null, null, null, null);
-        when(userService.login(any(LoginReq.class))).thenReturn(user);
-        when(jwtService.generateJwtCookie(anyString())).thenReturn(new Cookie("jwt", "token"));
-
-        mockMvc.perform(
-                post("/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"username": "no1hardy", "password": "secret-password"}
-                                """)
-        )
-                .andExpect(status().isOk());
-
-        ArgumentCaptor<LoginReq> captor = ArgumentCaptor.forClass(LoginReq.class);
-        verify(userService).login(captor.capture());
-        assertEquals("no1hardy", captor.getValue().username());
-        assertEquals("secret-password", captor.getValue().password());
     }
 
     @Test

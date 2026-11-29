@@ -76,7 +76,7 @@ public class ResultEntryTest {
     private NotificationService notificationService;
 
     @MockitoBean
-    private AuthService authService;
+    private CurrentUserService currentUserService;
 
     private Game game;
     private User exactUser;
@@ -107,7 +107,7 @@ public class ResultEntryTest {
         winnerBet = createBet(winnerUser, 1, 0, 2);
         missBet = createBet(missUser, 0, 0, 1);
 
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(exactUser));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(exactUser));
     }
 
     private Team createTeam() {

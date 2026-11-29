@@ -1,6 +1,8 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.auth.service;
 
-import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.auth.Credentials;
+import ch.no1hardy.service.auth.domain.AuthenticatedUser;
+import org.springframework.security.core.userdetails.UserDetails;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
 import jakarta.servlet.http.Cookie;
@@ -55,10 +57,8 @@ public class JwtServiceTest {
     @DisplayName("isTokenValid(String token, UserDetails) - should only accept the token owner")
     void isTokenValid01() {
         String token = service.generateToken("user-1");
-        User owner = new User();
-        owner.setId("user-1");
-        User other = new User();
-        other.setId("user-2");
+        UserDetails owner = new AuthenticatedUser(new Credentials("user-1", "hash", "USER"));
+        UserDetails other = new AuthenticatedUser(new Credentials("user-2", "hash", "USER"));
 
         assertTrue(service.isTokenValid(token, owner));
         assertFalse(service.isTokenValid(token, other));

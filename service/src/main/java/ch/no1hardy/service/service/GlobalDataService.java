@@ -16,7 +16,7 @@ import java.util.UUID;
 @Service
 @AllArgsConstructor
 public class GlobalDataService {
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
     private final UserService userService;
     private final NotificationMapperImpl notificationMapper;
 
@@ -26,7 +26,7 @@ public class GlobalDataService {
      * @return GlobalData containing notifications and other user-related information.
      */
     private GlobalData createGlobalData() {
-        List<Notification> notifications = authService.getLoggedInUser()
+        List<Notification> notifications = currentUserService.getLoggedInUser()
                 .map(
                         user -> userService.getNotifications(user)
                                 .stream()

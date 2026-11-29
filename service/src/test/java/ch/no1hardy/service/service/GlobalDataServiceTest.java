@@ -23,7 +23,7 @@ class GlobalDataServiceTest {
     private GlobalDataService service;
 
     @MockitoBean
-    private AuthService authService;
+    private CurrentUserService currentUserService;
     @MockitoBean
     private UserService userService;
     @MockitoBean
@@ -32,7 +32,7 @@ class GlobalDataServiceTest {
     @Test
     @DisplayName("updateGlobalData() - should pass empty list to mapper when no user is logged in")
     void shouldPassEmptyListToMapperWhenNotLoggedIn() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.empty());
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.empty());
 
         service.updateGlobalData();
 
@@ -44,7 +44,7 @@ class GlobalDataServiceTest {
     @DisplayName("updateGlobalData() - should pass empty list to mapper when user has no notifications")
     void shouldPassEmptyListToMapperWhenUserHasNoNotifications() {
         User user = new User();
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
         when(userService.getNotifications(user)).thenReturn(List.of());
 
         service.updateGlobalData();
@@ -56,7 +56,7 @@ class GlobalDataServiceTest {
     @DisplayName("updateGlobalData() - should sort notifications by createdAt descending before mapping")
     void shouldSortNotificationsByCreatedAtDescending() {
         User user = new User();
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         LocalDateTime base = LocalDateTime.of(2026, 6, 15, 12, 0);
         Notification oldest = notificationWithCreatedAt(base);
@@ -80,7 +80,7 @@ class GlobalDataServiceTest {
     @DisplayName("updateGlobalData() - should limit notifications to 5 newest after sorting")
     void shouldLimitNotificationsToFiveNewest() {
         User user = new User();
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         LocalDateTime base = LocalDateTime.of(2026, 6, 15, 12, 0);
         List<Notification> notifications = List.of(

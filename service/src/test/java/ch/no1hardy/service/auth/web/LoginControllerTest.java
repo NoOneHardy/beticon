@@ -1,4 +1,4 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.auth.web;
 
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.front.user.UserRes;
@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -23,7 +25,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class LoginLogoutTest extends ApiTestBase {
+class LoginControllerTest extends ApiTestBase {
+    @Test
+    @DisplayName("POST /login - parses the login request")
+    void parsesLoginRequest() throws Exception {
+        UserRes user = new UserRes("user-1", null, null, null, null, null, null, null, null, null, null, null);
+        when(loginService.login(anyString(), anyString())).thenReturn("user-1");
+        when(userService.buildLoginResponse("user-1")).thenReturn(user);
+        when(jwtService.generateJwtCookie(anyString())).thenReturn(new Cookie("jwt", "token"));
+
+        mockMvc.perform(
+                post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username": "no1hardy", "password": "secret-password"}
+                                """)
+        )
+                .andExpect(status().isOk());
+
+        verify(loginService).login("no1hardy", "secret-password");
+    }
+
     @Test
     @DisplayName("POST /login - answers with the user and sets the jwt cookie")
     void answersWithUserAndCookie() throws Exception {
@@ -32,7 +54,8 @@ class LoginLogoutTest extends ApiTestBase {
                 LocalDateTime.of(2026, 6, 1, 12, 30, 15), LocalDateTime.of(2026, 5, 31, 8, 15, 45),
                 UserApplicationStatus.ACCEPTED
         );
-        when(userService.login(any())).thenReturn(user);
+        when(loginService.login("no1hardy", "secret-password")).thenReturn("user-1");
+        when(userService.buildLoginResponse("user-1")).thenReturn(user);
         when(jwtService.generateJwtCookie("user-1")).thenReturn(new Cookie("jwt", "token"));
 
         mockMvc.perform(login())
@@ -62,7 +85,7 @@ class LoginLogoutTest extends ApiTestBase {
     @Test
     @DisplayName("POST /login - rejects wrong credentials without setting a cookie")
     void rejectsWrongCredentials() throws Exception {
-        when(userService.login(any())).thenThrow(new BadCredentialsException("Bad credentials"));
+        when(loginService.login(any(), any())).thenThrow(new BadCredentialsException("Bad credentials"));
 
         mockMvc.perform(login())
                 .andExpect(status().isUnauthorized())
@@ -75,7 +98,7 @@ class LoginLogoutTest extends ApiTestBase {
     @Test
     @DisplayName("POST /login - rejects a disabled account")
     void rejectsDisabledAccount() throws Exception {
-        when(userService.login(any())).thenThrow(new DisabledException("disabled"));
+        when(loginService.login(any(), any())).thenThrow(new DisabledException("disabled"));
 
         mockMvc.perform(login())
                 .andExpect(status().isForbidden())
