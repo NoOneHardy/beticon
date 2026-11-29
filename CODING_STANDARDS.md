@@ -66,9 +66,9 @@ Validation methods still on DTOs in the old layer packages move out with their m
 
 ### Derived values, not mutation
 
-- A request is never changed in place (no `clamp()`-style methods). Derived values are accessors that return a new value, e.g. `ScoreReq.scoreline()`, `BetReq.normalizedJoker()`.
-- Name an accessor after what it does. A method that only fills in a missing value is not "clamped".
-- A derived accessor does not throw on input that validation rejects anyway; it returns an empty `Optional` for a missing value.
+- A request is never changed in place (no `clamp()`-style methods). A value derived from a request is built in `domain` as a new value, e.g. a `Scoreline` whose missing score counts as 0, or a Joker that is 1 when the request's is outside 1 to 3.
+- Name a derivation after what it does. A method that only fills in a missing value is not "clamped".
+- A derivation does not throw on a missing value; it returns an empty `Optional`.
 
 ### Domain types over loose values
 
