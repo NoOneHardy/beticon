@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.GameHelper;
+import ch.no1hardy.service.BetHelper;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.auth.NotLoggedInException;
@@ -8,7 +8,7 @@ import ch.no1hardy.service.front.dashboard.GlobalStatistics;
 import ch.no1hardy.service.front.dashboard.Statistics;
 import ch.no1hardy.service.front.home.HomeRes;
 import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.Game;
+import ch.no1hardy.service.model.game.Scoreline;
 import ch.no1hardy.service.model.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,9 +18,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -36,6 +38,9 @@ public class DashboardServiceTest {
 
     @MockitoBean
     private GameService gameService;
+
+    @MockitoBean
+    private GameLookup gameLookup;
 
     @Test
     @DisplayName("getGlobalStatistics() - should return zero statistics if no users exist")
@@ -69,14 +74,11 @@ public class DashboardServiceTest {
         User user = new User();
         user.setId("user-1");
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1, 2);
 
-        GameHelper.createBet("bet-1", user, game1, 2, 3);
-        GameHelper.createBet("bet-2", user, game2, 1, 1, 2);
-
-        GameHelper.createScore("score-1", game1, 2, 3);
-        GameHelper.createScore("score-2", game2, 0, 4);
+        when(gameLookup.getResultsByGameId(any()))
+                .thenReturn(Map.of("game-1", new Scoreline(3, 2), "game-2", new Scoreline(4, 0)));
 
         Statistics stats = service.getStatistics(user);
 
@@ -105,12 +107,9 @@ public class DashboardServiceTest {
         User user = new User();
         user.setId("user-1");
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
-
-        Bet bet1 = GameHelper.createBet("bet-1", user, game1, 2, 3);
+        Bet bet1 = BetHelper.createBet("bet-1", user, "game-1", 2, 3);
         bet1.setDeletedAt(LocalDateTime.now());
-        Bet bet2 = GameHelper.createBet("bet-2", user, game2, 1, 1);
+        Bet bet2 = BetHelper.createBet("bet-2", user, "game-2", 1, 1);
         bet2.setDeletedAt(LocalDateTime.now());
 
         Statistics stats = service.getStatistics(user);
@@ -126,11 +125,8 @@ public class DashboardServiceTest {
         User user = new User();
         user.setId("user-1");
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
-
-        GameHelper.createBet("bet-1", user, game1, 2, 3);
-        GameHelper.createBet("bet-2", user, game2, 1, 1);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1);
 
         Statistics stats = service.getStatistics(user);
 
@@ -144,8 +140,8 @@ public class DashboardServiceTest {
     void shouldReturnTotalGoalsForActiveBets() {
         User user = new User();
 
-        GameHelper.createBet("bet-1", user, GameHelper.createGame("game-1"), 2, 3);
-        GameHelper.createBet("bet-2", user, GameHelper.createGame("game-2"), 1, 1);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1);
 
         int totalGoals = service.getTotalGoalsBet(user);
 
@@ -168,9 +164,9 @@ public class DashboardServiceTest {
     void shouldReturnZeroIfAllBetsAreInactive() {
         User user = new User();
 
-        Bet bet1 = GameHelper.createBet("bet-1", user, GameHelper.createGame("game-1"), 2, 3);
+        Bet bet1 = BetHelper.createBet("bet-1", user, "game-1", 2, 3);
         bet1.setDeletedAt(LocalDateTime.now());
-        Bet bet2 = GameHelper.createBet("bet-2", user, GameHelper.createGame("game-2"), 1, 1);
+        Bet bet2 = BetHelper.createBet("bet-2", user, "game-2", 1, 1);
         bet2.setDeletedAt(LocalDateTime.now());
 
         int totalGoals = service.getTotalGoalsBet(user);
@@ -183,14 +179,11 @@ public class DashboardServiceTest {
     void shouldReturnCorrectCountForActiveBetsWithExactScoreMatches() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1);
 
-        GameHelper.createBet("bet-1", user, game1, 2, 3);
-        GameHelper.createBet("bet-2", user, game2, 1, 1);
-
-        GameHelper.createScore("score-1", game1, 2, 3);
-        GameHelper.createScore("score-2", game2, 1, 1);
+        when(gameLookup.getResultsByGameId(any()))
+                .thenReturn(Map.of("game-1", new Scoreline(3, 2), "game-2", new Scoreline(1, 1)));
 
         int exactBets = service.getExactBets(user);
 
@@ -202,14 +195,11 @@ public class DashboardServiceTest {
     void shouldReturnZeroIfNoBetsMatchExactScores() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1);
 
-        GameHelper.createBet("bet-1", user, game1, 2, 3);
-        GameHelper.createBet("bet-2", user, game2, 1, 1);
-
-        GameHelper.createScore("score-1", game1, 0, 3);
-        GameHelper.createScore("score-2", game2, 2, 2);
+        when(gameLookup.getResultsByGameId(any()))
+                .thenReturn(Map.of("game-1", new Scoreline(3, 0), "game-2", new Scoreline(2, 2)));
 
         int exactBets = service.getExactBets(user);
 
@@ -232,12 +222,9 @@ public class DashboardServiceTest {
     void shouldReturnZeroIfAllBetsAreInactiveInExactBets() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
-
-        Bet bet1 = GameHelper.createBet("bet-1", user, game1, 2, 3);
+        Bet bet1 = BetHelper.createBet("bet-1", user, "game-1", 2, 3);
         bet1.setDeletedAt(LocalDateTime.now());
-        Bet bet2 = GameHelper.createBet("bet-2", user, game2, 1, 1);
+        Bet bet2 = BetHelper.createBet("bet-2", user, "game-2", 1, 1);
         bet2.setDeletedAt(LocalDateTime.now());
 
         int exactBets = service.getExactBets(user);
@@ -249,8 +236,8 @@ public class DashboardServiceTest {
     @DisplayName("getExactBets(User) - should handle null game results gracefully")
     void shouldHandleNullGameResultsGracefully() {
         User user = new User();
-        GameHelper.createBet("bet-1", user, GameHelper.createGame("game-1"), 2, 3);
-        GameHelper.createBet("bet-2", user, GameHelper.createGame("game-2"), 1, 1);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1);
 
         int exactBets = service.getExactBets(user);
 
@@ -273,9 +260,9 @@ public class DashboardServiceTest {
     void shouldReturnZeroIfAllBetsAreInactiveInWastedJokers() {
         User user = new User();
 
-        Bet bet1 = GameHelper.createBet("bet-1", user, GameHelper.createGame("game-1"), 2, 3, 2);
+        Bet bet1 = BetHelper.createBet("bet-1", user, "game-1", 2, 3, 2);
         bet1.setDeletedAt(LocalDateTime.now());
-        Bet bet2 = GameHelper.createBet("bet-2", user, GameHelper.createGame("game-2"), 1, 1, 3);
+        Bet bet2 = BetHelper.createBet("bet-2", user, "game-2", 1, 1, 3);
         bet2.setDeletedAt(LocalDateTime.now());
 
         int wastedJokers = service.getWastedJokers(user);
@@ -287,8 +274,8 @@ public class DashboardServiceTest {
     @DisplayName("getWastedJokers(User) - should return zero if no jokers are used")
     void shouldReturnZeroIfNoJokersUsed() {
         User user = new User();
-        GameHelper.createBet("bet-1", user, GameHelper.createGame("game-1"), 2, 3);
-        GameHelper.createBet("bet-2", user, GameHelper.createGame("game-2"), 1, 1);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1);
 
         int wastedJokers = service.getWastedJokers(user);
 
@@ -300,14 +287,11 @@ public class DashboardServiceTest {
     void shouldReturnCorrectCountForBetsWithWastedJokers() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3, 2);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 1, 3);
 
-        GameHelper.createBet("bet-1", user, game1, 2, 3, 2);
-        GameHelper.createBet("bet-2", user, game2, 1, 1, 3);
-
-        GameHelper.createScore("score-1", game1, 4, 0);
-        GameHelper.createScore("score-2", game2, 0, 3);
+        when(gameLookup.getResultsByGameId(any()))
+                .thenReturn(Map.of("game-1", new Scoreline(0, 4), "game-2", new Scoreline(3, 0)));
 
         int wastedJokers = service.getWastedJokers(user);
 
@@ -319,9 +303,8 @@ public class DashboardServiceTest {
     void shouldCountTripleJokerAs1WastedJoker() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        GameHelper.createBet("bet-1", user, game1, 2, 3, 3);
-        GameHelper.createScore("score-1", game1, 4, 0);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3, 3);
+        when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of("game-1", new Scoreline(0, 4)));
 
         int wastedJokers = service.getWastedJokers(user);
 
@@ -333,9 +316,8 @@ public class DashboardServiceTest {
     void shouldCountDoubleJokerAs1WastedJokers() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        GameHelper.createBet("bet-1", user, game1, 2, 3, 2);
-        GameHelper.createScore("score-1", game1, 4, 0);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3, 2);
+        when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of("game-1", new Scoreline(0, 4)));
 
         int wastedJokers = service.getWastedJokers(user);
 
@@ -347,17 +329,13 @@ public class DashboardServiceTest {
     void shouldNotCountJokersOnBetsThatEarnedPoints() {
         User user = new User();
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
-        Game game3 = GameHelper.createGame("game-3");
-
         // exact with x2, correct winner only with x3, correct total goals only with x2
-        GameHelper.createBet("bet-1", user, game1, 2, 3, 2);
-        GameHelper.createBet("bet-2", user, game2, 1, 3, 3);
-        GameHelper.createBet("bet-3", user, game3, 0, 3, 2);
-        GameHelper.createScore("score-1", game1, 2, 3);
-        GameHelper.createScore("score-2", game2, 0, 1);
-        GameHelper.createScore("score-3", game3, 3, 0);
+        BetHelper.createBet("bet-1", user, "game-1", 2, 3, 2);
+        BetHelper.createBet("bet-2", user, "game-2", 1, 3, 3);
+        BetHelper.createBet("bet-3", user, "game-3", 0, 3, 2);
+        when(gameLookup.getResultsByGameId(any())).thenReturn(
+                Map.of("game-1", new Scoreline(3, 2), "game-2", new Scoreline(1, 0), "game-3", new Scoreline(0, 3))
+        );
 
         assertEquals(0, service.getWastedJokers(user));
     }
@@ -370,13 +348,11 @@ public class DashboardServiceTest {
         User user2 = new User();
         user2.setPoints(5);
 
-        Game game1 = GameHelper.createGame("game-1");
-        Game game2 = GameHelper.createGame("game-2");
-        GameHelper.createBet("bet-1", user1, game1, 4, 0, 3);
-        GameHelper.createBet("bet-2", user2, game1, 0, 3, 1);
-        GameHelper.createBet("bet-3", user2, game2, 0, 1, 2);
-        GameHelper.createScore("score-1", game1, 0, 3);
-        GameHelper.createScore("score-2", game2, 4, 0);
+        BetHelper.createBet("bet-1", user1, "game-1", 4, 0, 3);
+        BetHelper.createBet("bet-2", user2, "game-1", 0, 3, 1);
+        BetHelper.createBet("bet-3", user2, "game-2", 0, 1, 2);
+        when(gameLookup.getResultsByGameId(any()))
+                .thenReturn(Map.of("game-1", new Scoreline(3, 0), "game-2", new Scoreline(0, 4)));
 
         when(userService.listRaw()).thenReturn(List.of(user1, user2));
 
@@ -400,14 +376,14 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getGamesCount() - should count how many games are online")
     void getGamesCount01() {
-        when(gameService.getAllActiveGames()).thenReturn(List.of(new Game(), new Game(), new Game()));
+        when(gameService.countActiveGames()).thenReturn(3);
         assertEquals(3, service.getGamesCount());
     }
 
     @Test
     @DisplayName("getGamesCount() - should return null if there are no games")
     void getGamesCount02() {
-        when(gameService.getAllActiveGames()).thenReturn(List.of());
+        when(gameService.countActiveGames()).thenReturn(0);
         assertEquals(0, service.getGamesCount());
     }
 
@@ -437,7 +413,7 @@ public class DashboardServiceTest {
     @DisplayName("getHomeData() - should bundle data for home screen as HomeRes record")
     void getHomeData01() {
         when(userService.listConfirmedRaw()).thenReturn(List.of(new User(), new User()));
-        when(gameService.getAllActiveGames()).thenReturn(List.of(new Game()));
+        when(gameService.countActiveGames()).thenReturn(1);
 
         assertEquals(new HomeRes(20, 2, 1), service.getHomeData());
     }

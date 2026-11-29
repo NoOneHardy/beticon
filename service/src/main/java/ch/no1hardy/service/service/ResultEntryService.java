@@ -5,6 +5,7 @@ import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.front.game.BetGameRes;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.mapper.GameMapper;
+import ch.no1hardy.service.model.game.BetRepository;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.GameRepository;
 import ch.no1hardy.service.model.game.Score;
@@ -28,6 +29,8 @@ public class ResultEntryService {
     private final PointsService pointsService;
     private final EntityManager entityManager;
     private final GameMapper mapper;
+    private final GameResponseBuilder responses;
+    private final BetRepository betRepository;
 
     /**
      * What a Result entry did.
@@ -53,7 +56,7 @@ public class ResultEntryService {
         Game game = repository.findById(id).orElse(null);
         if (game == null) throw new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden");
 
-        if (!dto.isValid()) return new ResultEntry(game, mapper.toDto(game), false);
+        if (!dto.isValid()) return new ResultEntry(game, responses.toDto(game), false);
 
         if (!dto.isNull() && game.getGroup().getIsKnockout() && dto.isTie()) {
             throw new KnockoutTieException(
@@ -63,17 +66,17 @@ public class ResultEntryService {
         }
 
         removeExistingResult(game);
-        if (dto.isNull()) return new ResultEntry(game, mapper.toDto(repository.save(game)), false);
+        if (dto.isNull()) return new ResultEntry(game, responses.toDto(repository.save(game)), false);
 
         pointsService.snapshotLastReviewedPoints();
         Score result = mapper.toEntity(dto);
         result.setGame(game);
         result = scoreRepository.save(result);
         game.setResult(result);
-        pointsService.rescoreBetsAndTotals(game.getBets());
+        pointsService.rescoreBetsAndTotals(betRepository.findAllByGameId(game.getId()));
 
         Game saved = repository.save(game);
-        return new ResultEntry(saved, mapper.toDto(saved), true);
+        return new ResultEntry(saved, responses.toDto(saved), true);
     }
 
     private void removeExistingResult(@NotNull Game game) {
@@ -85,6 +88,6 @@ public class ResultEntryService {
         scoreRepository.delete(existingResult);
         // the old Result must be gone before the corrected one is inserted (one Result per Game)
         entityManager.flush();
-        pointsService.rescoreBetsAndTotals(game.getBets());
+        pointsService.rescoreBetsAndTotals(betRepository.findAllByGameId(game.getId()));
     }
 }

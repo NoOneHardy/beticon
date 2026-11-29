@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,7 @@ public class DashboardService {
     private final GameService gameService;
     private final LeaderboardService leaderboardService;
     private final GroupService groupService;
+    private final PointsBreakdownService pointsBreakdownService;
 
     /**
      * Retrieves the dashboard data for the logged-in user.
@@ -78,7 +80,7 @@ public class DashboardService {
         return new UserSummary(
                 user.getPoints(),
                 userLeaderboard.size() == 3 ? userLeaderboard.get(1).ranking() : null,
-                groupService.getOverallPercentage(user),
+                groupService.getOverallPercentage(user.getId()),
                 isConfirmed
         );
     }
@@ -120,10 +122,7 @@ public class DashboardService {
      * @return number of Exact Bets placed by the user
      */
     public int getExactBets(@NotNull User user) {
-        return (int) user.getBets().stream()
-                .filter(Bet::isActive)
-                .filter(bet -> bet.pointsBreakdown().map(PointsBreakdown::isExact).orElse(false))
-                .count();
+        return countBreakdowns(user, PointsBreakdown::isExact);
     }
 
     /**
@@ -133,10 +132,12 @@ public class DashboardService {
      * @return number of wasted jokers of the user
      */
     public int getWastedJokers(@NotNull User user) {
-        return (int) user.getBets().stream()
-                .filter(Bet::isActive)
-                .filter(bet -> bet.pointsBreakdown().map(PointsBreakdown::isWastedJoker).orElse(false))
-                .count();
+        return countBreakdowns(user, PointsBreakdown::isWastedJoker);
+    }
+
+    private int countBreakdowns(User user, Predicate<PointsBreakdown> condition) {
+        List<Bet> bets = user.getBets().stream().filter(Bet::isActive).toList();
+        return (int) pointsBreakdownService.getBreakdownsByBetId(bets).values().stream().filter(condition).count();
     }
 
     /**
@@ -177,6 +178,6 @@ public class DashboardService {
      * @return an integer representing the amount of confirmed players.
      */
     public int getGamesCount() {
-        return gameService.getAllActiveGames().size();
+        return gameService.countActiveGames();
     }
 }

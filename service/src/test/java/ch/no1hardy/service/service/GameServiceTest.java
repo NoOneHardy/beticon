@@ -1,13 +1,13 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.GameHelper;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.game.BetGameRes;
-import ch.no1hardy.service.model.game.Bet;
+import ch.no1hardy.service.model.game.PlacedBet;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.GameRepository;
 import ch.no1hardy.service.model.game.Score;
-import ch.no1hardy.service.model.user.User;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -28,34 +28,18 @@ public class GameServiceTest {
     private GameService service;
 
     @MockitoBean
-    private UserService userService;
+    private AuthService authService;
 
     @MockitoBean
-    private CurrentUserService currentUserService;
+    private BetLookup betLookup;
 
     @MockitoBean
     private GameRepository repository;
 
-    private User user;
-
-    @BeforeEach
-    void beforeEach() {
-        user = new User();
-        user.setId("user-1");
-    }
-
-    private Bet createBetForUser(User user, Game game) {
-        Bet bet = new Bet();
-        bet.setId("bet-1");
-        bet.setUser(user);
-        bet.setGame(game);
-        return bet;
-    }
-
     @Test
     @DisplayName("getUpcomingGames() - should return empty list when no games are available")
     void shouldReturnEmptyListWhenNoGamesAvailable() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
         when(repository.findAll()).thenReturn(List.of());
 
         List<BetGameRes> result = service.getUpcomingGames();
@@ -65,26 +49,12 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return list of upcoming games")
     void shouldReturnListOfOpenBetsForUser() {
-        User otherUser = new User();
-        otherUser.setId("other-user");
-
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
         Game game1 = new Game();
         game1.setId("game-1");
-        game1.setBets(
-                List.of(
-                        createBetForUser(otherUser, game1)
-                )
-        );
         game1.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game2 = new Game();
         game2.setId("game-2");
-        game2.setBets(
-                List.of(
-                        createBetForUser(user, game2),
-                        createBetForUser(otherUser, game2)
-                )
-        );
         game2.setTimestamp(LocalDateTime.now().plusDays(3));
         when(repository.findAll()).thenReturn(List.of(game1, game2));
 
@@ -97,19 +67,16 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should filter games in the next 5 days")
     void shouldFilterGamesInNextFiveDays() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game game1 = new Game();
         game1.setId("game-1");
-        game1.setBets(List.of());
         game1.setTimestamp(LocalDateTime.now().plusDays(5).minusMinutes(1));
         Game game2 = new Game();
         game2.setId("game-2");
-        game2.setBets(List.of());
         game2.setTimestamp(LocalDateTime.now().plusDays(6));
         Game game3 = new Game();
         game3.setId("game-3");
-        game3.setBets(List.of());
         game3.setTimestamp(LocalDateTime.now().minusDays(2));
         when(repository.findAll()).thenReturn(List.of(game1, game2, game3));
 
@@ -121,15 +88,13 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return only active games")
     void shouldReturnOnlyActiveGames() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game game1 = new Game();
         game1.setId("game-1");
-        game1.setBets(List.of());
         game1.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game2 = new Game();
         game2.setId("game-2");
-        game2.setBets(List.of());
         game2.setTimestamp(LocalDateTime.now().plusDays(2));
         game2.setDeletedAt(LocalDateTime.now());
         when(repository.findAll()).thenReturn(List.of(game1, game2));
@@ -142,15 +107,13 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return games without a result")
     void shouldReturnGamesWithoutAResult() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game game1 = new Game();
         game1.setId("game-1");
-        game1.setBets(List.of());
         game1.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game2 = new Game();
         game2.setId("game-2");
-        game2.setBets(List.of());
         Score score = new Score();
         score.setId("score-1");
         game2.setResult(score);
@@ -165,31 +128,25 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return up to 5 games")
     void shouldReturnUpToFiveGames() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game game1 = new Game();
         game1.setId("game-1");
-        game1.setBets(List.of());
         game1.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game2 = new Game();
         game2.setId("game-2");
-        game2.setBets(List.of());
         game2.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game3 = new Game();
         game3.setId("game-3");
-        game3.setBets(List.of());
         game3.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game4 = new Game();
         game4.setId("game-4");
-        game4.setBets(List.of());
         game4.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game5 = new Game();
         game5.setId("game-5");
-        game5.setBets(List.of());
         game5.setTimestamp(LocalDateTime.now().plusDays(2));
         Game game6 = new Game();
         game6.setId("game-6");
-        game6.setBets(List.of());
         game6.setTimestamp(LocalDateTime.now().plusDays(2));
         when(repository.findAll()).thenReturn(List.of(game1, game2, game3, game4, game5, game6));
 
@@ -205,21 +162,18 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return games sorted by timestamp ascending")
     void shouldReturnGamesSortedByTimestampAscending() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game game1 = new Game();
         game1.setId("game-1");
-        game1.setBets(List.of());
         game1.setTimestamp(LocalDateTime.now().plusDays(3));
 
         Game game2 = new Game();
         game2.setId("game-2");
-        game2.setBets(List.of());
         game2.setTimestamp(LocalDateTime.now().plusDays(1));
 
         Game game3 = new Game();
         game3.setId("game-3");
-        game3.setBets(List.of());
         game3.setTimestamp(LocalDateTime.now().plusDays(2));
 
         when(repository.findAll()).thenReturn(List.of(game1, game2, game3));
@@ -235,16 +189,14 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should exclude games that have already started")
     void shouldExcludeGamesThatHaveAlreadyStarted() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game pastGame = new Game();
         pastGame.setId("past-game");
-        pastGame.setBets(List.of());
         pastGame.setTimestamp(LocalDateTime.now().minusMinutes(1));
 
         Game futureGame = new Game();
         futureGame.setId("future-game");
-        futureGame.setBets(List.of());
         futureGame.setTimestamp(LocalDateTime.now().plusDays(1));
 
         when(repository.findAll()).thenReturn(List.of(pastGame, futureGame));
@@ -258,7 +210,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should include game whose score is soft-deleted (hasResult is false)")
     void shouldIncludeGameWithDeletedScore() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Score deletedScore = new Score();
         deletedScore.setId("deleted-score");
@@ -266,7 +218,6 @@ public class GameServiceTest {
 
         Game game = new Game();
         game.setId("game-with-deleted-score");
-        game.setBets(List.of());
         game.setTimestamp(LocalDateTime.now().plusDays(2));
         game.setResult(deletedScore);
 
@@ -281,13 +232,12 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return the 5 games with the earliest timestamps when more qualify")
     void shouldReturnEarliestFiveGamesWhenMoreThanFiveQualify() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         List<Game> games = new ArrayList<>();
         for (int i = 1; i <= 7; i++) {
             Game game = new Game();
             game.setId("game-" + i);
-            game.setBets(List.of());
             game.setTimestamp(LocalDateTime.now().plusHours(i));
             games.add(game);
         }
@@ -307,34 +257,29 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should apply all filters simultaneously")
     void shouldApplyAllFiltersSimultaneously() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game validGame = new Game();
         validGame.setId("valid-game");
-        validGame.setBets(List.of());
         validGame.setTimestamp(LocalDateTime.now().plusDays(1));
 
         Game pastGame = new Game();
         pastGame.setId("past-game");
-        pastGame.setBets(List.of());
         pastGame.setTimestamp(LocalDateTime.now().minusHours(2));
 
         Game farFutureGame = new Game();
         farFutureGame.setId("far-future-game");
-        farFutureGame.setBets(List.of());
         farFutureGame.setTimestamp(LocalDateTime.now().plusDays(6));
 
         Score activeScore = new Score();
         activeScore.setId("score-1");
         Game gameWithResult = new Game();
         gameWithResult.setId("game-with-result");
-        gameWithResult.setBets(List.of());
         gameWithResult.setTimestamp(LocalDateTime.now().plusDays(2));
         gameWithResult.setResult(activeScore);
 
         Game deletedGame = new Game();
         deletedGame.setId("deleted-game");
-        deletedGame.setBets(List.of());
         deletedGame.setTimestamp(LocalDateTime.now().plusDays(1));
         deletedGame.setDeletedAt(LocalDateTime.now());
 
@@ -367,7 +312,7 @@ public class GameServiceTest {
         Game game3 = GameHelper.createGame("game-3");
 
         when(repository.findAll()).thenReturn(List.of(game1, game2, game3));
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         List<BetGameRes> result = service.getRecentResults();
 
@@ -387,7 +332,7 @@ public class GameServiceTest {
         score2.setUpdatedAt(LocalDateTime.now());
 
         when(repository.findAll()).thenReturn(List.of(game1, game2));
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         List<BetGameRes> result = service.getRecentResults();
 
@@ -409,7 +354,7 @@ public class GameServiceTest {
 
         when(repository.findAll()).thenReturn(games);
 
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
         List<BetGameRes> result = service.getRecentResults();
 
         assertEquals(5, result.size());
@@ -420,12 +365,13 @@ public class GameServiceTest {
     @Test
     @DisplayName("getRecentResults() - should return recent results")
     void shouldReturnRecentResults() {
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, "user-1");
 
         Game game1 = GameHelper.createGame("game-1");
         Score score1 = GameHelper.createScore("score-1", game1, 2, 1);
         score1.setUpdatedAt(LocalDateTime.now().minusDays(1));
-        GameHelper.createBet("bet-1", user, game1, 2, 1);
+        when(betLookup.getBetsByGameId("user-1", List.of("game-2", "game-1")))
+                .thenReturn(Map.of("game-1", new PlacedBet("bet-1", "game-1", 2, 1, 1, null)));
 
         Game game2 = GameHelper.createGame("game-2");
         Score score2 = new Score();

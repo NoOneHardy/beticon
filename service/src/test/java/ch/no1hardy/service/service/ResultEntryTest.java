@@ -1,6 +1,8 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.team.TeamService;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.model.game.Scoreline;
 import ch.no1hardy.service.model.game.Bet;
@@ -24,7 +26,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,7 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doCallRealMethod;
-import static org.mockito.Mockito.when;
 
 /**
  * Result entry through the game module's interface, with real repositories and real Scoring.
@@ -66,7 +66,7 @@ public class ResultEntryTest {
     private NotificationService notificationService;
 
     @MockitoBean
-    private CurrentUserService currentUserService;
+    private AuthService authService;
 
     private Game game;
     private User exactUser;
@@ -97,7 +97,7 @@ public class ResultEntryTest {
         winnerBet = createBet(winnerUser, 1, 0, 2);
         missBet = createBet(missUser, 0, 0, 1);
 
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(exactUser));
+        SecurityHelper.mockUserLogin(authService, exactUser.getId());
     }
 
     private User createUser() {
@@ -114,7 +114,7 @@ public class ResultEntryTest {
     private Bet createBet(User user, int home, int guest, int joker) {
         Bet bet = new Bet();
         bet.setUser(user);
-        bet.setGame(game);
+        bet.setGameId(game.getId());
         bet.setScoreline(new Scoreline(home, guest));
         bet.setJoker(joker);
         return betRepository.save(bet);
@@ -157,7 +157,7 @@ public class ResultEntryTest {
         Game other = createOtherGame();
         Bet otherBet = new Bet();
         otherBet.setUser(exactUser);
-        otherBet.setGame(other);
+        otherBet.setGameId(other.getId());
         otherBet.setScoreline(new Scoreline(3, 0));
         otherBet.setJoker(1);
         betRepository.save(otherBet);
@@ -184,7 +184,7 @@ public class ResultEntryTest {
 
         Bet otherBet = new Bet();
         otherBet.setUser(exactUser);
-        otherBet.setGame(other);
+        otherBet.setGameId(other.getId());
         otherBet.setScoreline(new Scoreline(1, 1));
         otherBet.setJoker(1);
         betRepository.save(otherBet);
@@ -255,7 +255,7 @@ public class ResultEntryTest {
      * The first of the Game's Bets in the order result entry iterates them (the same lookup it uses).
      */
     private Bet firstBetOfGame() {
-        return transaction.execute(status -> gameRepository.findById(game.getId()).orElseThrow().getBets().getFirst());
+        return transaction.execute(status -> betRepository.findAllByGameId(game.getId()).getFirst());
     }
 
     @Test

@@ -7,6 +7,7 @@ import ch.no1hardy.service.front.game.BetGameRes;
 import ch.no1hardy.service.front.game.GameReq;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.mapper.GameMapper;
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.model.game.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,16 +22,29 @@ public class GameService {
     private final GameRepository repository;
     private final ResultEntryService resultEntryService;
     private final GameMapper mapper;
+    private final GameResponseBuilder responses;
+    private final TeamService teamService;
     private final NotificationService notificationService;
 
     public List<BetGameRes> list() {
-        return mapper.toDto(repository.findAll().stream().filter(Game::isActive).toList());
+        return responses.toDto(getAllActiveGames());
     }
 
     public BetGameRes create(GameReq dto) {
-        Game game = repository.save(mapper.toEntity(dto));
-        notificationService.notifyUsersNewGame(game);
-        return mapper.toDto(game);
+        Game game = mapper.toEntity(dto);
+        game.setTeamHomeId(knownTeamId(dto.teamHome()));
+        game.setTeamGuestId(knownTeamId(dto.teamGuest()));
+        game = repository.save(game);
+
+        notificationService.notifyUsersNewGame(game.toInfo());
+        return responses.toDto(game);
+    }
+
+    /**
+     * An unknown id becomes null, so it fails like a missing one instead of on the foreign key.
+     */
+    private String knownTeamId(String id) {
+        return id != null && teamService.getTeamsById(List.of(id)).containsKey(id) ? id : null;
     }
 
     /**
@@ -44,14 +58,14 @@ public class GameService {
     public BetGameRes uploadResult(String id, ResultReq dto) {
         ResultEntryService.ResultEntry entry = resultEntryService.enter(id, dto);
         if (entry.resultEntered()) {
-            notificationService.notifyUsersNewResult(entry.game());
+            notificationService.notifyUsersNewResult(entry.game().toInfo());
             notificationService.notifyUsersRankingChange();
         }
         return entry.response();
     }
 
     public BetGameRes getGame(String id) {
-        return mapper.toDto(
+        return responses.toDto(
                 repository.findById(id).orElseThrow(
                         () -> new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden")
                 )
@@ -66,7 +80,7 @@ public class GameService {
                 .sorted(Comparator.comparing(Game::getTimestamp))
                 .limit(5)
                 .toList();
-        return mapper.toDto(upcoming);
+        return responses.toDto(upcoming);
     }
 
     public List<BetGameRes> getRecentResults() throws NotLoggedInException, UserNotFoundException {
@@ -75,10 +89,14 @@ public class GameService {
                 .sorted((g1, g2) -> g2.getResult().getUpdatedAt().compareTo(g1.getResult().getUpdatedAt()))
                 .limit(5)
                 .toList();
-        return mapper.toDto(recent);
+        return responses.toDto(recent);
     }
 
-    public List<Game> getAllActiveGames() {
+    public int countActiveGames() {
+        return getAllActiveGames().size();
+    }
+
+    private List<Game> getAllActiveGames() {
         return repository.findAll().stream()
                 .filter(Game::isActive)
                 .toList();

@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.game.GameReq;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
@@ -21,11 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
 
 /**
  * The Team data in Game and Group responses, on the real database. The rows are inserted by SQL,
@@ -46,7 +46,7 @@ class GameTeamDataTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private CurrentUserService currentUserService;
+    private AuthService authService;
 
     @BeforeEach
     void beforeEach() {
@@ -57,7 +57,7 @@ class GameTeamDataTest {
         user.setFirstname("Hardy");
         user.setLastname("Tester");
         user = userRepository.save(user);
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
+        SecurityHelper.mockUserLogin(authService, user.getId());
 
         insertTeam("sui", "Schweiz", null);
         insertTeam("ger", "Deutschland", null);

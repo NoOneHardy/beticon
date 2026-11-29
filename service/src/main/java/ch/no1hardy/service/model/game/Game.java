@@ -9,8 +9,8 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 @Data
@@ -35,11 +35,6 @@ public class Game extends BaseEntity {
     @OneToOne
     private Score result;
 
-    @OneToMany(mappedBy = "game")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private List<Bet> bets = List.of();
-
     public Stream<String> teamIds() {
         return Stream.of(teamHomeId, teamGuestId).filter(Objects::nonNull);
     }
@@ -60,5 +55,12 @@ public class Game extends BaseEntity {
     public Boolean isGroupPhase() {
         if (getGroup() == null) return true;
         return !isKnockout();
+    }
+
+    public GameInfo toInfo() {
+        return new GameInfo(
+                getId(), group.getId(), timestamp, isKnockout(), teamHomeId, teamGuestId,
+                Optional.ofNullable(result).map(Score::getScoreline)
+        );
     }
 }

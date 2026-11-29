@@ -1,16 +1,16 @@
 package ch.no1hardy.service.mapper;
 
 import ch.no1hardy.service.front.game.BetRes;
-import ch.no1hardy.service.model.game.Scoreline;
-import ch.no1hardy.service.model.game.Bet;
+import ch.no1hardy.service.model.game.BetPoints;
 import ch.no1hardy.service.model.game.Game;
-import ch.no1hardy.service.model.game.Score;
+import ch.no1hardy.service.model.game.PlacedBet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,36 +19,25 @@ public class GameMapperTest {
     @Autowired
     private GameMapper gameMapper;
 
-    private Bet bet(int home, int guest, int joker, Score result) {
+    private BetRes map(Map<String, BetPoints> points) {
         Game game = new Game();
         game.setId("game-1");
-        game.setResult(result);
-        Bet bet = new Bet();
-        bet.setId("bet-1");
-        bet.setGame(game);
-        bet.setScoreline(new Scoreline(home, guest));
-        bet.setJoker(joker);
-        game.setBets(List.of(bet));
-        return bet;
-    }
-
-    private Score result(int home, int guest) {
-        Score score = new Score();
-        score.setScoreline(new Scoreline(home, guest));
-        return score;
+        PlacedBet bet = new PlacedBet("bet-1", "game-1", 2, 1, 2, null);
+        GameData data = new GameData(new GameTeams(Map.of(), List.of()), Map.of("game-1", bet), points);
+        return gameMapper.toDto(game, data).bet();
     }
 
     @Test
-    @DisplayName("toDto(Bet) - should map points to null when the game has no result")
+    @DisplayName("toDto(Game) - should map points to null when the bet has no points breakdown")
     void toDto01() {
-        BetRes res = gameMapper.toDto(bet(2, 1, 2, null));
-        assertThat(res.points()).isNull();
+        BetRes res = map(Map.of());
+        assertThat(res).isEqualTo(new BetRes("bet-1", "game-1", 2, 1, 2, null));
     }
 
     @Test
-    @DisplayName("toDto(Bet) - should map the awarded items, joker and total of a scored bet")
+    @DisplayName("toDto(Game) - should map the awarded items, joker and total of a scored bet")
     void toDto02() {
-        BetRes res = gameMapper.toDto(bet(2, 1, 2, result(2, 1)));
+        BetRes res = map(Map.of("bet-1", new BetPoints(5, 2, 2, 1, 2, 20)));
         assertThat(res.points().correctWinner()).isEqualTo(5);
         assertThat(res.points().correctGoalsHome()).isEqualTo(2);
         assertThat(res.points().correctGoalsGuest()).isEqualTo(2);
@@ -58,14 +47,14 @@ public class GameMapperTest {
     }
 
     @Test
-    @DisplayName("toDto(Bet) - should map items that are not awarded to null and send the joker as-is")
+    @DisplayName("toDto(Game) - should map items that are not awarded to null and send the joker as-is")
     void toDto03() {
-        BetRes res = gameMapper.toDto(bet(3, 0, 1, result(1, 0)));
-        assertThat(res.points().correctWinner()).isEqualTo(5);
+        BetRes res = map(Map.of("bet-1", new BetPoints(0, 0, 0, 0, 1, 0)));
+        assertThat(res.points().correctWinner()).isNull();
         assertThat(res.points().correctGoalsHome()).isNull();
-        assertThat(res.points().correctGoalsGuest()).isEqualTo(2);
+        assertThat(res.points().correctGoalsGuest()).isNull();
         assertThat(res.points().correctGoalsTotal()).isNull();
         assertThat(res.points().joker()).isEqualTo(1);
-        assertThat(res.points().total()).isEqualTo(7);
+        assertThat(res.points().total()).isZero();
     }
 }

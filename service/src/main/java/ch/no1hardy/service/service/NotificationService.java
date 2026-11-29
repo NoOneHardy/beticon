@@ -3,7 +3,7 @@ package ch.no1hardy.service.service;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
-import ch.no1hardy.service.model.game.Game;
+import ch.no1hardy.service.model.game.GameInfo;
 import ch.no1hardy.service.model.notification.Channel;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.notification.NotificationRepository;
@@ -57,7 +57,7 @@ public class NotificationService {
         repository.save(notification);
     }
 
-    public void notifyUsersNewGame(Game game) {
+    public void notifyUsersNewGame(GameInfo game) {
         afterCommit.run(() -> {
             Map<String, TeamRes> teamsById = teamsOf(game);
             for (User user : userService.listRaw()) {
@@ -68,8 +68,8 @@ public class NotificationService {
         });
     }
 
-    public void notifyUsersNewResult(Game game) {
-        afterCommit.run(() -> logFailure("the new Result of Game " + game.getId(), () -> {
+    public void notifyUsersNewResult(GameInfo game) {
+        afterCommit.run(() -> logFailure("the new Result of Game " + game.id(), () -> {
             Map<String, TeamRes> teamsById = teamsOf(game);
             for (User user : userService.listRaw()) {
                 createNewResultNotification(user, game, teamsById);
@@ -129,18 +129,18 @@ public class NotificationService {
         globalDataService.updateGlobalData();
     }
 
-    private Map<String, TeamRes> teamsOf(Game game) {
-        return teamService.getTeamsById(game.teamIds().toList());
+    private Map<String, TeamRes> teamsOf(GameInfo game) {
+        return teamService.getTeamsById(List.of(game.teamHomeId(), game.teamGuestId()));
     }
 
-    private void createNewGameNotification(User user, Game game, Map<String, TeamRes> teamsById) {
+    private void createNewGameNotification(User user, GameInfo game, Map<String, TeamRes> teamsById) {
         if (preferencesService.hasDisabledNotification(user, Channel.IN_APP, NotificationType.NEW_GAME)) return;
 
         String content = String.format(
                 "Am %s spielt %s gegen %s. Gib jetzt deinen Tipp ab.",
-                game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
-                teamsById.get(game.getTeamGuestId()).name(),
-                teamsById.get(game.getTeamHomeId()).name()
+                game.timestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
+                teamsById.get(game.teamGuestId()).name(),
+                teamsById.get(game.teamHomeId()).name()
         );
 
         repository.save(
@@ -148,20 +148,20 @@ public class NotificationService {
                         .type(NotificationType.NEW_GAME)
                         .title("Neues Spiel!")
                         .content(content)
-                        .route("/bets/" + game.getGroup().getId() + "/" + game.getId())
+                        .route("/bets/" + game.groupId() + "/" + game.id())
                         .user(user)
                         .build()
         );
     }
 
-    private void createNewResultNotification(User user, Game game, Map<String, TeamRes> teamsById) {
+    private void createNewResultNotification(User user, GameInfo game, Map<String, TeamRes> teamsById) {
         if (preferencesService.hasDisabledNotification(user, Channel.IN_APP, NotificationType.NEW_RESULT)) return;
 
         String content = String.format(
                 "Das Resultat vom %s - %s gegen %s - ist nun verfügbar.",
-                game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
-                teamsById.get(game.getTeamHomeId()).name(),
-                teamsById.get(game.getTeamGuestId()).name()
+                game.timestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
+                teamsById.get(game.teamHomeId()).name(),
+                teamsById.get(game.teamGuestId()).name()
         );
 
         repository.save(
@@ -169,7 +169,7 @@ public class NotificationService {
                         .type(NotificationType.NEW_RESULT)
                         .title("Resultat verfügbar")
                         .content(content)
-                        .route("/bets/" + game.getGroup().getId() + "/" + game.getId())
+                        .route("/bets/" + game.groupId() + "/" + game.id())
                         .user(user)
                         .build()
         );

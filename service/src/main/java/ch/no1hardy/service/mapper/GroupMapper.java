@@ -1,18 +1,17 @@
 package ch.no1hardy.service.mapper;
 
-import ch.no1hardy.service.shared.mapping.EntityMapper;
 import ch.no1hardy.service.front.group.CardGroupRes;
 import ch.no1hardy.service.front.group.GroupReq;
 import ch.no1hardy.service.front.group.GroupRes;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.Score;
 import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.team.TeamRes;
+import ch.no1hardy.service.front.group.JokerQuota;
+import ch.no1hardy.service.model.game.PlacedBet;
 import org.mapstruct.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 @Mapper(
@@ -20,23 +19,39 @@ import java.util.Objects;
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
-        uses = {GameMapper.class, UserHelper.class}
+        uses = GameMapper.class
 )
-public interface GroupMapper extends EntityMapper<Group, GroupReq, GroupRes> {
-    @Mapping(target = "percentage", source = "games", qualifiedByName = "getPercentage")
-    @Mapping(target = "lastSavedAt", source = "games", qualifiedByName = "getLastSavedAt")
-    @Mapping(target = "percentageResult", source = "games", qualifiedByName = "getPercentageResult")
-    @Mapping(target = "lastSavedAtResult", source = "games", qualifiedByName = "getLastSavedAtResult")
-    @Mapping(target = "jokerQuota.remainingDoubleJokers", expression = "java(userHelper.getRemainingDoubleJokers())")
-    @Mapping(target = "jokerQuota.remainingTripleJokers", expression = "java(userHelper.getRemainingTripleJokers())")
-    @Mapping(target = "jokerQuota.doubleJokerLimit", expression = "java(userHelper.getDoubleJokerLimit())")
-    @Mapping(target = "jokerQuota.tripleJokerLimit", expression = "java(userHelper.getTripleJokerLimit())")
-    GroupRes toDto(Group entity);
+public interface GroupMapper {
+    Group toEntity(GroupReq dto);
+
+    @Mapping(target = "percentage", source = "entity.games", qualifiedByName = "getPercentage")
+    @Mapping(target = "lastSavedAt", source = "entity.games", qualifiedByName = "getLastSavedAt")
+    @Mapping(target = "percentageResult", source = "entity.games", qualifiedByName = "getPercentageResult")
+    @Mapping(target = "lastSavedAtResult", source = "entity.games", qualifiedByName = "getLastSavedAtResult")
+    @Mapping(target = "jokerQuota", source = "jokerQuota")
+    GroupRes toDto(Group entity, JokerQuota jokerQuota, @Context GameData data);
 
     @Mapping(target = "percentage", source = "games", qualifiedByName = "getPercentage")
     @Mapping(target = "percentageResult", source = "games", qualifiedByName = "getPercentageResult")
     @Mapping(target = "thumbnail", source = ".", qualifiedByName = "getThumbnail")
-    CardGroupRes toCard(Group entity, @Context Map<String, TeamRes> teamsById);
+    CardGroupRes toCard(Group entity, @Context GameData data);
+
+    @Named("getPercentage")
+    default Double getPercentage(List<Game> games, @Context GameData data) {
+        double betCount = games.stream().map(data::betOn).filter(Objects::nonNull).count();
+        double gameCount = games.size();
+        return gameCount == 0 ? 0.0 : betCount / gameCount * 100;
+    }
+
+    @Named("getLastSavedAt")
+    default LocalDateTime getLastSavedAt(List<Game> games, @Context GameData data) {
+        return games.stream()
+                .map(data::betOn)
+                .filter(Objects::nonNull)
+                .map(PlacedBet::updatedAt)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
+    }
 
     @Named("getPercentageResult")
     default Double getPercentageResult(List<Game> games) {
@@ -56,7 +71,7 @@ public interface GroupMapper extends EntityMapper<Group, GroupReq, GroupRes> {
     }
 
     @Named("getThumbnail")
-    default List<String> getThumbnail(Group group, @Context Map<String, TeamRes> teamsById) {
+    default List<String> getThumbnail(Group group, @Context GameData data) {
         if (group.getIsKnockout() && group.getThumbnail() != null) {
             return List.of(group.getThumbnail());
         }
@@ -64,7 +79,7 @@ public interface GroupMapper extends EntityMapper<Group, GroupReq, GroupRes> {
         return group.getGames().stream()
                 .flatMap(Game::teamIds)
                 .distinct()
-                .map(id -> teamsById.get(id).flag())
+                .map(id -> data.teams().team(id).flag())
                 .toList();
     }
 }

@@ -7,17 +7,13 @@ import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.group.CardGroupRes;
 import ch.no1hardy.service.front.group.GroupOptionRes;
 import ch.no1hardy.service.front.group.GroupRes;
-import ch.no1hardy.service.mapper.GroupMapperImpl;
-import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.game.Score;
 import ch.no1hardy.service.model.group.Group;
 import ch.no1hardy.service.model.group.GroupRepository;
-import ch.no1hardy.service.model.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -40,9 +36,11 @@ public class GroupServiceTest {
     @MockitoBean
     private GroupRepository repository;
     @MockitoBean
-    private GroupMapperImpl mapper;
+    private GameResponseBuilder responses;
     @MockitoBean
     private GameService gameService;
+    @MockitoBean
+    private BetLookup betLookup;
 
     @BeforeEach
     void beforeEach() {
@@ -55,16 +53,10 @@ public class GroupServiceTest {
         mockGroup.setGames(List.of(game));
 
         when(repository.findAll()).thenReturn(List.of(mockGroup));
-        when(mapper.toCard(ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(
-                new CardGroupRes(
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null
-                )
+        when(responses.toCards(any())).thenAnswer(
+                call -> call.<List<Group>>getArgument(0).stream()
+                        .map(group -> new CardGroupRes(group.getId(), null, null, null, null, null, null))
+                        .toList()
         );
     }
 
@@ -134,27 +126,19 @@ public class GroupServiceTest {
     @Test
     @DisplayName("getOverallPercentage() - should return 0.0 if there are no games")
     void shouldReturnZeroIfNoGames() {
-        User user = new User();
-        user.setId("user-1");
-        user.setBets(List.of());
-
         Group group = new Group();
         group.setGames(List.of());
         when(repository.findAll()).thenReturn(List.of(group));
 
-        assertEquals(0.0, service.getOverallPercentage(user));
+        assertEquals(0.0, service.getOverallPercentage("user-1"));
 
         when(repository.findAll()).thenReturn(List.of());
-        assertEquals(0.0, service.getOverallPercentage(user));
+        assertEquals(0.0, service.getOverallPercentage("user-1"));
     }
 
     @Test
     @DisplayName("getOverallPercentage() - should return 0.0 if user has no bets")
     void shouldReturnZeroIfUserHasNoBets() {
-        User user = new User();
-        user.setId("user-1");
-        user.setBets(List.of());
-
         Group group = new Group();
         group.setGames(
                 List.of(
@@ -166,21 +150,13 @@ public class GroupServiceTest {
         );
         when(repository.findAll()).thenReturn(List.of(group));
 
-        assertEquals(0.0, service.getOverallPercentage(user));
+        assertEquals(0.0, service.getOverallPercentage("user-1"));
     }
 
     @Test
     @DisplayName("getOverallPercentage() - should return correct percentage")
     void shouldReturnCorrectPercentage() {
-        User user = new User();
-        user.setId("user-1");
-        user.setBets(
-                List.of(
-                        new Bet(),
-                        new Bet(),
-                        new Bet()
-                )
-        );
+        when(betLookup.countActiveBets("user-1")).thenReturn(3);
 
         Group group = new Group();
         group.setGames(
@@ -193,7 +169,7 @@ public class GroupServiceTest {
         );
         when(repository.findAll()).thenReturn(List.of(group));
 
-        Double percentage = service.getOverallPercentage(user);
+        Double percentage = service.getOverallPercentage("user-1");
         assertEquals(75.0, percentage);
     }
 
@@ -330,7 +306,7 @@ public class GroupServiceTest {
         when(repository.findById("group-1")).thenReturn(Optional.of(group));
 
         GroupRes expected = new GroupRes("group-1", null, null, null, null, null, null, null, null);
-        when(mapper.toDto(group)).thenReturn(expected);
+        when(responses.toDto(group)).thenReturn(expected);
 
         ResultReq result1 = resultReq("game-1", 2, 0);
         ResultReq result2 = resultReq("game-2", 1, 0); // identical scores → skipped

@@ -1,32 +1,27 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.shared.error.MissingRequestBodyException;
 import ch.no1hardy.service.shared.error.MissingRequestPropertyException;
 import ch.no1hardy.service.shared.error.NotFoundException;
+import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.game.ScoreReq;
 import ch.no1hardy.service.front.group.CardGroupRes;
 import ch.no1hardy.service.front.group.GroupOptionRes;
 import ch.no1hardy.service.front.group.GroupReq;
-import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.front.group.GroupRes;
 import ch.no1hardy.service.front.group.OverviewRes;
-import ch.no1hardy.service.mapper.GroupMapperImpl;
-import ch.no1hardy.service.model.game.Bet;
+import ch.no1hardy.service.mapper.GroupMapper;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.group.Group;
 import ch.no1hardy.service.model.group.GroupRepository;
-import ch.no1hardy.service.model.user.User;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -36,10 +31,11 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class GroupService {
     private final GroupRepository repository;
-    private final GroupMapperImpl mapper;
+    private final GroupMapper mapper;
     private final GameService gameService;
-    private final CurrentUserService currentUserService;
-    private final TeamService teamService;
+    private final GameResponseBuilder responses;
+    private final AuthService authService;
+    private final BetLookup betLookup;
 
     public GroupRes create(GroupReq dto) {
         if (dto == null) throw new MissingRequestBodyException();
@@ -48,15 +44,10 @@ public class GroupService {
         if (dto.order() == null) throw new MissingRequestPropertyException("order", "number");
 
         Group group = repository.save(mapper.toEntity(dto));
-        return mapper.toDto(group);
+        return responses.toDto(group);
     }
 
-    /**
-     * Returns a list of all active groups.
-     *
-     * @return List of active groups
-     */
-    public List<Group> listRaw() {
+    private List<Group> listRaw() {
         return repository.findAll().stream()
                 .filter(Group::isActive)
                 .toList();
@@ -82,7 +73,7 @@ public class GroupService {
         if (group == null) throw new NotFoundException(
                 "Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden"
         );
-        return mapper.toDto(group);
+        return responses.toDto(group);
     }
 
     public Set<String> getActiveGameIds(String id) {
@@ -115,32 +106,20 @@ public class GroupService {
                 );
             }
         }
-        return mapper.toDto(group);
+        return responses.toDto(group);
     }
 
-    /**
-     * Calculates the overall percentage of games bet by the logged-in user.
-     *
-     * @return the overall percentage of games bet by the logged-in user
-     */
-    public Double getOverallPercentage() throws NotLoggedInException {
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
-        return getOverallPercentage(user);
+    private Double getOverallPercentage() throws NotLoggedInException {
+        return getOverallPercentage(authService.getLoggedInUserId().orElseThrow(NotLoggedInException::new));
     }
 
-    /**
-     * Calculates the overall percentage of games bet by the user.
-     *
-     * @param user the user for whom to calculate the overall percentage
-     * @return the overall percentage of games bet by the user
-     */
-    public Double getOverallPercentage(@NotNull User user) {
-        int totalBets = user.getBets().stream().filter(Bet::isActive).toList().size();
+    public Double getOverallPercentage(String userId) {
+        long games = countActiveGames();
+        return games == 0 ? 0.0 : (double) (betLookup.countActiveBets(userId) * 100L) / games;
+    }
 
-        int games = listRaw().stream()
-                .mapToInt((group) -> group.getGames().stream().filter(Game::isActive).toList().size()).sum();
-        if (games == 0) return 0.0;
-        return (double) (totalBets * 100) / games;
+    private long countActiveGames() {
+        return listRaw().stream().flatMap(group -> group.getGames().stream()).filter(Game::isActive).count();
     }
 
     public Double getOverallResultPercentage() {
@@ -150,24 +129,14 @@ public class GroupService {
                 .filter(Game::isActive)
                 .filter(Game::hasResult)
                 .count();
-        long games = listRaw().stream()
-                .map(Group::getGames)
-                .flatMap(List::stream)
-                .filter(Game::isActive)
-                .count();
+        long games = countActiveGames();
 
         if (games == 0) return 0.0;
         return (double) (totalResults * 100) / games;
     }
 
     public List<CardGroupRes> getCardGroups() {
-        List<Group> groups = listRaw().stream().filter(group -> !group.getGames().isEmpty()).toList();
-        Set<String> teamIds = groups.stream()
-                .flatMap(group -> group.getGames().stream())
-                .flatMap(Game::teamIds)
-                .collect(Collectors.toSet());
-        Map<String, TeamRes> teamsById = teamService.getTeamsById(teamIds);
-        return groups.stream().map(group -> mapper.toCard(group, teamsById)).toList();
+        return responses.toCards(listRaw().stream().filter(group -> !group.getGames().isEmpty()).toList());
     }
 
     public OverviewRes getOverview() {

@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -24,6 +26,7 @@ import java.util.stream.Collectors;
 public class PointsService {
     private final BetRepository betRepository;
     private final UserRepository userRepository;
+    private final PointsBreakdownService pointsBreakdownService;
 
     /**
      * Scores each Bet against its Game's current Result and stores the total on the Bet.
@@ -33,7 +36,12 @@ public class PointsService {
      */
     @Transactional
     public void rescoreBets(@NotNull Collection<Bet> bets) {
-        bets.forEach(bet -> bet.setPoints(bet.pointsBreakdown().map(PointsBreakdown::total).orElse(null)));
+        Map<String, PointsBreakdown> breakdowns = pointsBreakdownService.getBreakdownsByBetId(bets);
+        bets.forEach(
+                bet -> bet.setPoints(
+                        Optional.ofNullable(breakdowns.get(bet.getId())).map(PointsBreakdown::total).orElse(null)
+                )
+        );
         betRepository.saveAll(bets);
     }
 
