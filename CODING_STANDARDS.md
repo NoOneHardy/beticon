@@ -39,7 +39,7 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### Validation
 
-The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`, `ScoreReq.scoreline()`, …) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
+The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`, `BetReq.scoreline()`, …) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
 
 | Kind of rule | Examples | Lives in |
 |---|---|---|
@@ -74,7 +74,7 @@ The old layer packages are being drained: validation and derivation methods stil
 ### Domain types over loose values
 
 - Values that always travel together become one type (the home and guest goals are a `Scoreline`), and the rule that belongs to them lives on that type, not repeated at each call site.
-- Scoring rules (point values, Joker multiplication, winner/tie/total checks) live in the Scoring module (`model/game/Scoring`, `Scoreline`, `PointsBreakdown`) and nowhere else.
+- Scoring rules (point values, Joker multiplication, winner/tie/total checks) live in the Scoring module (`model/game/Scoring` and `PointsBreakdown`, and `game/Scoreline`) and nowhere else.
 
 ### Table names
 
