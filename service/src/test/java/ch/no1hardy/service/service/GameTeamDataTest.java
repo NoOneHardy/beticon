@@ -1,8 +1,10 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameService;
+import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
-import ch.no1hardy.service.front.game.GameReq;
+import ch.no1hardy.service.game.web.GameReq;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;

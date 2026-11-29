@@ -1,7 +1,7 @@
 package ch.no1hardy.service;
 
 import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.shared.helper.ListHelper;
 

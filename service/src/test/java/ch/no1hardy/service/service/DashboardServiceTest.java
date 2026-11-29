@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameLookup;
+import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.BetHelper;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
@@ -8,7 +10,7 @@ import ch.no1hardy.service.front.dashboard.GlobalStatistics;
 import ch.no1hardy.service.front.dashboard.Statistics;
 import ch.no1hardy.service.front.home.HomeRes;
 import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.model.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

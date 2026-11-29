@@ -1,17 +1,18 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.admin.PointsChangeRes;
-import ch.no1hardy.service.model.game.Scoreline;
-import ch.no1hardy.service.front.game.ResultReq;
+import ch.no1hardy.service.game.Scoreline;
+import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
-import ch.no1hardy.service.model.game.Game;
-import ch.no1hardy.service.model.game.GameRepository;
-import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.model.group.GroupRepository;
+import ch.no1hardy.service.game.persistence.Game;
+import ch.no1hardy.service.game.persistence.GameRepository;
+import ch.no1hardy.service.game.persistence.Group;
+import ch.no1hardy.service.game.persistence.GroupRepository;
 import ch.no1hardy.service.team.TeamHelper;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;

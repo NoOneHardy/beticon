@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameService;
+import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.auth.SecurityHelper;

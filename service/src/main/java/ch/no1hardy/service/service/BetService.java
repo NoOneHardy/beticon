@@ -1,15 +1,18 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameLookup;
+import ch.no1hardy.service.game.GameService;
+import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.BetPlaceException;
-import ch.no1hardy.service.exception.KnockoutTieException;
-import ch.no1hardy.service.front.game.BetGameRes;
+import ch.no1hardy.service.game.KnockoutTieException;
+import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.front.game.BetReq;
-import ch.no1hardy.service.front.group.GroupRes;
+import ch.no1hardy.service.game.GroupRes;
 import ch.no1hardy.service.mapper.BetMapper;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
-import ch.no1hardy.service.model.game.GameInfo;
+import ch.no1hardy.service.game.GameInfo;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.shared.helper.DateHelper;

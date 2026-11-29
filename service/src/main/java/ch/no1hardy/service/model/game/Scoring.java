@@ -1,5 +1,6 @@
 package ch.no1hardy.service.model.game;
 
+import ch.no1hardy.service.game.Scoreline;
 /**
  * The rule that turns a Bet and its Game's Result into Points.
  */

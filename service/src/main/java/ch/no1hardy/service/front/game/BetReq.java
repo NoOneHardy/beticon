@@ -1,6 +1,6 @@
 package ch.no1hardy.service.front.game;
 
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.game.Scoreline;
 
 public record BetReq(
         String game,

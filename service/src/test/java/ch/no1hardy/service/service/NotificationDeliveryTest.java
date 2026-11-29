@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.model.game.GameInfo;
+import ch.no1hardy.service.game.GameInfo;
 import ch.no1hardy.service.team.TeamService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

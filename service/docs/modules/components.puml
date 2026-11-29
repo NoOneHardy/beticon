@@ -21,12 +21,16 @@ System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
     Component(ServiceApplication.ServiceApplication.Auth, "Auth", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Storage, "Storage", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Team, "Team", $techn="Module", $descr="", $tags="", $link="")
+    Component(ServiceApplication.ServiceApplication.Game, "Game", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }
 
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Storage, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Team, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Auth, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Storage, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 

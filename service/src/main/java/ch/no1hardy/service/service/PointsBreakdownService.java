@@ -1,10 +1,12 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameLookup;
+import ch.no1hardy.service.game.PointsLookup;
 import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.BetPoints;
+import ch.no1hardy.service.game.BetPoints;
 import ch.no1hardy.service.model.game.BetRepository;
 import ch.no1hardy.service.model.game.PointsBreakdown;
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.game.Scoreline;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

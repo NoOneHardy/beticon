@@ -1,5 +1,6 @@
 package ch.no1hardy.service.model.game;
 
+import ch.no1hardy.service.game.BetPoints;
 /**
  * The itemised Points of one Bet.
  */

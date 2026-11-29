@@ -1,5 +1,7 @@
 package ch.no1hardy.service.model.game;
 
+import ch.no1hardy.service.game.PlacedBet;
+import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.user.User;

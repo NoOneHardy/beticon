@@ -12,7 +12,6 @@ import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
-import ch.no1hardy.service.model.group.GroupRepository;
 import ch.no1hardy.service.model.user.Role;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
@@ -48,9 +47,6 @@ public class UserServiceTest {
 
     @MockitoSpyBean
     private UserRepository repository;
-
-    @MockitoBean
-    private GroupRepository groupRepository;
 
     @MockitoBean
     private AuthService authService;

@@ -1,8 +1,8 @@
 package ch.no1hardy.service.controller;
 
-import ch.no1hardy.service.front.game.BetGameRes;
+import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.front.game.BetReq;
-import ch.no1hardy.service.front.group.GroupRes;
+import ch.no1hardy.service.game.GroupRes;
 import ch.no1hardy.service.service.BetService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

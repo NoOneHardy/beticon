@@ -2,7 +2,7 @@ package ch.no1hardy.service.model;
 
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.PointsBreakdown;
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.game.Scoreline;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

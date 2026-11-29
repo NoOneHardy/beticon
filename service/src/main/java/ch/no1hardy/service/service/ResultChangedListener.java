@@ -1,7 +1,7 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.model.game.BetRepository;
-import ch.no1hardy.service.model.game.ResultChanged;
+import ch.no1hardy.service.game.ResultChanged;
 import lombok.AllArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

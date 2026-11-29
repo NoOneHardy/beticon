@@ -3,7 +3,7 @@ package ch.no1hardy.service.service;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
-import ch.no1hardy.service.model.game.GameInfo;
+import ch.no1hardy.service.game.GameInfo;
 import ch.no1hardy.service.model.notification.Channel;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.notification.NotificationRepository;

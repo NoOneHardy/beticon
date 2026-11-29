@@ -1,10 +1,11 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.front.group.JokerQuota;
+import ch.no1hardy.service.game.BetLookup;
+import ch.no1hardy.service.game.JokerQuota;
 import ch.no1hardy.service.mapper.UserHelper;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
-import ch.no1hardy.service.model.game.PlacedBet;
+import ch.no1hardy.service.game.PlacedBet;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

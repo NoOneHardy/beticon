@@ -1,7 +1,7 @@
 package ch.no1hardy.service.front;
 
 import ch.no1hardy.service.front.game.BetReq;
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.game.Scoreline;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
