@@ -1,13 +1,11 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.team.TeamService;
-import ch.no1hardy.service.exception.BetPlaceException;
 import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.shared.error.MissingRequestBodyException;
 import ch.no1hardy.service.shared.error.MissingRequestPropertyException;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.auth.NotLoggedInException;
-import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.game.ScoreReq;
 import ch.no1hardy.service.front.group.CardGroupRes;
@@ -87,26 +85,10 @@ public class GroupService {
         return mapper.toDto(group);
     }
 
-    public GroupRes updateBets(String id, List<BetReq> bets) {
-        Group group = repository.findById(id).orElse(null);
-        if (group == null) throw new NotFoundException(
-                "Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden"
-        );
-
-        for (BetReq bet : bets.stream().filter(BetReq::isValid).toList()) {
-            if (group.getGames().stream().filter(Game::isActive).map(Game::getId).toList().contains(bet.game())) {
-                try {
-                    gameService.uploadBet(bet.game(), bet);
-                } catch (BetPlaceException e) {
-                    throw new BetPlaceException(e.getMessage(), "Eines der Spiele hat bereits begonnen.");
-                } catch (KnockoutTieException e) {
-                    throw new KnockoutTieException(
-                            e.getMessage(), "Diese Gruppe ist eine K.O.-Phase. Spiele können nicht unentschieden enden."
-                    );
-                }
-            }
-        }
-        return mapper.toDto(group);
+    public Set<String> getActiveGameIds(String id) {
+        return repository.findById(id).orElseThrow(
+                () -> new NotFoundException("Group " + id + " not found", "Gruppe '" + id + "' nicht gefunden")
+        ).getGames().stream().filter(Game::isActive).map(Game::getId).collect(Collectors.toSet());
     }
 
     public GroupRes updateResults(String id, List<ResultReq> results) {

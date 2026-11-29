@@ -2,6 +2,7 @@ package ch.no1hardy.service;
 
 import ch.no1hardy.service.service.AdminService;
 import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.service.BetService;
 import ch.no1hardy.service.service.DashboardService;
 import ch.no1hardy.service.config.ApiResponseAdvice;
 import ch.no1hardy.service.auth.config.SecurityConfiguration;
@@ -68,6 +69,9 @@ public abstract class ApiTestBase {
 
     @MockitoBean
     protected GameService gameService;
+
+    @MockitoBean
+    protected BetService betService;
 
     @MockitoBean
     protected GroupService groupService;

@@ -34,9 +34,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional
 class BetPlacementTest {
     @Autowired
-    private GameService service;
-    @Autowired
-    private GroupService groupService;
+    private BetService service;
     @Autowired
     private JdbcTemplate jdbcTemplate;
     @PersistenceContext
@@ -210,6 +208,8 @@ class BetPlacementTest {
                 .hasMessage("Game g1 is in a knockout group and cannot end in a tie")
                 .extracting("displayMessage")
                 .isEqualTo("Spiel 'g1' ist in einer K.O.-Gruppe und kann nicht unentschieden enden");
+        assertThatThrownBy(() -> service.uploadBet("g1", new BetReq("g1", null, 0, 1)))
+                .isInstanceOf(KnockoutTieException.class);
         assertThatThrownBy(() -> service.uploadBet("g1", new BetReq("g1", -1, -1, 1)))
                 .isInstanceOf(KnockoutTieException.class);
     }
@@ -223,7 +223,7 @@ class BetPlacementTest {
         insertGame("g3", "a", tomorrow, "2026-06-10 10:00:00");
         insertGame("g4", "b", tomorrow, null);
 
-        GroupRes group = groupService.updateBets(
+        GroupRes group = service.updateBets(
                 "a", List.of(
                         new BetReq("g1", 1, 0, 2), new BetReq("g2", -1, 0, 1), new BetReq("g3", 1, 0, 1),
                         new BetReq("g4", 1, 0, 1)
@@ -242,15 +242,15 @@ class BetPlacementTest {
         insertGame("g1", "a", yesterday, null);
         insertGame("g2", "a", tomorrow, null);
 
-        assertThatThrownBy(() -> groupService.updateBets("a", List.of(new BetReq("g1", 1, 0, 1))))
+        assertThatThrownBy(() -> service.updateBets("a", List.of(new BetReq("g1", 1, 0, 1))))
                 .isInstanceOf(BetPlaceException.class)
                 .extracting("displayMessage").isEqualTo("Eines der Spiele hat bereits begonnen.");
-        assertThatThrownBy(() -> groupService.updateBets("x", List.of())).isInstanceOf(NotFoundException.class)
+        assertThatThrownBy(() -> service.updateBets("x", List.of())).isInstanceOf(NotFoundException.class)
                 .hasMessage("Group x not found");
 
         jdbcTemplate.update("update `beticon-group` set is_knockout = true");
         entityManager.clear();
-        assertThatThrownBy(() -> groupService.updateBets("a", List.of(new BetReq("g2", 1, 1, 1))))
+        assertThatThrownBy(() -> service.updateBets("a", List.of(new BetReq("g2", 1, 1, 1))))
                 .isInstanceOf(KnockoutTieException.class)
                 .extracting("displayMessage")
                 .isEqualTo("Diese Gruppe ist eine K.O.-Phase. Spiele können nicht unentschieden enden.");

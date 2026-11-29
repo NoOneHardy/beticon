@@ -1,6 +1,5 @@
 package ch.no1hardy.service.controller;
 
-import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.group.GroupOptionRes;
 import ch.no1hardy.service.front.group.GroupReq;
@@ -39,12 +38,6 @@ public class GroupController {
     @PostMapping()
     public GroupRes create(@RequestBody GroupReq dto) {
         return service.create(dto);
-    }
-
-    @PreAuthorize("isAuthenticated()")
-    @PutMapping("/{id}/bets")
-    public GroupRes updateBets(@PathVariable("id") String id, @RequestBody List<BetReq> bets) {
-        return service.updateBets(id, bets);
     }
 
     @PreAuthorize("hasRole('ADMIN')")

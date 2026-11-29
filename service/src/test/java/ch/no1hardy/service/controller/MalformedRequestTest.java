@@ -47,6 +47,6 @@ public class MalformedRequestTest extends ApiTestBase {
                 .andExpect(jsonPath("$.message").value("Malformed request body"))
                 .andExpect(jsonPath("$.status").value(400));
 
-        verify(gameService, never()).uploadBet(any(), any());
+        verify(betService, never()).uploadBet(any(), any());
     }
 }

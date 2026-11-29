@@ -105,7 +105,7 @@ public class GroupControllerTest extends ApiTestBase {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<BetReq>> captor = ArgumentCaptor.forClass(List.class);
-        verify(groupService).updateBets(eq("group-a"), captor.capture());
+        verify(betService).updateBets(eq("group-a"), captor.capture());
         List<BetReq> forwarded = captor.getValue();
         assertEquals(2, forwarded.size());
         assertEquals("game-1", forwarded.get(0).game());
@@ -208,7 +208,7 @@ public class GroupControllerTest extends ApiTestBase {
     private void assertRefused(RequestBuilder request) throws Exception {
         mockMvc.perform(request).andExpect(status().isForbidden());
 
-        verifyNoInteractions(groupService);
+        verifyNoInteractions(groupService, betService);
     }
 
     @Test
@@ -304,7 +304,7 @@ public class GroupControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("PUT /group/{id}/bets - answers with the group")
     void answersToBets() throws Exception {
-        when(groupService.updateBets(any(), any())).thenReturn(group());
+        when(betService.updateBets(any(), any())).thenReturn(group());
 
         assertAnswersWithGroup(updateBets());
     }

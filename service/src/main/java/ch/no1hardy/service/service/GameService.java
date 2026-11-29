@@ -1,21 +1,13 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.shared.helper.DateHelper;
-import ch.no1hardy.service.shared.helper.ListHelper;
-import ch.no1hardy.service.exception.BetPlaceException;
-import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.front.game.BetGameRes;
-import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.front.game.GameReq;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.mapper.GameMapper;
-import ch.no1hardy.service.mapper.UserHelper;
 import ch.no1hardy.service.model.game.*;
-import ch.no1hardy.service.model.user.User;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,11 +19,8 @@ import java.util.List;
 @AllArgsConstructor
 public class GameService {
     private final GameRepository repository;
-    private final BetRepository betRepository;
     private final ResultEntryService resultEntryService;
-    private final CurrentUserService currentUserService;
     private final GameMapper mapper;
-    private final UserHelper userHelper;
     private final NotificationService notificationService;
 
     public List<BetGameRes> list() {
@@ -61,58 +50,12 @@ public class GameService {
         return entry.response();
     }
 
-    /**
-     * Uploads a bet for a game.
-     *
-     * @param id  the ID of the game
-     * @param dto the bet request containing the bet details
-     * @return the updated game with the new bet
-     * @throws BetPlaceException    if the game has already started or is in a knockout group with a tie
-     * @throws NotFoundException    if the game with the given ID does not exist
-     * @throws NotLoggedInException if the user is not logged in
-     */
-    public BetGameRes uploadBet(@NotNull String id, @NotNull BetReq dto)
-            throws BetPlaceException, NotFoundException, NotLoggedInException {
-        Game game = repository.findById(id).orElse(null);
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
-        if (game == null) throw new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden");
-
-        if (game.getTimestamp().isBefore(DateHelper.getCurrentAbsoluteDate())) {
-            throw new BetPlaceException("Game " + id + " has already started", "Dieses Spiel hat bereits begonnen");
-        }
-
-        if (game.getGroup().getIsKnockout() && dto.isTie()) {
-            throw new KnockoutTieException(
-                    "Game " + id + " is in a knockout group and cannot end in a tie",
-                    "Spiel '" + id + "' ist in einer K.O.-Gruppe und kann nicht unentschieden enden"
-            );
-        }
-
-        if (DateHelper.isBeforeNow(game.getTimestamp()) || game.getResult() != null || !dto.isValid()) {
-            return mapper.toDto(game);
-        }
-
-        removeExistingBet(game, user);
-        if (dto.isNull()) return mapper.toDto(game);
-
-        Bet bet = mapper.toEntity(dto);
-        bet.setGame(game);
-        bet.setUser(user);
-        bet = betRepository.save(bet);
-        game.setBets(ListHelper.add(game.getBets(), bet));
-        user.setBets(ListHelper.add(user.getBets(), bet));
-
-        return mapper.toDto(repository.save(game));
-    }
-
-    private void removeExistingBet(@NotNull Game game, @NotNull User user) {
-        Bet existingBet = userHelper.getUserBet(game.getBets());
-        if (existingBet != null) {
-            game.setBets(ListHelper.remove(game.getBets(), existingBet));
-            user.setBets(ListHelper.remove(user.getBets(), existingBet));
-
-            betRepository.delete(existingBet);
-        }
+    public BetGameRes getGame(String id) {
+        return mapper.toDto(
+                repository.findById(id).orElseThrow(
+                        () -> new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden")
+                )
+        );
     }
 
     public List<BetGameRes> getUpcomingGames() throws NotLoggedInException {
