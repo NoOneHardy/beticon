@@ -1,0 +1,27 @@
+@startuml
+title <size:24>ServiceApplication</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
+  Container_Boundary("ServiceApplication.ServiceApplication_boundary", "ServiceApplication", $tags="") {
+    Component(ServiceApplication.ServiceApplication.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml
