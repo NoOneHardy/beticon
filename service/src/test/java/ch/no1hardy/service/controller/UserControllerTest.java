@@ -1,5 +1,6 @@
 package ch.no1hardy.service.controller;
 
+import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.front.user.LoginReq;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;

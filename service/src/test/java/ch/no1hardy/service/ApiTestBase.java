@@ -1,4 +1,4 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.service.AdminService;
 import ch.no1hardy.service.service.AuthService;

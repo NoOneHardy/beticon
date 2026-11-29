@@ -90,7 +90,7 @@ The old layer packages are being drained: validation and derivation methods stil
 
 - Tests are written first, integration tests included. Each new test is seen failing for the reason it claims before it is made green.
 
-The test tree mirrors the module structure. The old layer packages are being drained: each module ticket moves and converts the tests of the code it moves, and tests still in a layer package, `ApiTestBase` and the helpers in the root test package stay as they are until then.
+The test tree mirrors the module structure. The old layer packages are being drained: each module ticket moves and converts the tests of the code it moves, and tests still in a layer package and the helpers in the root test package stay as they are until then.
 
 - A test sits in the same module and role sub-package as its subject (`GameControllerTest` in `game.web`). Admin endpoint tests follow their endpoints to the owning modules.
 - A service, persistence or mapper test that needs a Spring context is an `@ApplicationModuleTest` in the default STANDALONE mode: the module plus `shared`, with the other modules' interfaces it calls as `@MockitoBean`s. A listener is tested in its own module by publishing its event.

@@ -1,5 +1,6 @@
 package ch.no1hardy.service.controller;
 
+import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.front.game.ResultReq;
 import ch.no1hardy.service.front.group.GroupReq;
