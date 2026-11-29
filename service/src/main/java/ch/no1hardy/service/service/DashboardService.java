@@ -55,7 +55,7 @@ public class DashboardService {
 
     public GlobalStatistics getGlobalStatistics() {
         List<User> users = userService.listRaw();
-        Collection<PointsBreakdown> breakdowns = getBreakdowns(users);
+        Collection<PointsBreakdown> breakdowns = getBreakdowns(getActiveBets(users));
         return new GlobalStatistics(
                 users.stream().mapToInt(User::getPoints).sum(),
                 count(breakdowns, PointsBreakdown::isExact),
@@ -98,23 +98,33 @@ public class DashboardService {
     }
 
     public Statistics getStatistics(User user) {
-        return new Statistics(getTotalGoalsBet(user), getExactBets(user), getWastedJokers(user));
+        List<BetInfo> bets = getActiveBets(List.of(user));
+        Collection<PointsBreakdown> breakdowns = getBreakdowns(bets);
+        return new Statistics(
+                countGoals(bets),
+                count(breakdowns, PointsBreakdown::isExact),
+                count(breakdowns, PointsBreakdown::isWastedJoker)
+        );
     }
 
     public int getTotalGoalsBet(User user) {
-        return getActiveBets(List.of(user)).stream().mapToInt(bet -> bet.scoreline().total()).sum();
+        return countGoals(getActiveBets(List.of(user)));
     }
 
     public int getExactBets(User user) {
-        return count(getBreakdowns(List.of(user)), PointsBreakdown::isExact);
+        return count(getBreakdowns(getActiveBets(List.of(user))), PointsBreakdown::isExact);
     }
 
     public int getWastedJokers(User user) {
-        return count(getBreakdowns(List.of(user)), PointsBreakdown::isWastedJoker);
+        return count(getBreakdowns(getActiveBets(List.of(user))), PointsBreakdown::isWastedJoker);
     }
 
-    private Collection<PointsBreakdown> getBreakdowns(List<User> users) {
-        return pointsBreakdownService.getBreakdownsByBetId(getActiveBets(users)).values();
+    private int countGoals(List<BetInfo> bets) {
+        return bets.stream().mapToInt(bet -> bet.scoreline().total()).sum();
+    }
+
+    private Collection<PointsBreakdown> getBreakdowns(List<BetInfo> bets) {
+        return pointsBreakdownService.getBreakdownsByBetId(bets).values();
     }
 
     private List<BetInfo> getActiveBets(List<User> users) {
