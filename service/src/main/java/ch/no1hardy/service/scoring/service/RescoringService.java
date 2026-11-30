@@ -8,7 +8,6 @@ import ch.no1hardy.service.scoring.PointsService;
 import ch.no1hardy.service.scoring.PointsTotal;
 import ch.no1hardy.service.scoring.persistence.BetPointsEntry;
 import ch.no1hardy.service.scoring.persistence.BetPointsRepository;
-import ch.no1hardy.service.scoring.persistence.BetPointsRepository.PointsSum;
 import ch.no1hardy.service.scoring.persistence.UserPointsEntry;
 import ch.no1hardy.service.scoring.persistence.UserPointsRepository;
 import ch.no1hardy.service.scoring.web.PointsChangeRes;
@@ -42,7 +41,8 @@ public class RescoringService {
         snapshotTotals();
         List<BetInfo> bets = betService.getBetsOfGame(gameId);
         storePoints(bets);
-        recomputeTotals(bets.stream().map(BetInfo::userId).collect(Collectors.toSet()));
+        Set<String> userIds = bets.stream().map(BetInfo::userId).collect(Collectors.toSet());
+        recomputeTotals(userIds, betService.getBetsOfUsers(userIds));
     }
 
     @Transactional
@@ -51,8 +51,9 @@ public class RescoringService {
         Set<String> userIds = users.stream().map(UserInfo::id).collect(Collectors.toSet());
         Map<String, PointsTotal> oldTotals = pointsService.getTotalsByUserId(userIds);
 
-        storePoints(betService.getAllBets());
-        recomputeTotals(userIds);
+        List<BetInfo> bets = betService.getAllBets();
+        storePoints(bets);
+        recomputeTotals(userIds, bets);
 
         Map<String, PointsTotal> newTotals = pointsService.getTotalsByUserId(userIds);
         List<PointsChangeRes> changes = users.stream()
@@ -92,15 +93,14 @@ public class RescoringService {
         for (BetInfo bet : bets) {
             if (!breakdowns.containsKey(bet.id())) continue;
 
-            stored.computeIfAbsent(bet.id(), id -> new BetPointsEntry(id, bet.userId()))
+            stored.computeIfAbsent(bet.id(), BetPointsEntry::new)
                     .setPoints(breakdowns.get(bet.id()).total());
         }
         betPointsRepository.saveAll(stored.values());
     }
 
-    private void recomputeTotals(Set<String> userIds) {
-        Map<String, Integer> sums = betPointsRepository.sumPointsByUser(userIds).stream()
-                .collect(Collectors.toMap(PointsSum::getUserId, PointsSum::getPoints));
+    private void recomputeTotals(Set<String> userIds, List<BetInfo> betsOfUsers) {
+        Map<String, Integer> sums = sumPointsByUserId(betsOfUsers);
         Map<String, UserPointsEntry> stored = userPointsRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(UserPointsEntry::getUserId, Function.identity()));
 
@@ -108,5 +108,17 @@ public class RescoringService {
             stored.computeIfAbsent(userId, UserPointsEntry::new).setTotal(sums.getOrDefault(userId, 0));
         }
         userPointsRepository.saveAll(stored.values());
+    }
+
+    private Map<String, Integer> sumPointsByUserId(List<BetInfo> bets) {
+        Map<String, String> userIds = bets.stream().collect(Collectors.toMap(BetInfo::id, BetInfo::userId));
+        return betPointsRepository.findAllById(userIds.keySet()).stream()
+                .filter(entry -> entry.getPoints() != null)
+                .collect(
+                        Collectors.groupingBy(
+                                entry -> userIds.get(entry.getBetId()),
+                                Collectors.summingInt(BetPointsEntry::getPoints)
+                        )
+                );
     }
 }

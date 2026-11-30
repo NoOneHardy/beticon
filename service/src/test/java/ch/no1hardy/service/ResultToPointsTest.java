@@ -402,4 +402,16 @@ public class ResultToPointsTest {
         assertEquals(10, storedPoints(winnerBet));
         assertEquals(10, total(exactUser));
     }
+
+    @Test
+    @DisplayName("rescoreEverything() - should credit the Points to the user the Bet belongs to now")
+    void shouldCreditTheUserOfTheBet() {
+        enterResult(2, 1);
+        jdbcTemplate.update("update bet set user_id = ? where id = ?", missUser.getId(), exactBet.getId());
+
+        rescoringService.rescoreEverything();
+
+        assertEquals(0, total(exactUser));
+        assertEquals(10, total(missUser));
+    }
 }

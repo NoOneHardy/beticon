@@ -80,8 +80,8 @@ class PointsMigrationTest {
     @Test
     @DisplayName("should keep the points of every scored bet, deleted ones included")
     void keepsBetPoints() {
-        assertThat(rows("select bet_id, user_id, points from bet_points"))
-                .containsExactlyInAnyOrder("exact scored 10", "missed scored 0", "removed deleted 7");
+        assertThat(rows("select * from bet_points"))
+                .containsExactlyInAnyOrder("exact 10", "missed 0", "removed 7");
     }
 
     @Test
@@ -108,7 +108,7 @@ class PointsMigrationTest {
     @Test
     @DisplayName("should keep points only for bets and users that exist")
     void referencesBetsAndUsers() {
-        assertThatThrownBy(() -> jdbcTemplate.update("insert into bet_points values ('unknown', 'scored', 1)"))
+        assertThatThrownBy(() -> jdbcTemplate.update("insert into bet_points values ('unknown', 1)"))
                 .hasMessageContaining("Referential integrity");
         assertThatThrownBy(() -> jdbcTemplate.update("insert into user_points values ('unknown', 1, 1)"))
                 .hasMessageContaining("Referential integrity");

@@ -13,7 +13,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @ApplicationModuleTest(verifyAutomatically = false)
 public abstract class ScoringModuleTestBase {
@@ -32,6 +37,8 @@ public abstract class ScoringModuleTestBase {
     @MockitoBean
     protected NotificationService notificationService;
 
+    private final List<BetInfo> bets = new ArrayList<>();
+
     @BeforeEach
     void insertUsersAndGames() {
         List.of("me", "other", "idle").forEach(this::insertUser);
@@ -46,8 +53,17 @@ public abstract class ScoringModuleTestBase {
         List.of("g1", "g2").forEach(this::insertGame);
     }
 
+    @BeforeEach
+    void findInsertedBetsByUser() {
+        when(betService.getBetsOfUsers(any())).thenAnswer(call -> {
+            Collection<String> userIds = call.getArgument(0);
+            return bets.stream().filter(bet -> userIds.contains(bet.userId())).toList();
+        });
+    }
+
     @AfterEach
     void deleteEverything() {
+        bets.clear();
         List.of("bet", "game", "`beticon-group`", "team", "`beticon-user`")
                 .forEach(table -> jdbcTemplate.update("delete from " + table));
     }
@@ -75,11 +91,13 @@ public abstract class ScoringModuleTestBase {
                         " updated_at) values (?, ?, ?, ?, ?, ?, now(), now())",
                 id, user, game, home, guest, joker
         );
-        return new BetInfo(id, user, game, new Scoreline(home, guest), joker);
+        BetInfo bet = new BetInfo(id, user, game, new Scoreline(home, guest), joker);
+        bets.add(bet);
+        return bet;
     }
 
     protected void storePoints(BetInfo bet, Integer points) {
-        jdbcTemplate.update("insert into bet_points values (?, ?, ?)", bet.id(), bet.userId(), points);
+        jdbcTemplate.update("insert into bet_points values (?, ?)", bet.id(), points);
     }
 
     protected void storeTotal(String user, int total, Integer lastReviewed) {
