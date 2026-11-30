@@ -1,22 +1,11 @@
 package ch.no1hardy.service.controller;
 
+import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.front.admin.PointsChangeRes;
-import ch.no1hardy.service.service.AdminService;
-import ch.no1hardy.service.auth.AuthService;
-import ch.no1hardy.service.auth.service.JwtService;
-import ch.no1hardy.service.service.NotificationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
-import org.springframework.context.annotation.Bean;
+import org.skyscreamer.jsonassert.JSONAssert;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
@@ -27,32 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-public class AdminControllerTest {
-    @TestConfiguration
-    static class SecurityMockMvcCustomizerConfig {
-        @Bean
-        MockMvcBuilderCustomizer securityMockMvcBuilderCustomizer() {
-            return builder -> builder.apply(SecurityMockMvcConfigurers.springSecurity());
-        }
-    }
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockitoBean
-    private AdminService adminService;
-
-    @MockitoBean
-    private NotificationService notificationService;
-
-    @MockitoBean
-    private JwtService jwtService;
-
-    @MockitoBean
-    private AuthService authService;
-
+public class AdminControllerTest extends ApiTestBase {
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /admin/rescore - should return the changed totals for an admin")
@@ -75,5 +39,26 @@ public class AdminControllerTest {
         mockMvc.perform(post("/admin/rescore")).andExpect(status().is4xxClientError());
 
         verify(adminService, never()).rescoreEverything();
+    }
+
+    @Test
+    @DisplayName("POST /admin/rescore - should refuse a visitor without a login")
+    void shouldRefuseVisitor() throws Exception {
+        mockMvc.perform(post("/admin/rescore")).andExpect(status().isForbidden());
+
+        verify(adminService, never()).rescoreEverything();
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /admin/rescore - should answer with nothing but the changed totals")
+    void shouldAnswerWithNothingButTheChanges() throws Exception {
+        when(adminService.rescoreEverything()).thenReturn(List.of(new PointsChangeRes("u1", "hardy", 3, 8)));
+
+        String body = mockMvc.perform(post("/admin/rescore")).andReturn().getResponse().getContentAsString();
+
+        JSONAssert.assertEquals("""
+                [{"userId": "u1", "username": "hardy", "oldPoints": 3, "newPoints": 8}]
+                """, objectMapper.readTree(body).get("data").toString(), true);
     }
 }
