@@ -2,8 +2,11 @@ package ch.no1hardy.service;
 
 import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.game.GameService;
+import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.scoring.PointsService;
+import ch.no1hardy.service.scoring.service.RescoringService;
+import ch.no1hardy.service.scoring.web.PointsChangeRes;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.ResultReq;
@@ -46,7 +49,11 @@ public class ResultToPointsTest {
     @Autowired
     private BetPlacementService betPlacementService;
     @Autowired
+    private RescoringService rescoringService;
+    @Autowired
     private PointsService pointsService;
+    @Autowired
+    private GroupService groupService;
     @Autowired
     private GameRepository gameRepository;
     @Autowired
@@ -155,9 +162,6 @@ public class ResultToPointsTest {
         return pointsService.getTotalsByUserId(List.of(user.getId())).get(user.getId()).lastReviewed();
     }
 
-    /**
-     * Gives the exact bettor 10 Points on another Game, so their total is 10 before anything happens on {@code game}.
-     */
     private void scoreExactUserOnOtherGame() {
         Game other = createOtherGame();
         Bet otherBet = new Bet();
@@ -236,8 +240,6 @@ public class ResultToPointsTest {
     void shouldScoreEveryBetWhenABetWasUpdatedAfterTheResult() {
         enterResult(2, 1);
 
-        // The old loop stopped at the first Bet updated after the Result's creation time,
-        // so a late Bet sitting first in the Game's Bets left every Bet's Points in the totals on removal.
         Bet lateBet = firstBetOfGame();
         LocalDateTime resultCreatedAt = transaction
                 .execute(status -> gameRepository.findById(game.getId()).orElseThrow().getResult().getCreatedAt());
@@ -256,9 +258,6 @@ public class ResultToPointsTest {
         assertEquals(0, total(missUser));
     }
 
-    /**
-     * The first of the Game's Bets in the order result entry iterates them (the same lookup it uses).
-     */
     private Bet firstBetOfGame() {
         return transaction.execute(status -> betRepository.findAllByGameId(game.getId()).getFirst());
     }
@@ -367,5 +366,40 @@ public class ResultToPointsTest {
         enterResult(2, 1);
         assertEquals(0, total(exactUser));
         assertEquals(10, total(winnerUser));
+    }
+
+    @Test
+    @DisplayName("getGroup() - should keep the time a Bet was last saved when its Points change")
+    void shouldKeepLastSavedAtWhenPointsChange() {
+        LocalDateTime savedAt = LocalDateTime.of(2026, 6, 10, 10, 0);
+        jdbcTemplate.update("update bet set updated_at = ? where id = ?", savedAt, exactBet.getId());
+
+        enterResult(2, 1);
+        assertEquals(savedAt, lastSavedAt());
+
+        enterResult(1, 0);
+        enterResult(null, null);
+        assertEquals(savedAt, lastSavedAt());
+    }
+
+    private LocalDateTime lastSavedAt() {
+        return transaction.execute(status -> groupService.getGroup(game.getGroup().getId()).lastSavedAt());
+    }
+
+    @Test
+    @DisplayName("rescoreEverything() - should rebuild corrupted Points and totals from the Bets and Results")
+    void shouldRescoreEverything() {
+        enterResult(2, 1);
+        jdbcTemplate.update("update bet_points set points = 99 where bet_id = ?", exactBet.getId());
+        jdbcTemplate.update("delete from bet_points where bet_id = ?", winnerBet.getId());
+        jdbcTemplate.update("update user_points set total = 123 where user_id = ?", exactUser.getId());
+
+        List<PointsChangeRes> changes = rescoringService.rescoreEverything();
+
+        assertTrue(changes.contains(new PointsChangeRes(exactUser.getId(), exactUser.getUsername(), 123, 10)));
+        assertTrue(changes.stream().noneMatch(change -> change.userId().equals(winnerUser.getId())));
+        assertEquals(10, storedPoints(exactBet));
+        assertEquals(10, storedPoints(winnerBet));
+        assertEquals(10, total(exactUser));
     }
 }
