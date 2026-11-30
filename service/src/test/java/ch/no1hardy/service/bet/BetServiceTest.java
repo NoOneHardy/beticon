@@ -47,6 +47,16 @@ class BetServiceTest extends BetModuleTestBase {
     }
 
     @Test
+    @DisplayName("getBetsOfUsers() - should hand out the users' bets, deleted ones included")
+    void findsBetsOfUsers() {
+        assertThat(service.getBetsOfUsers(List.of("me"))).contains(MY_BET)
+                .extracting(BetInfo::id).containsExactlyInAnyOrder("me-g1", "me-g2");
+        assertThat(service.getBetsOfUsers(List.of("me", "other"))).extracting(BetInfo::id)
+                .containsExactlyInAnyOrder("me-g1", "me-g2", "other-g1");
+        assertThat(service.getBetsOfUsers(List.of())).isEmpty();
+    }
+
+    @Test
     @DisplayName("getActiveBetsOfUsers() - should leave out deleted bets and bets of other users")
     void findsActiveBetsOfUsers() {
         assertThat(service.getActiveBetsOfUsers(List.of("me"))).containsExactly(MY_BET);

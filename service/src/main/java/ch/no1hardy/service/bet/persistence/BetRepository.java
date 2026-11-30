@@ -10,6 +10,8 @@ import java.util.List;
 public interface BetRepository extends ListCrudRepository<Bet, String> {
     List<Bet> findAllByUserIdInAndDeletedAtIsNull(Collection<String> userIds);
 
+    List<Bet> findAllByUserIdIn(Collection<String> userIds);
+
     List<Bet> findAllByUserId(String userId);
 
     List<Bet> findAllByUserIdAndGameIdIn(String userId, Collection<String> gameIds);
