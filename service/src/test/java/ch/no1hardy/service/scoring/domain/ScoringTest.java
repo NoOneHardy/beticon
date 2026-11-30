@@ -14,7 +14,6 @@ class ScoringTest {
         return Scoring.score(new Scoreline(betHome, betGuest), new Scoreline(resHome, resGuest), joker);
     }
 
-    /** Cases from the frontend points-service spec: bet home/guest, result home/guest, expected points (Joker x1). */
     @ParameterizedTest(name = "bet {0}:{1} result {2}:{3} -> {4}")
     @CsvSource({
             "1,2,1,2,10",
