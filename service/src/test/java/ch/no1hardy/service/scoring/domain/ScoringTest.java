@@ -1,8 +1,7 @@
-package ch.no1hardy.service.model;
+package ch.no1hardy.service.scoring.domain;
 
-import ch.no1hardy.service.model.game.PointsBreakdown;
+import ch.no1hardy.service.scoring.PointsBreakdown;
 import ch.no1hardy.service.game.Scoreline;
-import ch.no1hardy.service.model.game.Scoring;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.DisplayName;

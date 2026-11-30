@@ -78,7 +78,7 @@ The old layer packages are being drained: validation and derivation methods stil
 ### Domain types over loose values
 
 - Values that always travel together become one type (the home and guest goals are a `Scoreline`), and the rule that belongs to them lives on that type, not repeated at each call site.
-- Scoring rules (point values, Joker multiplication, winner/tie/total checks) live in the Scoring module (`model/game/Scoring` and `PointsBreakdown`, and `game/Scoreline`) and nowhere else.
+- Scoring rules (point values, Joker multiplication, winner/tie/total checks) live in the `scoring` module (`Scoring` and `PointsBreakdown`) and in `game/Scoreline` and nowhere else.
 
 ### Table names
 

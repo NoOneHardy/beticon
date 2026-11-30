@@ -4,6 +4,7 @@ import ch.no1hardy.service.bet.BetPointsStore;
 
 import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.scoring.PointsBreakdownService;
 import ch.no1hardy.service.model.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

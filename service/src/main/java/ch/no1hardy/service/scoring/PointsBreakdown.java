@@ -1,9 +1,7 @@
-package ch.no1hardy.service.model.game;
+package ch.no1hardy.service.scoring;
 
 import ch.no1hardy.service.game.BetPoints;
-/**
- * The itemised Points of one Bet.
- */
+
 public record PointsBreakdown(
         int correctWinner,
         int correctGoalsHome,
