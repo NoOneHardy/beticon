@@ -1,4 +1,4 @@
--- The cascades keep Bets and users removable: their points used to be columns of the row and went with it.
+-- Without the cascades a Bet or a user that has Points could no longer be removed.
 CREATE TABLE `bet_points` (
   `bet_id` varchar(255) NOT NULL,
   `user_id` varchar(255) NOT NULL,
