@@ -38,6 +38,7 @@ Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplic
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "listens to", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Bet, "uses", $techn="", $tags="", $link="")
 

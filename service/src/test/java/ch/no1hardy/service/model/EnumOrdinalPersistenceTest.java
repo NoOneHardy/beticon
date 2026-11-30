@@ -27,14 +27,14 @@ public class EnumOrdinalPersistenceTest {
                 Arguments.of(
                         "beticon-user.role = 2",
                         """
-                                INSERT INTO `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, points, username, role)
-                                VALUES ('u1', NOW(), NOW(), 'a@b.c', 'A', 'B', 'pw', 0, 'ab', 2)"""
+                                INSERT INTO `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, username, role)
+                                VALUES ('u1', NOW(), NOW(), 'a@b.c', 'A', 'B', 'pw', 'ab', 2)"""
                 ),
                 Arguments.of(
                         "beticon-user.user_application_status = 3",
                         """
-                                INSERT INTO `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, points, username, role, user_application_status)
-                                VALUES ('u1', NOW(), NOW(), 'a@b.c', 'A', 'B', 'pw', 0, 'ab', 0, 3)"""
+                                INSERT INTO `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, username, role, user_application_status)
+                                VALUES ('u1', NOW(), NOW(), 'a@b.c', 'A', 'B', 'pw', 'ab', 0, 3)"""
                 ),
                 Arguments.of("notification_preference.channel = 2", """
                         INSERT INTO notification_preference (id, created_at, updated_at, selected, channel)

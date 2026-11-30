@@ -3,6 +3,7 @@ package ch.no1hardy.service;
 import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.team.TeamService;
+import ch.no1hardy.service.scoring.PointsService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.ResultReq;
@@ -29,6 +30,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,6 +45,8 @@ public class ResultToPointsTest {
     private GameService service;
     @Autowired
     private BetPlacementService betPlacementService;
+    @Autowired
+    private PointsService pointsService;
     @Autowired
     private GameRepository gameRepository;
     @Autowired
@@ -136,19 +140,19 @@ public class ResultToPointsTest {
     }
 
     private Integer storedPoints(Bet bet) {
-        return jdbcTemplate.queryForObject("select points from bet where id = ?", Integer.class, bet.getId());
+        return jdbcTemplate.query(
+                "select points from bet_points where bet_id = ?",
+                rows -> rows.next() ? (Integer) rows.getObject(1) : null,
+                bet.getId()
+        );
     }
 
     private Integer total(User user) {
-        return jdbcTemplate.queryForObject(
-                "select points from `beticon-user` where id = ?", Integer.class, user.getId()
-        );
+        return pointsService.getTotalsByUserId(List.of(user.getId())).get(user.getId()).total();
     }
 
     private Integer lastReviewed(User user) {
-        return jdbcTemplate.queryForObject(
-                "select last_reviewed_points from `beticon-user` where id = ?", Integer.class, user.getId()
-        );
+        return pointsService.getTotalsByUserId(List.of(user.getId())).get(user.getId()).lastReviewed();
     }
 
     /**

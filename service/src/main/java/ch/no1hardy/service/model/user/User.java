@@ -55,21 +55,10 @@ public class User extends BaseEntity {
     private String lastname;
 
     /**
-     * The amount of points the user has earned.
-     */
-    @NotNull
-    private Integer points = 0;
-
-    /**
      * The role of the user. Only used for authorization
      */
     @NotNull
     private Role role = Role.USER;
-
-    /**
-     * The points the user has earned before the last upload of results.
-     */
-    private Integer lastReviewedPoints = 0;
 
     /**
      * A list of notifications the user has received.

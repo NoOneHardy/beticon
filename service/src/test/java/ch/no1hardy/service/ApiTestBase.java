@@ -15,6 +15,7 @@ import ch.no1hardy.service.auth.service.JwtService;
 import ch.no1hardy.service.service.LeaderboardService;
 import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.service.PreferencesService;
+import ch.no1hardy.service.scoring.service.RescoringService;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +85,9 @@ public abstract class ApiTestBase {
 
     @MockitoBean
     protected AdminService adminService;
+
+    @MockitoBean
+    protected RescoringService rescoringService;
 
     @MockitoBean
     protected DashboardService dashboardService;

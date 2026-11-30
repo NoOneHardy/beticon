@@ -50,10 +50,14 @@ class UserPointsDataTest {
 
     private void insertUser(String id, int points, Integer lastReviewedPoints) {
         jdbcTemplate.update(
-                "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, points," +
-                        " last_reviewed_points, username, role, email_verified_at, application_reviewed_at," +
-                        " user_application_status) values (?, now(), now(), ?, 'A', 'B', 'pw', ?, ?, ?, 0, now(), now(), 1)",
-                id, id + "@example.com", points, lastReviewedPoints, id
+                "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password," +
+                        " username, role, email_verified_at, application_reviewed_at," +
+                        " user_application_status) values (?, now(), now(), ?, 'A', 'B', 'pw', ?, 0, now(), now(), 1)",
+                id, id + "@example.com", id
+        );
+        jdbcTemplate.update(
+                "insert into user_points (user_id, total, last_reviewed) values (?, ?, ?)", id, points,
+                lastReviewedPoints
         );
     }
 

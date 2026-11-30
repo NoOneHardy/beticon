@@ -5,6 +5,8 @@ import ch.no1hardy.service.bet.BetService;
 import ch.no1hardy.service.bet.BetInfo;
 import java.util.ArrayList;
 import java.util.Collection;
+import ch.no1hardy.service.scoring.PointsService;
+import ch.no1hardy.service.scoring.PointsTotal;
 import org.junit.jupiter.api.BeforeEach;
 
 import ch.no1hardy.service.game.GameLookup;
@@ -38,6 +40,9 @@ public class DashboardServiceTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private PointsService pointsService;
 
     @MockitoBean
     private BetService betService;
@@ -306,9 +311,7 @@ public class DashboardServiceTest {
     @DisplayName("getGlobalStatistics() - should count exact bets and wasted jokers per bet across users")
     void shouldCountExactBetsAndWastedJokersPerBetGlobally() {
         User user1 = createUser("user-1");
-        user1.setPoints(10);
         User user2 = createUser("user-2");
-        user2.setPoints(5);
 
         placeBet("bet-1", user1, "game-1", 4, 0, 3);
         placeBet("bet-2", user2, "game-1", 0, 3, 1);
@@ -317,6 +320,8 @@ public class DashboardServiceTest {
                 .thenReturn(Map.of("game-1", new Scoreline(3, 0), "game-2", new Scoreline(0, 4)));
 
         when(userService.listRaw()).thenReturn(List.of(user1, user2));
+        when(pointsService.getTotalsByUserId(List.of("user-1", "user-2")))
+                .thenReturn(Map.of("user-1", new PointsTotal(10, 0), "user-2", new PointsTotal(5, 0)));
 
         GlobalStatistics stats = service.getGlobalStatistics();
 

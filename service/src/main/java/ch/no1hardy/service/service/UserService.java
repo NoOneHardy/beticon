@@ -64,6 +64,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
 
     private final UserRepository repository;
     private final UserMapper mapper;
+    private final UserResponseBuilder responses;
     private final PasswordEncoder passwordEncoder;
     private final StorageService storageService;
     private final CurrentUserService currentUserService;
@@ -138,7 +139,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
      * @return a list of active users as UserRes DTOs.
      */
     public List<UserRes> list() {
-        return mapper.toDto(listRaw());
+        return responses.toDto(listRaw());
     }
 
     /**
@@ -147,7 +148,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
      * @return a list of all users as UserRes DTOs.
      */
     public List<UserRes> listAll() {
-        return mapper.toDto(listAllRaw());
+        return responses.toDto(listAllRaw());
     }
 
     /**
@@ -158,7 +159,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
      * @throws UserNotFoundException if the user with the given ID does not exist.
      */
     public UserRes get(@NotNull String id) throws UserNotFoundException {
-        return mapper.toDto(getRaw(id));
+        return responses.toDto(getRaw(id));
     }
 
     /**
@@ -226,7 +227,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
 
         sendEmailVerificationMail(entity);
 
-        return mapper.toDto(entity);
+        return responses.toDto(entity);
     }
 
     /**
@@ -255,7 +256,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
         // TODO: implement email change with re-verification
         mapper.update(dto, user);
         if (dto.passwordChange() != null) user.setPassword(passwordEncoder.encode(dto.passwordChange().password()));
-        return mapper.toDto(repository.save(user));
+        return responses.toDto(repository.save(user));
     }
 
     public UserRes update(@NotNull UserReq dto) {
@@ -266,7 +267,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     public UserRes updateAvatar(@NotNull MultipartFile avatar) {
         User currentUser = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         currentUser.setAvatarUrl(storageService.storeAvatar(avatar, currentUser.getId()));
-        return mapper.toDto(repository.save(currentUser));
+        return responses.toDto(repository.save(currentUser));
     }
 
     /**
@@ -279,7 +280,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     public UserRes delete(@NotNull String id) throws UserNotFoundException {
         User user = getRaw(id);
         user.delete();
-        return mapper.toDto(repository.save(user));
+        return responses.toDto(repository.save(user));
     }
 
     @Override
@@ -313,7 +314,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
      * @return the current user as UserRes DTO, or an empty UserRes if not authenticated.
      */
     public UserRes getCurrentUser() {
-        return currentUserService.getLoggedInUser().map(mapper::toDto).orElse(NO_USER);
+        return currentUserService.getLoggedInUser().map(responses::toDto).orElse(NO_USER);
     }
 
     /**
@@ -346,7 +347,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
                 .map(user -> {
                     verifyEmail(user);
                     verificationService.deleteVerificationCode(verifyEmailReq.code());
-                    return mapper.toDto(user);
+                    return responses.toDto(user);
                 })
                 .orElseThrow(
                         () -> new VerificationException("Invalid verification code", "Ungültiger Verifizierungscode")
