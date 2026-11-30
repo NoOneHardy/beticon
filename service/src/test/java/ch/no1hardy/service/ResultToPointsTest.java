@@ -1,12 +1,14 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
+import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.ResultReq;
-import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.Scoreline;
+import ch.no1hardy.service.bet.service.BetPlacementService;
+import ch.no1hardy.service.bet.web.BetReq;
 import ch.no1hardy.service.bet.persistence.Bet;
 import ch.no1hardy.service.bet.persistence.BetRepository;
 import ch.no1hardy.service.game.persistence.Game;
@@ -22,34 +24,25 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.event.ApplicationEvents;
-import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doCallRealMethod;
+import static org.mockito.Mockito.doThrow;
 
-/**
- * Result entry through the game module's interface, with real repositories and real Scoring.
- * Notifications are stubbed because they are not under test here.
- */
 @SpringBootTest
-@RecordApplicationEvents
-public class ResultEntryTest {
+public class ResultToPointsTest {
     @Autowired
     private GameService service;
+    @Autowired
+    private BetPlacementService betPlacementService;
     @Autowired
     private GameRepository gameRepository;
     @Autowired
@@ -65,12 +58,6 @@ public class ResultEntryTest {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private TransactionTemplate transaction;
-
-    @Autowired
-    private ApplicationEvents events;
-
-    @MockitoSpyBean
-    private PointsService pointsService;
 
     @MockitoBean
     private NotificationService notificationService;
@@ -149,15 +136,19 @@ public class ResultEntryTest {
     }
 
     private Integer storedPoints(Bet bet) {
-        return betRepository.findById(bet.getId()).orElseThrow().getPoints();
+        return jdbcTemplate.queryForObject("select points from bet where id = ?", Integer.class, bet.getId());
     }
 
     private Integer total(User user) {
-        return userRepository.findById(user.getId()).orElseThrow().getPoints();
+        return jdbcTemplate.queryForObject(
+                "select points from `beticon-user` where id = ?", Integer.class, user.getId()
+        );
     }
 
     private Integer lastReviewed(User user) {
-        return userRepository.findById(user.getId()).orElseThrow().getLastReviewedPoints();
+        return jdbcTemplate.queryForObject(
+                "select last_reviewed_points from `beticon-user` where id = ?", Integer.class, user.getId()
+        );
     }
 
     /**
@@ -325,9 +316,7 @@ public class ResultEntryTest {
         enterResult(2, 1);
         Integer reviewedBefore = lastReviewed(exactUser);
 
-        // first recompute clears the old Result's Points, the second one (after the new Result's Bets were scored) fails
-        doCallRealMethod().doThrow(new IllegalStateException("recompute failed"))
-                .when(pointsService).recomputeTotals(any());
+        doThrow(new IllegalStateException("last step failed")).when(notificationService).notifyUsersRankingChange();
 
         assertThrows(IllegalStateException.class, () -> enterResult(1, 0));
 
@@ -343,29 +332,36 @@ public class ResultEntryTest {
         assertEquals(reviewedBefore, lastReviewed(exactUser));
     }
 
-    private List<Optional<Scoreline>> announcedResults() {
-        return events.stream(ResultChanged.class)
-                .filter(event -> event.gameId().equals(game.getId()))
-                .map(ResultChanged::result)
-                .toList();
+    @Test
+    @DisplayName("uploadResult() - should leave the last reviewed Points of a deleted user alone")
+    void shouldSnapshotOnlyActiveUsers() {
+        scoreExactUserOnOtherGame();
+        jdbcTemplate.update("update `beticon-user` set deleted_at = now() where id = ?", exactUser.getId());
+
+        enterResult(2, 1);
+
+        assertEquals(0, lastReviewed(exactUser));
+        assertEquals(20, total(exactUser));
     }
 
     @Test
-    @DisplayName("uploadResult() - should announce an entered, a corrected and a removed Result")
-    void shouldAnnounceResultChanges() {
+    @DisplayName("uploadBet() - should remove and replace a Bet that had Points before its Result was removed")
+    void shouldRemoveABetThatHadPoints() {
+        enterResult(2, 1);
         enterResult(null, null);
-        enterResult(-1, 0);
-        assertEquals(List.of(), announcedResults());
+        jdbcTemplate.update(
+                "update game set timestamp = ? where id = ?", LocalDateTime.now().plusDays(1), game.getId()
+        );
+
+        betPlacementService.uploadBet(game.getId(), new BetReq(null, null, null, 1));
+        assertTrue(betRepository.findById(exactBet.getId()).isEmpty());
+
+        SecurityHelper.mockUserLogin(authService, winnerUser.getId());
+        betPlacementService.uploadBet(game.getId(), new BetReq(null, 2, 1, 1));
+        assertTrue(betRepository.findById(winnerBet.getId()).isEmpty());
 
         enterResult(2, 1);
-        assertEquals(List.of(Optional.of(new Scoreline(2, 1))), announcedResults());
-
-        events.clear();
-        enterResult(1, 0);
-        assertEquals(List.of(Optional.empty(), Optional.of(new Scoreline(1, 0))), announcedResults());
-
-        events.clear();
-        enterResult(null, null);
-        assertEquals(List.of(Optional.empty()), announcedResults());
+        assertEquals(0, total(exactUser));
+        assertEquals(10, total(winnerUser));
     }
 }
