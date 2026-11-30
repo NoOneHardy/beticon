@@ -76,7 +76,7 @@ public class RescoringService {
 
     private void snapshotTotals() {
         List<UserPointsEntry> entries = userPointsRepository.findAllById(userLookup.getActiveUserIds());
-        entries.forEach(UserPointsEntry::reviewTotal);
+        entries.forEach(UserPointsEntry::snapshotTotal);
         userPointsRepository.saveAll(entries);
     }
 

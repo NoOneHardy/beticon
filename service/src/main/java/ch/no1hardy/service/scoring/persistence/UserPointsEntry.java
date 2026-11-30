@@ -27,7 +27,7 @@ public class UserPointsEntry {
         this.userId = userId;
     }
 
-    public void reviewTotal() {
+    public void snapshotTotal() {
         lastReviewed = total;
     }
 
