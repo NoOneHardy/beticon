@@ -32,6 +32,6 @@ The service is becoming a set of Spring Modulith application modules: top-level 
 - The old layer packages (`LAYER_PACKAGES` in `ModularityTest`) are being drained: each module ticket moves one concept out of them and shortens that list. Packages on the list are missing from the diagram and unchecked by `verify()`. New code goes into the module of its concept once that module exists.
 
 - Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/), security exceptions in `AuthExceptionHandler` (auth/web/), which is ordered before it; `ApiResponseAdvice` (config/) wraps successful responses in the `BaseResponse` envelope.
-- Authentication: `JwtAuthenticationFilter` (auth/web/) validates tokens. `AuthService` (auth/) gives the logged-in user's id; the old layer packages, which still work on the `User` entity, go through `CurrentUserService` (service/).
-- Emails go out through `MailService` (notification/); the verification and password-reset texts are in `VerificationMailService` (service/).
+- Authentication: `JwtAuthenticationFilter` (auth/web/) validates tokens. `AuthService` (auth/) gives the logged-in user's id, `UserLookup` (user/) the user's data as a record.
+- Emails go out through `MailService` (notification/); the verification and password-reset texts are in `VerificationMailService` (service/), next to the flows that send them (`UserService`), until they move into `user`.
 - Helper classes: `DateHelper`, `StringHelper` (shared/helper/).

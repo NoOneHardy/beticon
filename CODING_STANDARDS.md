@@ -43,8 +43,6 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### Validation
 
-The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
-
 | Kind of rule | Examples | Lives in |
 |---|---|---|
 | **Value rule**: what makes one value valid, whatever the use case | username length, email pattern, goals not negative, a Joker outside 1 to 3 becomes 1 | the owning module's `domain` |
