@@ -1,7 +1,6 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.front.leaderboard.RankingRes;
-import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.scoring.PointsService;
 import ch.no1hardy.service.scoring.PointsTotal;
 import org.junit.jupiter.api.Test;
@@ -22,30 +21,18 @@ public class LeaderboardServiceTest {
     private LeaderboardService service;
 
     @MockitoBean
-    private UserService userService;
+    private UserLookup userLookup;
 
     @MockitoBean
     private PointsService pointsService;
 
     @Test
     void shouldCalculateLeaderboard() {
-        User user1 = new User();
-        user1.setId("user-1");
-        user1.approve();
-
-        User user2 = new User();
-        user2.setId("user-2");
-        user2.approve();
-
-        User user3 = new User();
-        user3.setId("user-3");
-        user3.approve();
-
-        User user4 = new User();
-        user4.setId("user-4");
-        user4.approve();
-
-        when(userService.listConfirmedRaw()).thenReturn(List.of(user1, user2, user3, user4));
+        UserInfo user1 = UserInfos.userInfo("user-1");
+        UserInfo user2 = UserInfos.userInfo("user-2");
+        UserInfo user3 = UserInfos.userInfo("user-3");
+        UserInfo user4 = UserInfos.userInfo("user-4");
+        when(userLookup.getConfirmedUsers()).thenReturn(List.of(user1, user2, user3, user4));
 
         when(pointsService.getTotalsByUserId(any())).thenReturn(
                 Map.of(
@@ -58,9 +45,9 @@ public class LeaderboardServiceTest {
 
         List<RankingRes> res = service.getLeaderboard();
 
-        assertEquals(user1.getId(), res.get(3).id());
-        assertEquals(user2.getId(), res.get(0).id());
-        assertEquals(user3.getId(), res.get(1).id());
-        assertEquals(user4.getId(), res.get(2).id());
+        assertEquals(user1.id(), res.get(3).id());
+        assertEquals(user2.id(), res.get(0).id());
+        assertEquals(user3.id(), res.get(1).id());
+        assertEquals(user4.id(), res.get(2).id());
     }
 }

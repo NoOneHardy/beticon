@@ -11,6 +11,4 @@ public interface UserRepository extends ListCrudRepository<User, String> {
 
     @Query("SELECT u FROM User u WHERE u.email = :email AND u.deletedAt IS NULL")
     Optional<User> findByEmail(String email);
-
-    User getUserById(String id);
 }

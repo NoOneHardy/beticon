@@ -1,12 +1,12 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.Credentials;
 import ch.no1hardy.service.auth.CredentialsLookup;
 import ch.no1hardy.service.auth.LoginHooks;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.exception.user.UserValidationException;
-import ch.no1hardy.service.exception.user.UsernameNotFoundException;
 import ch.no1hardy.service.front.user.CheckRes;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
@@ -66,7 +66,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     private final UserResponseBuilder responses;
     private final PasswordEncoder passwordEncoder;
     private final StorageService storageService;
-    private final CurrentUserService currentUserService;
+    private final AuthService authService;
     private final VerificationService verificationService;
     private final VerificationMailService verificationMailService;
     private final Logger logger = LoggerFactory.getLogger(UserService.class);
@@ -92,15 +92,6 @@ public class UserService implements CredentialsLookup, LoginHooks {
     }
 
     /**
-     * List all confirmed users (users who have been confirmed by an admin).
-     *
-     * @return a list of confirmed users.
-     */
-    public List<User> listConfirmedRaw() {
-        return listRaw().stream().filter(User::isConfirmed).toList();
-    }
-
-    /**
      * Get a user by their ID.
      *
      * @param id the ID of the user to retrieve.
@@ -109,17 +100,6 @@ public class UserService implements CredentialsLookup, LoginHooks {
      */
     public User getRaw(String id) throws UserNotFoundException {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
-    }
-
-    /**
-     * Get a user by their username.
-     *
-     * @param username the username of the user to retrieve.
-     * @return the user if found
-     * @throws UserNotFoundException if the user with the given ID does not exist.
-     */
-    public User getRawByUsername(@NotNull String username) throws UserNotFoundException {
-        return repository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
     }
 
     /**
@@ -259,12 +239,16 @@ public class UserService implements CredentialsLookup, LoginHooks {
     }
 
     public UserRes update(@NotNull UserReq dto) {
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = findLoggedInUser().orElseThrow(NotLoggedInException::new);
         return update(user.getId(), dto);
     }
 
+    private Optional<User> findLoggedInUser() {
+        return authService.getLoggedInUserId().flatMap(repository::findById);
+    }
+
     public UserRes updateAvatar(@NotNull MultipartFile avatar) {
-        User currentUser = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User currentUser = findLoggedInUser().orElseThrow(NotLoggedInException::new);
         currentUser.setAvatarUrl(storageService.storeAvatar(avatar, currentUser.getId()));
         return responses.toDto(repository.save(currentUser));
     }
@@ -313,7 +297,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
      * @return the current user as UserRes DTO, or an empty UserRes if not authenticated.
      */
     public UserRes getCurrentUser() {
-        return currentUserService.getLoggedInUser().map(responses::toDto).orElse(NO_USER);
+        return findLoggedInUser().map(responses::toDto).orElse(NO_USER);
     }
 
     /**
@@ -351,7 +335,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
      * @throws NotLoggedInException if no user is logged in.
      */
     public boolean sendEmailVerificationMail() {
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = findLoggedInUser().orElseThrow(NotLoggedInException::new);
         if (user.isEmailConfirmed()) {
             this.logger
                     .info("Not sending verification email to {} because email is already verified", user.getUsername());

@@ -18,7 +18,6 @@ import ch.no1hardy.service.front.dashboard.GlobalStatistics;
 import ch.no1hardy.service.front.dashboard.Statistics;
 import ch.no1hardy.service.front.home.HomeRes;
 import ch.no1hardy.service.game.Scoreline;
-import ch.no1hardy.service.model.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +38,7 @@ public class DashboardServiceTest {
     private DashboardService service;
 
     @MockitoBean
-    private UserService userService;
+    private UserLookup userLookup;
 
     @MockitoBean
     private PointsService pointsService;
@@ -66,24 +65,18 @@ public class DashboardServiceTest {
         });
     }
 
-    private User createUser(String id) {
-        User user = new User();
-        user.setId(id);
-        return user;
-    }
-
-    private void placeBet(String id, User user, String gameId, int guestScore, int homeScore) {
+    private void placeBet(String id, String user, String gameId, int guestScore, int homeScore) {
         placeBet(id, user, gameId, guestScore, homeScore, 1);
     }
 
-    private void placeBet(String id, User user, String gameId, int guestScore, int homeScore, int joker) {
-        bets.add(new BetInfo(id, user.getId(), gameId, new Scoreline(homeScore, guestScore), joker));
+    private void placeBet(String id, String user, String gameId, int guestScore, int homeScore, int joker) {
+        bets.add(new BetInfo(id, user, gameId, new Scoreline(homeScore, guestScore), joker));
     }
 
     @Test
     @DisplayName("getGlobalStatistics() - should return zero statistics if no users exist")
     void shouldReturnZeroStatisticsIfNoUsersExist() {
-        when(userService.listRaw()).thenReturn(List.of());
+        when(userLookup.getActiveUserIds()).thenReturn(List.of());
 
         GlobalStatistics globalStats = service.getGlobalStatistics();
 
@@ -109,7 +102,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getStatistics(User) - should return correct statistics for a user with active bets")
     void shouldReturnCorrectStatisticsForUserWithActiveBets() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1, 2);
@@ -127,7 +120,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getStatistics(User) - should return zero statistics for a user with no active bets")
     void shouldReturnZeroStatisticsForUserWithNoActiveBets() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         Statistics stats = service.getStatistics(user);
 
@@ -139,7 +132,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getStatistics(User) - should handle games without result gracefully")
     void shouldHandleGamesWithoutResultGracefully() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1);
@@ -154,7 +147,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getTotalGoalsBet(User) - should return total goals for active bets")
     void shouldReturnTotalGoalsForActiveBets() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1);
@@ -167,7 +160,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getTotalGoalsBet(User) - should return zero if user has no bets")
     void shouldReturnZeroIfUserHasNoBetsInGetTotalGoalsBet() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         int totalGoals = service.getTotalGoalsBet(user);
 
@@ -177,7 +170,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getExactBets(User) - should count active bets with exact score matches")
     void shouldReturnCorrectCountForActiveBetsWithExactScoreMatches() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1);
@@ -193,7 +186,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getExactBets(User) - should return zero if no bets match exact scores")
     void shouldReturnZeroIfNoBetsMatchExactScores() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1);
@@ -209,7 +202,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getExactBets(User) - should return zero if user has no active bets")
     void shouldReturnZeroIfUserHasNoActiveBets() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         int exactBets = service.getExactBets(user);
 
@@ -219,7 +212,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getExactBets(User) - should handle null game results gracefully")
     void shouldHandleNullGameResultsGracefully() {
-        User user = createUser("user-1");
+        String user = "user-1";
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1);
 
@@ -231,7 +224,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getWastedJokers(User) - should return zero if user has no bets")
     void shouldReturnZeroIfUserHasNoBetsInWastedJokers() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         int wastedJokers = service.getWastedJokers(user);
 
@@ -241,7 +234,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getWastedJokers(User) - should return zero if no jokers are used")
     void shouldReturnZeroIfNoJokersUsed() {
-        User user = createUser("user-1");
+        String user = "user-1";
         placeBet("bet-1", user, "game-1", 2, 3);
         placeBet("bet-2", user, "game-2", 1, 1);
 
@@ -253,7 +246,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getWastedJokers(User) - should return correct count for bets with wasted jokers")
     void shouldReturnCorrectCountForBetsWithWastedJokers() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3, 2);
         placeBet("bet-2", user, "game-2", 1, 1, 3);
@@ -269,7 +262,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getWastedJokers(User) - should count a wasted triple joker as 1 wasted joker")
     void shouldCountTripleJokerAs1WastedJoker() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3, 3);
         when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of("game-1", new Scoreline(0, 4)));
@@ -282,7 +275,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getWastedJokers(User) - should count a wasted double joker as 1 wasted joker")
     void shouldCountDoubleJokerAs1WastedJokers() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3, 2);
         when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of("game-1", new Scoreline(0, 4)));
@@ -295,7 +288,7 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getWastedJokers(User) - should not count jokers on bets that earned points")
     void shouldNotCountJokersOnBetsThatEarnedPoints() {
-        User user = createUser("user-1");
+        String user = "user-1";
 
         placeBet("bet-1", user, "game-1", 2, 3, 2);
         placeBet("bet-2", user, "game-2", 1, 3, 3);
@@ -310,8 +303,8 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getGlobalStatistics() - should count exact bets and wasted jokers per bet across users")
     void shouldCountExactBetsAndWastedJokersPerBetGlobally() {
-        User user1 = createUser("user-1");
-        User user2 = createUser("user-2");
+        String user1 = "user-1";
+        String user2 = "user-2";
 
         placeBet("bet-1", user1, "game-1", 4, 0, 3);
         placeBet("bet-2", user2, "game-1", 0, 3, 1);
@@ -319,7 +312,7 @@ public class DashboardServiceTest {
         when(gameLookup.getResultsByGameId(any()))
                 .thenReturn(Map.of("game-1", new Scoreline(3, 0), "game-2", new Scoreline(0, 4)));
 
-        when(userService.listRaw()).thenReturn(List.of(user1, user2));
+        when(userLookup.getActiveUserIds()).thenReturn(List.of(user1, user2));
         when(pointsService.getTotalsByUserId(List.of("user-1", "user-2")))
                 .thenReturn(Map.of("user-1", new PointsTotal(10, 0), "user-2", new PointsTotal(5, 0)));
 
@@ -357,21 +350,24 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getParticipantsCount() - should return number of approved players")
     void getParticipantsCount01() {
-        when(userService.listConfirmedRaw()).thenReturn(List.of(new User(), new User(), new User()));
+        when(userLookup.getConfirmedUsers()).thenReturn(
+                List.of(UserInfos.userInfo("user"), UserInfos.userInfo("user"), UserInfos.userInfo("user"))
+        );
         assertEquals(3, service.getParticipantsCount());
     }
 
     @Test
     @DisplayName("getParticipantsCount() - should return 0 if no players where found")
     void getParticipantsCount02() {
-        when(userService.listConfirmedRaw()).thenReturn(List.of());
+        when(userLookup.getConfirmedUsers()).thenReturn(List.of());
         assertEquals(0, service.getParticipantsCount());
     }
 
     @Test
     @DisplayName("getJackpot() - should calculate using particpants count and participation fee")
     void getJackpot01() {
-        when(userService.listConfirmedRaw()).thenReturn(List.of(new User(), new User()));
+        when(userLookup.getConfirmedUsers())
+                .thenReturn(List.of(UserInfos.userInfo("user"), UserInfos.userInfo("user")));
         assertEquals(2, service.getParticipantsCount());
         assertEquals(20, service.getJackpot());
     }
@@ -379,7 +375,8 @@ public class DashboardServiceTest {
     @Test
     @DisplayName("getHomeData() - should bundle data for home screen as HomeRes record")
     void getHomeData01() {
-        when(userService.listConfirmedRaw()).thenReturn(List.of(new User(), new User()));
+        when(userLookup.getConfirmedUsers())
+                .thenReturn(List.of(UserInfos.userInfo("user"), UserInfos.userInfo("user")));
         when(gameService.countActiveGames()).thenReturn(1);
 
         assertEquals(new HomeRes(20, 2, 1), service.getHomeData());

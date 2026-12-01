@@ -16,15 +16,13 @@ import ch.no1hardy.service.scoring.PointsBreakdown;
 import ch.no1hardy.service.scoring.PointsBreakdownService;
 import ch.no1hardy.service.scoring.PointsService;
 import ch.no1hardy.service.scoring.PointsTotal;
-import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.model.user.UserApplicationStatus;
+import ch.no1hardy.service.auth.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Predicate;
 
 @Service
@@ -33,8 +31,8 @@ public class DashboardService {
     @Value("${beticon.participation.fee}")
     private Integer participationFee;
 
-    private final CurrentUserService currentUserService;
-    private final UserService userService;
+    private final AuthService authService;
+    private final UserLookup userLookup;
     private final GameService gameService;
     private final LeaderboardService leaderboardService;
     private final GroupService groupService;
@@ -59,51 +57,38 @@ public class DashboardService {
     }
 
     public GlobalStatistics getGlobalStatistics() {
-        List<User> users = userService.listRaw();
-        Collection<PointsBreakdown> breakdowns = getBreakdowns(getActiveBets(users));
+        List<String> userIds = userLookup.getActiveUserIds();
+        Collection<PointsBreakdown> breakdowns = getBreakdowns(betService.getActiveBetsOfUsers(userIds));
         return new GlobalStatistics(
-                getPoints(users).values().stream().mapToInt(PointsTotal::total).sum(),
+                pointsService.getTotalsByUserId(userIds).values().stream().mapToInt(PointsTotal::total).sum(),
                 count(breakdowns, PointsBreakdown::isExact),
                 count(breakdowns, PointsBreakdown::isWastedJoker)
         );
     }
 
-    /**
-     * Retrieves a summary of the logged-in user's dashboard.
-     * @return a UserSummary object containing the user's points, percentage of games bet, confirmation status, and ranking
-     * @throws NotLoggedInException if the user is not logged in
-     * */
     public UserSummary getUserSummary() throws NotLoggedInException {
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        UserInfo user = getLoggedInUser();
 
         Boolean isConfirmed;
-        if (user.getUserApplicationStatus() == UserApplicationStatus.ACCEPTED
-                && user.getApplicationReviewedAt() != null) isConfirmed = true;
-        else if (user.getUserApplicationStatus() == UserApplicationStatus.DENIED
-                && user.getApplicationReviewedAt() != null) isConfirmed = false;
+        if (user.isApproved()) isConfirmed = true;
+        else if (user.isDenied()) isConfirmed = false;
         else isConfirmed = null;
 
         List<RankingRes> userLeaderboard = leaderboardService.getUserLeaderboard(user);
         return new UserSummary(
-                getPoints(List.of(user)).get(user.getId()).total(),
+                pointsService.getTotalsByUserId(List.of(user.id())).get(user.id()).total(),
                 userLeaderboard.size() == 3 ? userLeaderboard.get(1).ranking() : null,
-                groupService.getOverallPercentage(user.getId()),
+                groupService.getOverallPercentage(user.id()),
                 isConfirmed
         );
     }
 
-    /**
-     * Calculates statistics for the logged-in user.
-     * @return statistics for the logged-in user
-     * @throws NotLoggedInException if the user is not logged in
-     */
     public Statistics getStatistics() throws NotLoggedInException {
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
-        return getStatistics(user);
+        return getStatistics(getLoggedInUser().id());
     }
 
-    public Statistics getStatistics(User user) {
-        List<BetInfo> bets = getActiveBets(List.of(user));
+    public Statistics getStatistics(String userId) {
+        List<BetInfo> bets = getActiveBets(userId);
         Collection<PointsBreakdown> breakdowns = getBreakdowns(bets);
         return new Statistics(
                 countGoals(bets),
@@ -112,20 +97,16 @@ public class DashboardService {
         );
     }
 
-    public int getTotalGoalsBet(User user) {
-        return countGoals(getActiveBets(List.of(user)));
+    public int getTotalGoalsBet(String userId) {
+        return countGoals(getActiveBets(userId));
     }
 
-    public int getExactBets(User user) {
-        return count(getBreakdowns(getActiveBets(List.of(user))), PointsBreakdown::isExact);
+    public int getExactBets(String userId) {
+        return count(getBreakdowns(getActiveBets(userId)), PointsBreakdown::isExact);
     }
 
-    public int getWastedJokers(User user) {
-        return count(getBreakdowns(getActiveBets(List.of(user))), PointsBreakdown::isWastedJoker);
-    }
-
-    private Map<String, PointsTotal> getPoints(List<User> users) {
-        return pointsService.getTotalsByUserId(users.stream().map(User::getId).toList());
+    public int getWastedJokers(String userId) {
+        return count(getBreakdowns(getActiveBets(userId)), PointsBreakdown::isWastedJoker);
     }
 
     private int countGoals(List<BetInfo> bets) {
@@ -136,8 +117,14 @@ public class DashboardService {
         return pointsBreakdownService.getBreakdownsByBetId(bets).values();
     }
 
-    private List<BetInfo> getActiveBets(List<User> users) {
-        return betService.getActiveBetsOfUsers(users.stream().map(User::getId).toList());
+    private List<BetInfo> getActiveBets(String userId) {
+        return betService.getActiveBetsOfUsers(List.of(userId));
+    }
+
+    private UserInfo getLoggedInUser() {
+        return authService.getLoggedInUserId()
+                .flatMap(userLookup::findUser)
+                .orElseThrow(NotLoggedInException::new);
     }
 
     private int count(Collection<PointsBreakdown> breakdowns, Predicate<PointsBreakdown> condition) {
@@ -169,12 +156,8 @@ public class DashboardService {
         return getParticipantsCount() * this.participationFee;
     }
 
-    /**
-     * How many players are confirmed.
-     * @return an integer representing the amonut of confirmed players.
-     */
     public int getParticipantsCount() {
-        return userService.listConfirmedRaw().size();
+        return userLookup.getConfirmedUsers().size();
     }
 
     /**
