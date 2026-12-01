@@ -1,10 +1,12 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.LoginHooks;
+import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.verification.VerificationException;
-import ch.no1hardy.service.front.user.UserReq;
-import ch.no1hardy.service.front.user.UserRes;
+import ch.no1hardy.service.user.web.UserReq;
+import ch.no1hardy.service.user.web.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
 import jakarta.persistence.EntityManager;
@@ -48,6 +50,10 @@ class VerificationFlowTest {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private SignupService signupService;
+    @Autowired
+    private LoginHooks loginHooks;
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
@@ -163,7 +169,7 @@ class VerificationFlowTest {
     @DisplayName("create(UserReq) - should mail a code that confirms the email of the new user")
     void confirmsEmailAfterSignup() {
         UserRes created = inRequest(
-                () -> userService.create(
+                () -> signupService.create(
                         new UserReq("newcomer", "secret-password", "new@example.com", "New", "Comer", null, null)
                 )
         );
@@ -436,7 +442,7 @@ class VerificationFlowTest {
 
     private void login() {
         inRequest(() -> {
-            userService.beforeLogin();
+            loginHooks.beforeLogin();
             return null;
         });
     }

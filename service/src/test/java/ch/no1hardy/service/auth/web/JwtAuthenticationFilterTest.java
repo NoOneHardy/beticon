@@ -3,7 +3,7 @@ package ch.no1hardy.service.auth.web;
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.auth.Credentials;
 import ch.no1hardy.service.auth.domain.AuthenticatedUser;
-import ch.no1hardy.service.exception.user.UserNotFoundException;
+import ch.no1hardy.service.user.domain.UserNotFoundException;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
 import jakarta.servlet.http.Cookie;

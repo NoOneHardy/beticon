@@ -1,7 +1,7 @@
 package ch.no1hardy.service.scoring.service;
 
-import ch.no1hardy.service.service.UserPoints;
-import ch.no1hardy.service.service.UserPointsLookup;
+import ch.no1hardy.service.user.UserPoints;
+import ch.no1hardy.service.user.UserPointsLookup;
 import ch.no1hardy.service.scoring.ScoringModuleTestBase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

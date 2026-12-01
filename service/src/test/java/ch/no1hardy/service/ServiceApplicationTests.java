@@ -1,6 +1,6 @@
 package ch.no1hardy.service;
 
-import ch.no1hardy.service.controller.UserController;
+import ch.no1hardy.service.user.web.UserController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

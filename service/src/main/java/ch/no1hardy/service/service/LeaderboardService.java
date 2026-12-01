@@ -1,5 +1,7 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.user.UserInfo;
+import ch.no1hardy.service.user.UserLookup;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
 import ch.no1hardy.service.auth.AuthService;

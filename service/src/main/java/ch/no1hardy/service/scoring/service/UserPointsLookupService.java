@@ -1,8 +1,8 @@
 package ch.no1hardy.service.scoring.service;
 
 import ch.no1hardy.service.scoring.PointsService;
-import ch.no1hardy.service.service.UserPoints;
-import ch.no1hardy.service.service.UserPointsLookup;
+import ch.no1hardy.service.user.UserPoints;
+import ch.no1hardy.service.user.UserPointsLookup;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

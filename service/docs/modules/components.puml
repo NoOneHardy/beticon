@@ -17,6 +17,7 @@ top to bottom direction
 
 System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
   Container_Boundary("ServiceApplication.ServiceApplication_boundary", "ServiceApplication", $tags="") {
+    Component(ServiceApplication.ServiceApplication.User, "User", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Game, "Game", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Bet, "Bet", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Scoring, "Scoring", $techn="Module", $descr="", $tags="", $link="")
@@ -39,16 +40,23 @@ Rel(ServiceApplication.ServiceApplication.Notification, ServiceApplication.Servi
 Rel(ServiceApplication.ServiceApplication.Notification, ServiceApplication.ServiceApplication.Preferences, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Storage, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Notification, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Verification, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Storage, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Team, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Notification, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.User, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "listens to", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Bet, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.User, "uses", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

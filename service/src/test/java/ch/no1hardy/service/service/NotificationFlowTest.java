@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.notification.NotificationService;
@@ -34,7 +35,7 @@ class NotificationFlowTest {
     @Autowired
     private NotificationService notificationService;
     @Autowired
-    private AdminService adminService;
+    private ApplicationService applicationService;
     @Autowired
     private GlobalDataService globalDataService;
     @Autowired
@@ -131,8 +132,8 @@ class NotificationFlowTest {
     @Test
     @DisplayName("approveUser() - should notify only the approved user, and only once")
     void notifiesApproval() {
-        adminService.approveUser("me");
-        adminService.approveUser("me");
+        applicationService.approveUser("me");
+        applicationService.approveUser("me");
 
         assertThat(notificationsOf("me")).containsExactly(
                 "APPROVAL /leaderboard Anfrage genehmigt: " +
@@ -145,8 +146,8 @@ class NotificationFlowTest {
     @Test
     @DisplayName("denyUser() - should notify only the denied user, and only once")
     void notifiesRejection() {
-        adminService.denyUser("me");
-        adminService.denyUser("me");
+        applicationService.denyUser("me");
+        applicationService.denyUser("me");
 
         assertThat(notificationsOf("me")).containsExactly(
                 "REJECTION /leaderboard Anfrage abgelehnt: " +
@@ -164,7 +165,7 @@ class NotificationFlowTest {
                         " values ('me', 'notifications.IN_APP.APPROVAL', 'false')"
         );
 
-        adminService.approveUser("me");
+        applicationService.approveUser("me");
 
         assertThat(notificationsOf("me")).hasSize(1);
         assertThat(jdbcTemplate.queryForObject("select count(*) from preference", Integer.class)).isEqualTo(1);
