@@ -273,6 +273,29 @@ class GameWritesTest extends GameModuleTestBase {
     }
 
     @Test
+    @DisplayName("uploadResult() - should keep the result when the notification about it cannot be built")
+    void keepsResultWhenNotificationFails() {
+        doThrow(new IllegalStateException("no recipients")).when(userLookup).getActiveUserIds();
+
+        gameService.uploadResult("g1", result("g1", 2, 1));
+
+        assertThat(storedResults()).containsExactly("g1 2:1");
+        assertThat(listener.events).hasSize(1);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    @DisplayName("create(GameReq) - should store nothing when the notification about it cannot be built")
+    void rollsBackGameWhenNotificationFails() {
+        doThrow(new IllegalStateException("no recipients")).when(userLookup).getActiveUserIds();
+
+        GameReq req = new GameReq(LocalDateTime.of(2026, 6, 11, 18, 0), "a", "sui", "ger");
+        assertThatThrownBy(() -> gameService.create(req)).hasMessage("no recipients");
+
+        assertThat(count("game")).isEqualTo(4);
+    }
+
+    @Test
     @DisplayName("uploadResult() - should not notify about a removed, skipped or refused result")
     void staysQuietWithoutNewResult() {
         gameService.uploadResult("g1", result("g1", null, null));

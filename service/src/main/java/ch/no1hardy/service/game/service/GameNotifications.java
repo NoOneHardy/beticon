@@ -8,12 +8,14 @@ import ch.no1hardy.service.service.UserLookup;
 import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.team.TeamService;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class GameNotifications {
@@ -33,6 +35,14 @@ public class GameNotifications {
     }
 
     public void notifyUsersNewResult(Game game) {
+        try {
+            notificationService.sendOrLogFailure(List.of(newResultMessage(game)));
+        } catch (RuntimeException e) {
+            log.error("Notifying the users about the new Result of Game {} failed", game.getId(), e);
+        }
+    }
+
+    private NotificationMessage newResultMessage(Game game) {
         Map<String, TeamRes> teamsById = teamsOf(game);
         String content = String.format(
                 "Das Resultat vom %s - %s gegen %s - ist nun verfügbar.",
@@ -40,9 +50,7 @@ public class GameNotifications {
                 teamsById.get(game.getTeamHomeId()).name(),
                 teamsById.get(game.getTeamGuestId()).name()
         );
-        notificationService.sendOrLogFailure(
-                List.of(message(game, NotificationType.NEW_RESULT, "Resultat verfügbar", content))
-        );
+        return message(game, NotificationType.NEW_RESULT, "Resultat verfügbar", content);
     }
 
     private Map<String, TeamRes> teamsOf(Game game) {
