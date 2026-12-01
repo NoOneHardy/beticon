@@ -13,7 +13,6 @@ import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
 import ch.no1hardy.service.mapper.UserMapper;
-import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import ch.no1hardy.service.storage.StorageService;
@@ -315,16 +314,6 @@ public class UserService implements CredentialsLookup, LoginHooks {
      */
     public UserRes getCurrentUser() {
         return currentUserService.getLoggedInUser().map(responses::toDto).orElse(NO_USER);
-    }
-
-    /**
-     * Get all unread notifications for a user.
-     *
-     * @param user the user for whom to retrieve notifications.
-     * @return a list of unread notifications.
-     */
-    public List<Notification> getNotifications(@NotNull User user) {
-        return repository.listNotifications(user).stream().filter(Notification::isUnread).toList();
     }
 
     /**

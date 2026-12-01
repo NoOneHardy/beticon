@@ -53,8 +53,8 @@ public class NotificationService {
     public void markNotificationAsRead(@NotNull String id) throws NotificationNotFoundException {
         Notification notification = getRaw(id);
         notification.setIsRead(true);
-        globalDataService.updateGlobalData();
         repository.save(notification);
+        globalDataService.updateGlobalData();
     }
 
     public void notifyUsersNewGame(GameInfo game) {
@@ -147,7 +147,7 @@ public class NotificationService {
                         .title("Neues Spiel!")
                         .content(content)
                         .route("/bets/" + game.groupId() + "/" + game.id())
-                        .user(user)
+                        .userId(user.getId())
                         .build()
         );
     }
@@ -168,7 +168,7 @@ public class NotificationService {
                         .title("Resultat verfügbar")
                         .content(content)
                         .route("/bets/" + game.groupId() + "/" + game.id())
-                        .user(user)
+                        .userId(user.getId())
                         .build()
         );
     }
@@ -204,7 +204,7 @@ public class NotificationService {
                         .title(movement > 0 ? "Aufstieg!" : "Abstieg!")
                         .content(content.toString())
                         .route("/leaderboard")
-                        .user(user)
+                        .userId(user.getId())
                         .build()
         );
     }
@@ -223,7 +223,7 @@ public class NotificationService {
                         .title("Anfrage genehmigt")
                         .content("Dein Account wurde freigeschaltet. Du bist nun auch in der Rangliste.")
                         .route("/leaderboard")
-                        .user(user)
+                        .userId(user.getId())
                         .build()
         );
     }
@@ -244,7 +244,7 @@ public class NotificationService {
                                 "Dein Account wurde abgelehnt. Sollte dies ein Fehler sein, kontaktiere bitte einen Admin oder lies dir die Teilnahmebedingungen erneut durch."
                         )
                         .route("/leaderboard")
-                        .user(user)
+                        .userId(user.getId())
                         .build()
         );
     }
