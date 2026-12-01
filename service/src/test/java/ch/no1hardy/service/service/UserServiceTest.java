@@ -20,7 +20,6 @@ import ch.no1hardy.service.verification.VerificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -211,7 +210,7 @@ public class UserServiceTest {
         assertEquals("Silas", response.firstname());
         assertEquals("Hardy", response.lastname());
 
-        Mockito.verify(repository, Mockito.times(1)).save(ArgumentMatchers.any(User.class));
+        Mockito.verify(repository, Mockito.times(1)).save(any(User.class));
     }
 
     @Test
@@ -246,7 +245,7 @@ public class UserServiceTest {
         assertNotNull(response);
         verify(verificationService).issue(response.id(), VerificationCodeType.EMAIL, 5);
         Mockito.verify(mailService, Mockito.times(1))
-                .sendEmailVerificationMail(ArgumentMatchers.any(User.class), ArgumentMatchers.eq("verify-code"));
+                .sendEmailVerificationMail(any(User.class), eq("verify-code"));
     }
 
     @Test
@@ -270,7 +269,7 @@ public class UserServiceTest {
         existingUser.setLastname("Hardy");
         existingUser.setPassword("oldhashedpassword");
 
-        Mockito.doReturn(existingUser).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(existingUser).when(repository).save(any());
         Mockito.doReturn(Optional.of(existingUser)).when(repository).findById("user-id-123");
         service.update("user-id-123", dto);
 
@@ -300,7 +299,7 @@ public class UserServiceTest {
         existingUser.setEmail("silas@test.ch");
         existingUser.setPassword(passwordEncoder.encode("oldpassword"));
 
-        Mockito.doReturn(existingUser).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(existingUser).when(repository).save(any());
         Mockito.doReturn(Optional.of(existingUser)).when(repository).findById("user-id-123");
 
         service.update("user-id-123", dto);
@@ -321,7 +320,7 @@ public class UserServiceTest {
         existingUser.setLastname("Hardy");
         existingUser.setPassword("oldhashedpassword");
 
-        Mockito.doReturn(existingUser).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(existingUser).when(repository).save(any());
         Mockito.doReturn(Optional.of(existingUser)).when(repository).findById("user-id-123");
 
         service.update("user-id-123", dto);
@@ -355,7 +354,7 @@ public class UserServiceTest {
         loggedInUser.setPassword("oldhashedpassword");
 
         SecurityHelper.mockUserLogin(authService, loggedInUser.getId());
-        Mockito.doReturn(loggedInUser).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(loggedInUser).when(repository).save(any());
         Mockito.doReturn(Optional.of(loggedInUser)).when(repository).findById("user-id-123");
 
         UserRes res = service.update(dto);
@@ -378,7 +377,7 @@ public class UserServiceTest {
         UserReq dto = new UserReq("No1HardyUpdated", null, null, null, null, null, null);
 
         assertThrows(NotLoggedInException.class, () -> service.update(dto));
-        Mockito.verify(repository, Mockito.never()).save(ArgumentMatchers.any());
+        Mockito.verify(repository, Mockito.never()).save(any());
     }
 
     @Test
@@ -404,7 +403,7 @@ public class UserServiceTest {
         Mockito.doReturn(Optional.of(loggedInUser)).when(repository).findById("user-self");
         Mockito.doReturn(Optional.of(otherUser)).when(repository).findById("user-other");
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(repository)
-                .save(ArgumentMatchers.any(User.class));
+                .save(any(User.class));
 
         UserReq dto = new UserReq("HackedName", null, null, "Hacked", "Hacker", null, null);
 
@@ -451,7 +450,7 @@ public class UserServiceTest {
     void verifyEmail01() {
         User user = new User();
         user.setId("user-1");
-        Mockito.doReturn(user).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(user).when(repository).save(any());
         Mockito.doReturn(Optional.of(user)).when(repository).findById("user-1");
 
         when(verificationService.check("verify-code", VerificationCodeType.EMAIL)).thenReturn(Optional.of("user-1"));
@@ -484,7 +483,7 @@ public class UserServiceTest {
     void verifyEmail03() {
         User user = new User();
         user.setId("user-1");
-        Mockito.doReturn(user).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(user).when(repository).save(any());
         Mockito.doReturn(Optional.of(user)).when(repository).findById("user-1");
 
         when(verificationService.check("verify-code", VerificationCodeType.EMAIL)).thenReturn(Optional.of("user-1"));
@@ -552,7 +551,7 @@ public class UserServiceTest {
         user.setEmail("silas@test.ch");
         user.setPassword("oldhashedpassword");
 
-        Mockito.doReturn(user).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(user).when(repository).save(any());
         Mockito.doReturn(Optional.of(user)).when(repository).findById("user-1");
 
         when(verificationService.check("reset-code", VerificationCodeType.PASSWORD_RESET))
@@ -561,7 +560,7 @@ public class UserServiceTest {
         boolean result = service.resetPassword(new ResetPasswordReq("reset-code", "newsecurepassword"));
 
         assertTrue(result);
-        Mockito.verify(repository, Mockito.times(1)).save(ArgumentMatchers.any());
+        Mockito.verify(repository, Mockito.times(1)).save(any());
         assertNotEquals("oldhashedpassword", user.getPassword());
         assertNotEquals("newsecurepassword", user.getPassword());
         Mockito.verify(verificationService, Mockito.times(1)).delete("reset-code");
@@ -634,7 +633,7 @@ public class UserServiceTest {
         user.setEmail("silas@test.ch");
         user.setPassword("oldhashedpassword");
 
-        Mockito.doReturn(user).when(repository).save(ArgumentMatchers.any());
+        Mockito.doReturn(user).when(repository).save(any());
         Mockito.doReturn(Optional.of(user)).when(repository).findById("user-1");
 
         when(verificationService.check("reset-code", VerificationCodeType.PASSWORD_RESET))
@@ -646,8 +645,8 @@ public class UserServiceTest {
         );
 
         assertEquals("Invalid password reset code", e.getMessage());
-        Mockito.verify(repository, Mockito.times(0)).save(ArgumentMatchers.any());
+        Mockito.verify(repository, Mockito.times(0)).save(any());
         assertEquals("oldhashedpassword", user.getPassword());
-        Mockito.verify(verificationService, Mockito.times(0)).delete(ArgumentMatchers.any());
+        Mockito.verify(verificationService, Mockito.times(0)).delete(any());
     }
 }

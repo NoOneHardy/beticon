@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -24,6 +23,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -63,7 +63,7 @@ public class UserControllerTest extends ApiTestBase {
                 null
         );
 
-        when(userService.update(ArgumentMatchers.any(UserReq.class))).thenReturn(res);
+        when(userService.update(any(UserReq.class))).thenReturn(res);
 
         mockMvc.perform(
                 put("/user/me")
@@ -97,7 +97,7 @@ public class UserControllerTest extends ApiTestBase {
         )
                 .andExpect(status().is4xxClientError());
 
-        Mockito.verify(userService, Mockito.never()).update(ArgumentMatchers.any(UserReq.class));
+        Mockito.verify(userService, Mockito.never()).update(any(UserReq.class));
     }
 
     @Test
@@ -300,7 +300,7 @@ public class UserControllerTest extends ApiTestBase {
     @Test
     @DisplayName("POST /user/confirm - answers with status 500 and both messages for an invalid code")
     void answersInvalidConfirmationCode() throws Exception {
-        when(userService.verifyEmail(ArgumentMatchers.any(VerifyEmailReq.class))).thenThrow(
+        when(userService.verifyEmail(any(VerifyEmailReq.class))).thenThrow(
                 new VerificationException("Invalid verification code", "Ungültiger Verifizierungscode")
         );
 
@@ -314,7 +314,7 @@ public class UserControllerTest extends ApiTestBase {
     @Test
     @DisplayName("PUT /user/password-reset - answers with status 500 and both messages for an invalid code")
     void answersInvalidPasswordResetCode() throws Exception {
-        when(userService.resetPassword(ArgumentMatchers.any())).thenThrow(
+        when(userService.resetPassword(any())).thenThrow(
                 new VerificationException("Invalid password reset code", "Ungültiger Passwort-Zurücksetzungs-Code")
         );
 
