@@ -58,15 +58,15 @@ class VerificationFlowTest {
     @MockitoBean
     private AuthService authService;
     @MockitoBean
-    private MailService mailService;
+    private VerificationMailService verificationMailService;
 
     @BeforeEach
     void insertUsers() {
         insertUser("me");
         insertUser("other");
         SecurityHelper.mockUserLogin(authService, "me");
-        when(mailService.sendEmailVerificationMail(any(), any())).thenReturn(true);
-        when(mailService.sendPasswordResetMail(any(), any())).thenReturn(true);
+        when(verificationMailService.sendEmailVerificationMail(any(), any())).thenReturn(true);
+        when(verificationMailService.sendPasswordResetMail(any(), any())).thenReturn(true);
     }
 
     @AfterEach
@@ -109,7 +109,7 @@ class VerificationFlowTest {
     }
 
     private String mailedCode() {
-        return mockingDetails(mailService).getInvocations().stream()
+        return mockingDetails(verificationMailService).getInvocations().stream()
                 .map(invocation -> invocation.getArgument(1, String.class))
                 .reduce((first, last) -> last)
                 .orElseThrow();
@@ -239,8 +239,8 @@ class VerificationFlowTest {
     @Test
     @DisplayName("issuing a code - should store it and answer false when the mail can't be sent")
     void storesCodeWhenMailFails() {
-        when(mailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
-        when(mailService.sendPasswordResetMail(any(), any())).thenReturn(false);
+        when(verificationMailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
+        when(verificationMailService.sendPasswordResetMail(any(), any())).thenReturn(false);
 
         assertThat(resend()).isFalse();
         assertThat(isStored(mailedCode())).isTrue();
@@ -256,7 +256,7 @@ class VerificationFlowTest {
         assertThat(resend()).isFalse();
 
         assertThat(jdbcTemplate.queryForObject("select count(*) from verification_code", Integer.class)).isZero();
-        assertThat(mockingDetails(mailService).getInvocations()).isEmpty();
+        assertThat(mockingDetails(verificationMailService).getInvocations()).isEmpty();
     }
 
     @Test

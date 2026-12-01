@@ -55,7 +55,7 @@ public class UserServiceTest {
     private VerificationService verificationService;
 
     @MockitoSpyBean
-    private MailService mailService;
+    private VerificationMailService verificationMailService;
 
     @BeforeEach
     void beforeEach() {
@@ -244,7 +244,7 @@ public class UserServiceTest {
         UserRes response = service.create(dto);
         assertNotNull(response);
         verify(verificationService).issue(response.id(), VerificationCodeType.EMAIL, 5);
-        Mockito.verify(mailService, Mockito.times(1))
+        Mockito.verify(verificationMailService, Mockito.times(1))
                 .sendEmailVerificationMail(any(User.class), eq("verify-code"));
     }
 
@@ -521,12 +521,12 @@ public class UserServiceTest {
 
         Mockito.doReturn(Optional.of(user)).when(repository).findByEmail("silas@test.ch");
         when(verificationService.issue("user-1", VerificationCodeType.PASSWORD_RESET, 10)).thenReturn("reset-code");
-        Mockito.doReturn(true).when(mailService)
+        Mockito.doReturn(true).when(verificationMailService)
                 .sendPasswordResetMail(user, "reset-code");
 
         boolean result = service.sendPasswordResetMail("silas@test.ch");
         assertTrue(result);
-        Mockito.verify(mailService, Mockito.times(1))
+        Mockito.verify(verificationMailService, Mockito.times(1))
                 .sendPasswordResetMail(user, "reset-code");
         Mockito.verify(verificationService, Mockito.times(1))
                 .issue("user-1", VerificationCodeType.PASSWORD_RESET, 10);

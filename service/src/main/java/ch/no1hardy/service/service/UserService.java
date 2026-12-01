@@ -68,7 +68,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     private final StorageService storageService;
     private final CurrentUserService currentUserService;
     private final VerificationService verificationService;
-    private final MailService mailService;
+    private final VerificationMailService verificationMailService;
     private final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     /**
@@ -341,7 +341,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
         String code = verificationService
                 .issue(user.getId(), VerificationCodeType.EMAIL, this.emailConfirmationValidity);
 
-        return mailService.sendEmailVerificationMail(user, code);
+        return verificationMailService.sendEmailVerificationMail(user, code);
     }
 
     /**
@@ -366,7 +366,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
         String code = verificationService
                 .issue(user.getId(), VerificationCodeType.PASSWORD_RESET, this.passwordResetValidity);
 
-        return mailService.sendPasswordResetMail(user, code);
+        return verificationMailService.sendPasswordResetMail(user, code);
     }
 
     public boolean resetPassword(ResetPasswordReq resetPasswordReq) {

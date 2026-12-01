@@ -1,25 +1,27 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.notification.MailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
-class MailServiceTest {
+class VerificationMailServiceTest {
     private final String code = "verify-code";
-    private final MailService service = Mockito.spy(new MailService());
+    private final MailService mailService = Mockito.mock();
+    private final VerificationMailService service = new VerificationMailService(
+            mailService, "https://beticon.test"
+    );
     private final User user = new User();
 
     @BeforeEach
     void beforeEach() {
-        ReflectionTestUtils.setField(service, "hostName", "https://beticon.test");
         user.setUsername("No1Hardy");
         user.setEmail("silas@test.ch");
     }
@@ -28,8 +30,8 @@ class MailServiceTest {
     @DisplayName("sendEmailVerificationMail(User, code) - should link the page that confirms the code")
     void linksEmailConfirmation() {
         String link = "\"https://beticon.test/verify-email?code=" + code + "\"";
-        doReturn(true).when(service)
-                .sendMail(eq("silas@test.ch"), eq("Bestätige deine Emailadresse"), contains(link));
+        when(mailService.sendMail(eq("silas@test.ch"), eq("Bestätige deine Emailadresse"), contains(link)))
+                .thenReturn(true);
 
         assertThat(service.sendEmailVerificationMail(user, code)).isTrue();
     }
@@ -38,7 +40,7 @@ class MailServiceTest {
     @DisplayName("sendPasswordResetMail(User, code) - should link the page that resets the password with the code")
     void linksPasswordReset() {
         String link = "\"https://beticon.test/password-reset?code=" + code + "\"";
-        doReturn(true).when(service).sendMail(eq("silas@test.ch"), eq("Password zurücksetzen"), contains(link));
+        when(mailService.sendMail(eq("silas@test.ch"), eq("Password zurücksetzen"), contains(link))).thenReturn(true);
 
         assertThat(service.sendPasswordResetMail(user, code)).isTrue();
     }
