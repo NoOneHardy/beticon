@@ -22,6 +22,8 @@ import java.util.stream.Stream;
 @Service
 @AllArgsConstructor
 public class PreferencesService {
+    private static final String SELECTED = String.valueOf(true);
+
     private final CurrentUserService currentUserService;
     private final PreferenceStore store;
     private final PreferenceKeyProvider preferenceKeyProvider;
@@ -38,9 +40,9 @@ public class PreferencesService {
         Predicate<NotificationPreferenceKey> isStored = key -> stored.containsKey(key.storeKey());
         List<NotificationPreferenceKey> missing = keys.stream().filter(Predicate.not(isStored)).toList();
         if (!missing.isEmpty()) {
-            store.put(
+            store.putMissing(
                     user.getId(), missing.stream()
-                            .collect(Collectors.toMap(NotificationPreferenceKey::storeKey, key -> "true"))
+                            .collect(Collectors.toMap(NotificationPreferenceKey::storeKey, key -> SELECTED))
             );
         }
 
@@ -48,7 +50,7 @@ public class PreferencesService {
                 .map(
                         key -> new NotificationPreferenceRes(
                                 key.type(), key.channel(),
-                                Boolean.parseBoolean(stored.getOrDefault(key.storeKey(), "true"))
+                                Boolean.parseBoolean(stored.getOrDefault(key.storeKey(), SELECTED))
                         )
                 )
                 .toList();

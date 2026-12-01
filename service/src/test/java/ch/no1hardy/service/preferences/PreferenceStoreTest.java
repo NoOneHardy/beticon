@@ -4,8 +4,10 @@ import ch.no1hardy.service.preferences.persistence.PreferenceRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -70,5 +72,36 @@ class PreferenceStoreTest extends PreferenceModuleTestBase {
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(storedPreferences()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("putMissing() - should add missing values and leave the stored ones")
+    void putsMissingValues() {
+        insertPreference("me", "theme", "dark");
+        insertPreference("other", "language", "fr");
+
+        store.putMissing("me", Map.of("theme", "light", "language", "de"));
+
+        assertThat(storedPreferences()).containsExactly("me language=de", "me theme=dark", "other language=fr");
+    }
+
+    @Test
+    @DisplayName("putMissing() - should store nothing when one of the values fails")
+    void putsMissingAllOrNothing() {
+        Map<String, String> values = new LinkedHashMap<>();
+        values.put("theme", "dark");
+        values.put("language", null);
+
+        assertThatThrownBy(() -> store.putMissing("me", values))
+                .isInstanceOf(DataIntegrityViolationException.class);
+
+        assertThat(storedPreferences()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("putMissing() - should be rejected by the foreign key for an unknown user")
+    void putsMissingOnlyForKnownUsers() {
+        assertThatThrownBy(() -> store.putMissing("unknown", Map.of("theme", "dark")))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

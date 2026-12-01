@@ -28,4 +28,9 @@ public class PreferenceStore {
                         .toList()
         );
     }
+
+    @Transactional
+    public void putMissing(String userId, Map<String, String> valuesByKey) {
+        valuesByKey.forEach((key, value) -> repository.insertIfMissing(userId, key, value));
+    }
 }
