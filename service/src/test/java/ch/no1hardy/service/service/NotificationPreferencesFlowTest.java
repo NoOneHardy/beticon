@@ -54,7 +54,7 @@ class NotificationPreferencesFlowTest {
 
     @AfterEach
     void deleteEverything() {
-        List.of("notification", "notification_preference", "`beticon-user`")
+        List.of("notification", "preference", "`beticon-user`")
                 .forEach(table -> jdbcTemplate.update("delete from " + table));
     }
 
@@ -68,14 +68,13 @@ class NotificationPreferencesFlowTest {
 
     private void insertPreference(String user, Channel channel, NotificationType type, boolean selected) {
         jdbcTemplate.update(
-                "insert into notification_preference (id, created_at, updated_at, user_id, channel, type, selected)" +
-                        " values (?, now(), now(), ?, ?, ?, ?)",
-                user + channel + type, user, channel.ordinal(), type.ordinal(), selected
+                "insert into preference (user_id, preference_key, preference_value) values (?, ?, ?)",
+                user, "notifications." + channel + "." + type, String.valueOf(selected)
         );
     }
 
     private int storedPreferences() {
-        return jdbcTemplate.queryForObject("select count(*) from notification_preference", Integer.class);
+        return jdbcTemplate.queryForObject("select count(*) from preference", Integer.class);
     }
 
     private User user(String id) {
