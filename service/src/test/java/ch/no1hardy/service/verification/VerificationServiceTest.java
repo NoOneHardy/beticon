@@ -4,6 +4,7 @@ import ch.no1hardy.service.verification.persistence.VerificationCodeRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.mockito.stubbing.Answer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -18,7 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 
 class VerificationServiceTest extends VerificationModuleTestBase {
@@ -176,6 +179,34 @@ class VerificationServiceTest extends VerificationModuleTestBase {
         service.delete("unknown");
 
         assertThat(storedCodes()).containsExactly("reset");
+    }
+
+    @Test
+    @DisplayName("issue() - should store nothing when it fails after saving")
+    void issuesAllOrNothing() {
+        doAnswer(failAfter(() -> insertCode("saved", "me", EMAIL, 10, 1))).when(repository).save(any());
+
+        assertThatThrownBy(() -> service.issue("me", EMAIL, 10)).isInstanceOf(IllegalStateException.class);
+
+        assertThat(storedCodes()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("delete() - should keep the code when it fails after deleting")
+    void deletesAllOrNothing() {
+        insertCode("email", "me", EMAIL, 10, 1);
+        doAnswer(failAfter(this::deleteEverything)).when(repository).delete(any());
+
+        assertThatThrownBy(() -> service.delete("email")).isInstanceOf(IllegalStateException.class);
+
+        assertThat(storedCodes()).containsExactly("email");
+    }
+
+    private static Answer<Object> failAfter(Runnable write) {
+        return call -> {
+            write.run();
+            throw new IllegalStateException("failed");
+        };
     }
 
     @Test
