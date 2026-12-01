@@ -41,10 +41,7 @@ public class EnumOrdinalPersistenceTest {
                         VALUES ('n1', NOW(), NOW(), TRUE, 2)"""),
                 Arguments.of("notification_preference.type = 6", """
                         INSERT INTO notification_preference (id, created_at, updated_at, selected, type)
-                        VALUES ('n1', NOW(), NOW(), TRUE, 6)"""),
-                Arguments.of("verification_code.type = 2", """
-                        INSERT INTO verification_code (id, created_at, updated_at, type)
-                        VALUES ('v1', NOW(), NOW(), 2)""")
+                        VALUES ('n1', NOW(), NOW(), TRUE, 6)""")
         );
     }
 

@@ -1,11 +1,8 @@
 package ch.no1hardy.service.model.user;
 
-import ch.no1hardy.service.shared.helper.ListHelper;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.preferences.NotificationPreference;
-import ch.no1hardy.service.model.verification.VerificationCode;
-import ch.no1hardy.service.model.verification.VerificationCodeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -15,9 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 @Data
 @Entity
@@ -92,11 +87,6 @@ public class User extends BaseEntity {
     @ToString.Exclude
     private List<NotificationPreference> notificationPreferences = List.of();
 
-    @OneToMany(mappedBy = "user")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private List<VerificationCode> verificationCodes = List.of();
-
     /**
      * Returns whether the user has confirmed their email and has been manually approved by an admin and. This is used to determine if the user should be included in the ranking.
      */
@@ -149,26 +139,5 @@ public class User extends BaseEntity {
 
         this.setApplicationReviewedAt(LocalDateTime.now());
         this.setUserApplicationStatus(UserApplicationStatus.DENIED);
-    }
-
-    public VerificationCode createVerificationCode(VerificationCodeType type, int validMinutes) {
-        VerificationCode code = new VerificationCode(validMinutes, type, this);
-        this.setVerificationCodes(ListHelper.add(this.verificationCodes, code));
-        return code;
-    }
-
-    private Optional<VerificationCode> getMostRecentVerificationCode(VerificationCodeType type) {
-        return getVerificationCodes().stream()
-                .filter(code -> code.getType() == type)
-                .filter(VerificationCode::isValid)
-                .max(Comparator.comparing(BaseEntity::getCreatedAt));
-    }
-
-    public Optional<VerificationCode> getMostRecentEmailVerificationCode() {
-        return getMostRecentVerificationCode(VerificationCodeType.EMAIL);
-    }
-
-    public Optional<VerificationCode> getMostRecentPasswordResetCode() {
-        return getMostRecentVerificationCode(VerificationCodeType.PASSWORD_RESET);
     }
 }

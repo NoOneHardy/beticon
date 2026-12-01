@@ -1,4 +1,4 @@
-package ch.no1hardy.service.exception.verification;
+package ch.no1hardy.service.verification;
 
 import ch.no1hardy.service.shared.error.ApiException;
 import org.springframework.http.HttpStatus;

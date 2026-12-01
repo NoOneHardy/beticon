@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model.verification;
+package ch.no1hardy.service.verification;
 
 public enum VerificationCodeType {
     EMAIL,

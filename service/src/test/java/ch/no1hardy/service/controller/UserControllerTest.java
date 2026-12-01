@@ -3,7 +3,7 @@ package ch.no1hardy.service.controller;
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
-import ch.no1hardy.service.exception.verification.VerificationException;
+import ch.no1hardy.service.verification.VerificationException;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;

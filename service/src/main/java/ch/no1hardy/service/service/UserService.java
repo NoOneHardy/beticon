@@ -7,7 +7,6 @@ import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.exception.user.UserValidationException;
 import ch.no1hardy.service.exception.user.UsernameNotFoundException;
-import ch.no1hardy.service.exception.verification.VerificationException;
 import ch.no1hardy.service.front.user.CheckRes;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
@@ -17,9 +16,10 @@ import ch.no1hardy.service.mapper.UserMapper;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
-import ch.no1hardy.service.model.verification.VerificationCode;
-import ch.no1hardy.service.model.verification.VerificationCodeType;
 import ch.no1hardy.service.storage.StorageService;
+import ch.no1hardy.service.verification.VerificationCodeType;
+import ch.no1hardy.service.verification.VerificationException;
+import ch.no1hardy.service.verification.VerificationService;
 import io.micrometer.common.lang.Nullable;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -300,7 +300,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     @Override
     @Transactional
     public void beforeLogin() {
-        verificationService.clearExpiredCodes();
+        verificationService.clearExpired();
     }
 
     @Override
@@ -335,18 +335,12 @@ public class UserService implements CredentialsLookup, LoginHooks {
         repository.save(user);
     }
 
-    /**
-     * Verifies a user's email address and returns the updated user.
-     *
-     * @return the updated user as UserRes DTO.
-     */
     public UserRes verifyEmail(VerifyEmailReq verifyEmailReq) {
-        return verificationService.getVerificationCode(verifyEmailReq.code())
-                .map(VerificationCode::getUser)
-                .filter(user -> verificationService.verifyEmailCode(user, verifyEmailReq))
+        return verificationService.check(verifyEmailReq.code(), VerificationCodeType.EMAIL)
+                .flatMap(repository::findById)
                 .map(user -> {
                     verifyEmail(user);
-                    verificationService.deleteVerificationCode(verifyEmailReq.code());
+                    verificationService.delete(verifyEmailReq.code());
                     return responses.toDto(user);
                 })
                 .orElseThrow(
@@ -354,14 +348,9 @@ public class UserService implements CredentialsLookup, LoginHooks {
                 );
     }
 
-    /**
-     * Generate a new verification code and send the email verification mail to a user
-     *
-     * @param user the user to send the email to
-     */
-    public boolean sendEmailVerificationMail(@NotNull User user) {
-        VerificationCode code = user.createVerificationCode(VerificationCodeType.EMAIL, this.emailConfirmationValidity);
-        verificationService.saveVerificationCode(code);
+    public boolean sendEmailVerificationMail(User user) {
+        String code = verificationService
+                .issue(user.getId(), VerificationCodeType.EMAIL, this.emailConfirmationValidity);
 
         return mailService.sendEmailVerificationMail(user, code);
     }
@@ -383,23 +372,21 @@ public class UserService implements CredentialsLookup, LoginHooks {
         return this.sendEmailVerificationMail(user);
     }
 
-    public boolean sendPasswordResetMail(@NotNull String email) {
+    public boolean sendPasswordResetMail(String email) {
         User user = getRawByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
-        VerificationCode code = user
-                .createVerificationCode(VerificationCodeType.PASSWORD_RESET, this.passwordResetValidity);
-        verificationService.saveVerificationCode(code);
+        String code = verificationService
+                .issue(user.getId(), VerificationCodeType.PASSWORD_RESET, this.passwordResetValidity);
 
         return mailService.sendPasswordResetMail(user, code);
     }
 
     public boolean resetPassword(ResetPasswordReq resetPasswordReq) {
-        verificationService.getVerificationCode(resetPasswordReq.code())
-                .map(VerificationCode::getUser)
-                .filter(user -> verificationService.verifyPasswordResetCode(user, resetPasswordReq))
+        verificationService.check(resetPasswordReq.code(), VerificationCodeType.PASSWORD_RESET)
+                .flatMap(repository::findById)
                 .ifPresentOrElse(user -> {
                     user.setPassword(passwordEncoder.encode(resetPasswordReq.newPassword()));
                     repository.save(user);
-                    verificationService.deleteVerificationCode(resetPasswordReq.code());
+                    verificationService.delete(resetPasswordReq.code());
                 }, () -> {
                     throw new VerificationException(
                             "Invalid password reset code", "Ungültiger Passwort-Zurücksetzungs-Code"

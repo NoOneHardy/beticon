@@ -2,12 +2,11 @@ package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
-import ch.no1hardy.service.exception.verification.VerificationException;
+import ch.no1hardy.service.verification.VerificationException;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
-import ch.no1hardy.service.model.verification.VerificationCode;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
@@ -111,7 +110,7 @@ class VerificationFlowTest {
 
     private String mailedCode() {
         return mockingDetails(mailService).getInvocations().stream()
-                .map(invocation -> invocation.getArgument(1, VerificationCode.class).getCode())
+                .map(invocation -> invocation.getArgument(1, String.class))
                 .reduce((first, last) -> last)
                 .orElseThrow();
     }
