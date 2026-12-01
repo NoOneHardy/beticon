@@ -13,6 +13,7 @@ import ch.no1hardy.service.user.web.UserRes;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -60,6 +61,7 @@ public class ProfileService {
         return findLoggedInUser().map(responses::toDto).orElse(NO_USER);
     }
 
+    @Transactional
     public UserRes update(String id, UserReq dto) {
         checks.checkAvailable(dto);
         checks.checkGivenValues(dto);
@@ -77,17 +79,20 @@ public class ProfileService {
         return responses.toDto(repository.save(user));
     }
 
+    @Transactional
     public UserRes update(UserReq dto) {
         User user = findLoggedInUser().orElseThrow(NotLoggedInException::new);
         return update(user.getId(), dto);
     }
 
+    @Transactional
     public UserRes updateAvatar(MultipartFile avatar) {
         User user = findLoggedInUser().orElseThrow(NotLoggedInException::new);
         user.setAvatarUrl(storageService.storeAvatar(avatar, user.getId()));
         return responses.toDto(repository.save(user));
     }
 
+    @Transactional
     public UserRes delete(String id) {
         User user = getUser(id);
         user.delete();

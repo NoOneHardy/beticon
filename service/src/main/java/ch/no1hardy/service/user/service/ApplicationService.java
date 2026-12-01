@@ -10,6 +10,7 @@ import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.notification.NotificationType;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class ApplicationService {
     private final UserResponseBuilder responses;
     private final UserRepository repository;
 
+    @Transactional
     public UserRes approveUser(String id) throws UserNotFoundException {
         User user = getUser(id);
         if (user.isApproved()) return responses.toDto(user);
@@ -32,6 +34,7 @@ public class ApplicationService {
         return responses.toDto(repository.save(user));
     }
 
+    @Transactional
     public UserRes denyUser(String id) throws UserNotFoundException {
         User user = getUser(id);
         if (user.getUserApplicationStatus() == UserApplicationStatus.DENIED) return responses.toDto(user);

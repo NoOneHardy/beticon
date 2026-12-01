@@ -18,6 +18,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.orm.jpa.EntityManagerHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import ch.no1hardy.service.notification.service.NotificationDelivery;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -27,6 +29,9 @@ import java.util.List;
 
 import static ch.no1hardy.service.notification.NotificationType.APPROVAL;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest
 class NotificationFlowTest {
@@ -43,6 +48,8 @@ class NotificationFlowTest {
     @Autowired
     private EntityManagerFactory entityManagerFactory;
 
+    @MockitoSpyBean
+    private NotificationDelivery delivery;
     @MockitoBean
     private AuthService authService;
 
@@ -169,5 +176,20 @@ class NotificationFlowTest {
 
         assertThat(notificationsOf("me")).hasSize(1);
         assertThat(jdbcTemplate.queryForObject("select count(*) from preference", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("approveUser() - should keep the approval when its notification cannot be stored")
+    void keepsApprovalWhenNotificationFails() {
+        doThrow(new IllegalStateException("no delivery")).when(delivery).store(any());
+
+        assertThatThrownBy(() -> applicationService.approveUser("me")).hasMessage("no delivery");
+
+        assertThat(
+                jdbcTemplate.queryForObject(
+                        "select user_application_status from `beticon-user` where id = 'me'", Integer.class
+                )
+        ).isEqualTo(1);
+        assertThat(notificationsOf("me")).isEmpty();
     }
 }
