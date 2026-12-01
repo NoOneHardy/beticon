@@ -19,7 +19,6 @@ SELECT
       WHEN 5 THEN 'notifications.EMAIL.RANKING_UPDATE'
     END
   END,
-  -- Nothing kept these rows unique, and one opt-out among them is enough.
   CASE WHEN MAX(CASE WHEN `selected` THEN 0 ELSE 1 END) = 1 THEN 'false' ELSE 'true' END
 FROM `notification_preference`
 WHERE `user_id` IS NOT NULL AND `channel` IS NOT NULL AND `type` IS NOT NULL
