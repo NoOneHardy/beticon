@@ -30,7 +30,8 @@ public class SignupService {
 
     public UserRes create(UserReq dto) {
         checks.checkAvailable(dto);
-        dto.validateAll();
+        checks.checkRequired(dto);
+        checks.checkGivenValues(dto);
         User user = mapper.toEntity(dto);
         user.setPassword(passwordEncoder.encode(dto.password()));
         repository.save(user);

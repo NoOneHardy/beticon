@@ -62,7 +62,7 @@ public class ProfileService {
 
     public UserRes update(String id, UserReq dto) {
         checks.checkAvailable(dto);
-        dto.validate();
+        checks.checkGivenValues(dto);
 
         User user = getUser(id);
         if (dto.passwordChange() != null) {

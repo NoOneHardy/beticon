@@ -118,4 +118,26 @@ class SignupServiceTest extends UserModuleTestBase {
 
         verify(userService).sendEmailVerificationMail(created.id());
     }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+            "NULL, NULL, NULL, NULL, NULL, username",
+            "newcomer, NULL, '', NULL, NULL, email",
+            "newcomer, '', new@example.com, NULL, NULL, password",
+            "newcomer, NULL, new@example.com, NULL, NULL, password",
+            "newcomer, secret-password, '', NULL, NULL, email",
+            "newcomer, secret-password, new@example.com, '', NULL, firstname",
+            "newcomer, secret-password, new@example.com, New, '', lastname",
+            "'', secret-password, new@example.com, New, Comer, username"
+    }, nullValues = "NULL")
+    @DisplayName("create(UserReq) - should report the first missing or empty field")
+    void reportsFirstMissingField(
+            String username, String password, String email, String firstname, String lastname, String field
+    ) {
+        UserReq dto = new UserReq(username, password, email, firstname, lastname, null, null);
+
+        assertThatThrownBy(() -> signupService.create(dto)).isInstanceOf(UserValidationException.class)
+                .hasMessageContaining("failed for field: " + field + ".");
+        assertThat(countUsers()).isEqualTo(2);
+    }
 }
