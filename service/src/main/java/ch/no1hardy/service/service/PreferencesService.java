@@ -33,7 +33,7 @@ public class PreferencesService {
     private List<NotificationPreferenceRes> ensureNotificationPrefs(User user) {
         List<NotificationPreferenceKey> keys = preferenceKeyProvider.getNotificationPreferenceKeys();
         Map<String, String> stored = store
-                .getByKey(user.getId(), keys.stream().map(NotificationPreferenceKey::storeKey).toList());
+                .getValues(user.getId(), keys.stream().map(NotificationPreferenceKey::storeKey).toList());
 
         Predicate<NotificationPreferenceKey> isStored = key -> stored.containsKey(key.storeKey());
         List<NotificationPreferenceKey> missing = keys.stream().filter(Predicate.not(isStored)).toList();

@@ -22,17 +22,17 @@ class PreferenceStoreTest extends PreferenceModuleTestBase {
     private PreferenceRepository repository;
 
     @Test
-    @DisplayName("getByKey() - should return only the stored values of the user and the keys")
+    @DisplayName("getValues() - should return only the stored values of the user and the keys")
     void returnsValues() {
         insertPreference("me", "theme", "dark");
         insertPreference("me", "language", "de");
         insertPreference("me", "other-key", "x");
         insertPreference("other", "theme", "light");
 
-        assertThat(store.getByKey("me", List.of("theme", "language", "unknown")))
+        assertThat(store.getValues("me", List.of("theme", "language", "unknown")))
                 .containsExactlyInAnyOrderEntriesOf(Map.of("theme", "dark", "language", "de"));
-        assertThat(store.getByKey("me", List.of())).isEmpty();
-        assertThat(store.getByKey("unknown", List.of("theme"))).isEmpty();
+        assertThat(store.getValues("me", List.of())).isEmpty();
+        assertThat(store.getValues("unknown", List.of("theme"))).isEmpty();
     }
 
     @Test
@@ -55,7 +55,7 @@ class PreferenceStoreTest extends PreferenceModuleTestBase {
 
         store.put("me", values);
 
-        assertThat(store.getByKey("me", values.keySet())).isEqualTo(values);
+        assertThat(store.getValues("me", values.keySet())).isEqualTo(values);
     }
 
     @Test

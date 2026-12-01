@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public class PreferenceStore {
     private final PreferenceRepository repository;
 
-    public Map<String, String> getByKey(String userId, Collection<String> keys) {
+    public Map<String, String> getValues(String userId, Collection<String> keys) {
         return repository.findByIdUserIdAndIdKeyIn(userId, keys).stream()
                 .collect(Collectors.toMap(Preference::getKey, Preference::getValue));
     }
