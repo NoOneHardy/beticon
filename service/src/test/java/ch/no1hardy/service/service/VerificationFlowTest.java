@@ -226,6 +226,17 @@ class VerificationFlowTest {
     }
 
     @Test
+    @DisplayName("issuing a code - should leave the user as it is")
+    void leavesUserAlone() {
+        Map<String, Object> before = user("me");
+
+        resend();
+        requestReset();
+
+        assertThat(user("me")).isEqualTo(before);
+    }
+
+    @Test
     @DisplayName("issuing a code - should store it and answer false when the mail can't be sent")
     void storesCodeWhenMailFails() {
         when(mailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
