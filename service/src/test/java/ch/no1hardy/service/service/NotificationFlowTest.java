@@ -179,17 +179,21 @@ class NotificationFlowTest {
     }
 
     @Test
-    @DisplayName("approveUser() - should keep the approval when its notification cannot be stored")
-    void keepsApprovalWhenNotificationFails() {
+    @DisplayName("Application - should keep the review when its notification cannot be stored")
+    void keepsReviewWhenNotificationFails() {
         doThrow(new IllegalStateException("no delivery")).when(delivery).store(any());
 
         assertThatThrownBy(() -> applicationService.approveUser("me")).hasMessage("no delivery");
+        assertThat(applicationStatusOf("me")).isEqualTo(1);
 
-        assertThat(
-                jdbcTemplate.queryForObject(
-                        "select user_application_status from `beticon-user` where id = 'me'", Integer.class
-                )
-        ).isEqualTo(1);
+        assertThatThrownBy(() -> applicationService.denyUser("me")).hasMessage("no delivery");
+        assertThat(applicationStatusOf("me")).isEqualTo(2);
         assertThat(notificationsOf("me")).isEmpty();
+    }
+
+    private Integer applicationStatusOf(String user) {
+        return jdbcTemplate.queryForObject(
+                "select user_application_status from `beticon-user` where id = ?", Integer.class, user
+        );
     }
 }
