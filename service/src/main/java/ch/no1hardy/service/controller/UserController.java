@@ -5,7 +5,6 @@ import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
-import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.service.UserService;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -20,16 +19,7 @@ import java.util.List;
 @AllArgsConstructor
 public class UserController {
     private final UserService service;
-    private final NotificationService notificationService;
     private final Logger logger = LoggerFactory.getLogger(UserController.class);
-
-    @DeleteMapping("/notification/{id}")
-    @PreAuthorize("isAuthenticated()")
-    public boolean deleteNotification(@PathVariable String id) {
-        logger.info("DELETE /notification/{}", id);
-        this.notificationService.markNotificationAsRead(id);
-        return true;
-    }
 
     @GetMapping("/user")
     @PreAuthorize("hasRole('ADMIN')")

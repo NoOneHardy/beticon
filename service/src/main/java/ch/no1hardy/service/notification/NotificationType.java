@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model.notification;
+package ch.no1hardy.service.notification;
 
 public enum NotificationType {
     REMINDER,

@@ -3,9 +3,9 @@ package ch.no1hardy.service.service;
 import ch.no1hardy.service.shared.helper.TestUtils;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.notification.NotificationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -41,7 +41,6 @@ public class AdminServiceTest {
         user.setId("user-1");
         TestUtils.CheckTimeResult firstApproval = TestUtils.checkTime(user::approve, user::getApplicationReviewedAt);
         when(userService.getRaw("user-1")).thenReturn(user);
-        Mockito.doNothing().when(notificationService).notifyUserApproval(user);
 
         TestUtils.sleep(10);
 

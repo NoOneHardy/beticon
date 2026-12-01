@@ -1,6 +1,5 @@
 package ch.no1hardy.service.game.service;
 
-import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.game.BetGameRes;
@@ -23,7 +22,7 @@ import java.util.Optional;
 public class ResultEntryService {
     private final GameRepository repository;
     private final ScoreRepository scoreRepository;
-    private final NotificationService notificationService;
+    private final GameNotifications notifications;
     private final ApplicationEventPublisher eventPublisher;
     private final EntityManager entityManager;
     private final GameResponseBuilder responses;
@@ -54,7 +53,7 @@ public class ResultEntryService {
         Game saved = repository.save(game);
 
         // before the event, so the new Result is notified about before the ranking change it leads to
-        notificationService.notifyUsersNewResult(saved.toInfo());
+        notifications.notifyUsersNewResult(saved);
         eventPublisher.publishEvent(new ResultChanged(id, scoreline));
         return responses.toDto(saved);
     }

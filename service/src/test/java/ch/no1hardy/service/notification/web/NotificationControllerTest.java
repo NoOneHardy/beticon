@@ -1,7 +1,7 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.notification.web;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
+import ch.no1hardy.service.notification.domain.NotificationNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.test.context.support.WithMockUser;

@@ -5,9 +5,14 @@ import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserApplicationStatus;
 import ch.no1hardy.service.model.user.UserRepository;
+import ch.no1hardy.service.notification.NotificationMessage;
+import ch.no1hardy.service.notification.NotificationService;
+import ch.no1hardy.service.notification.NotificationType;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -28,7 +33,14 @@ public class AdminService {
         if (user.isApproved()) return responses.toDto(user);
 
         user.approve();
-        notificationService.notifyUserApproval(user);
+        notificationService.send(
+                List.of(
+                        new NotificationMessage(
+                                List.of(user.getId()), NotificationType.APPROVAL, "Anfrage genehmigt",
+                                "Dein Account wurde freigeschaltet. Du bist nun auch in der Rangliste.", "/leaderboard"
+                        )
+                )
+        );
         return responses.toDto(userRepository.save(user));
     }
 
@@ -43,7 +55,15 @@ public class AdminService {
         if (user.getUserApplicationStatus() == UserApplicationStatus.DENIED) return responses.toDto(user);
 
         user.deny();
-        notificationService.notifyUserRejection(user);
+        notificationService.send(
+                List.of(
+                        new NotificationMessage(
+                                List.of(user.getId()), NotificationType.REJECTION, "Anfrage abgelehnt",
+                                "Dein Account wurde abgelehnt. Sollte dies ein Fehler sein, kontaktiere bitte einen Admin oder lies dir die Teilnahmebedingungen erneut durch.",
+                                "/leaderboard"
+                        )
+                )
+        );
         return responses.toDto(userRepository.save(user));
     }
 }

@@ -1,6 +1,4 @@
-package ch.no1hardy.service.front.notification;
-
-import ch.no1hardy.service.model.notification.NotificationType;
+package ch.no1hardy.service.notification;
 
 public record NotificationRes(
         String id,

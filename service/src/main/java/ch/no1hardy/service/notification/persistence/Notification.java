@@ -1,5 +1,6 @@
-package ch.no1hardy.service.model.notification;
+package ch.no1hardy.service.notification.persistence;
 
+import ch.no1hardy.service.notification.NotificationType;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

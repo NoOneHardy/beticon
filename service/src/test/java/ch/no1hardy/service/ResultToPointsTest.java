@@ -1,6 +1,6 @@
 package ch.no1hardy.service;
 
-import ch.no1hardy.service.service.NotificationService;
+import ch.no1hardy.service.service.RankingNotificationService;
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.team.TeamService;
@@ -71,7 +71,7 @@ public class ResultToPointsTest {
     private TransactionTemplate transaction;
 
     @MockitoBean
-    private NotificationService notificationService;
+    private RankingNotificationService rankingNotificationService;
 
     @MockitoBean
     private AuthService authService;
@@ -319,7 +319,8 @@ public class ResultToPointsTest {
         enterResult(2, 1);
         Integer reviewedBefore = lastReviewed(exactUser);
 
-        doThrow(new IllegalStateException("last step failed")).when(notificationService).notifyUsersRankingChange();
+        doThrow(new IllegalStateException("last step failed")).when(rankingNotificationService)
+                .notifyUsersRankingChange();
 
         assertThrows(IllegalStateException.class, () -> enterResult(1, 0));
 

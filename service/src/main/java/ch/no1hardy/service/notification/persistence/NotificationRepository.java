@@ -1,4 +1,4 @@
-package ch.no1hardy.service.model.notification;
+package ch.no1hardy.service.notification.persistence;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.Query;

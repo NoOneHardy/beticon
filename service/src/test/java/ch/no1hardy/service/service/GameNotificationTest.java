@@ -7,7 +7,7 @@ import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.GameReq;
 import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.game.web.ResultReq;
-import ch.no1hardy.service.model.notification.NotificationType;
+import ch.no1hardy.service.preferences.PreferenceStore;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,8 +31,8 @@ import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
@@ -51,7 +51,7 @@ class GameNotificationTest {
     @MockitoSpyBean
     private LeaderboardService leaderboardService;
     @MockitoSpyBean
-    private PreferencesService preferencesService;
+    private PreferenceStore preferenceStore;
 
     @BeforeEach
     void beforeEach() {
@@ -225,15 +225,15 @@ class GameNotificationTest {
     @Test
     @DisplayName("uploadResult() - should keep the result and the points when notifying fails")
     void keepsResultWhenNotifyingFails() {
+        insertUser("other");
         insertGame("g1");
         insertBet("me", "g1", 2, 1);
-        doThrow(new IllegalStateException("notification failed"))
-                .when(preferencesService).hasDisabledNotification(any(), any(), any());
+        doThrow(new IllegalStateException("notification failed")).when(preferenceStore).getValues(any(), any());
 
         assertDoesNotThrow(() -> gameService.uploadResult("g1", new ResultReq("g1", 2, 1)));
 
-        verify(preferencesService).hasDisabledNotification(any(), any(), eq(NotificationType.NEW_RESULT));
-        verify(preferencesService).hasDisabledNotification(any(), any(), eq(NotificationType.RANKING_UPDATE));
+        // once for the Result and once for the ranking change
+        verify(preferenceStore, times(2)).getValues(any(), any());
         assertThat(notificationsOf("me")).isEmpty();
         assertThat(jdbcTemplate.queryForList("select score_team_home from score", Integer.class)).containsExactly(2);
         assertThat(jdbcTemplate.queryForList("select points from bet_points", Integer.class)).containsExactly(10);

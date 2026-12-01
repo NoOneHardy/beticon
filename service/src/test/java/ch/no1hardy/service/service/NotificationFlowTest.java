@@ -2,10 +2,11 @@ package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
+import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.config.GlobalKey;
-import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
+import ch.no1hardy.service.notification.domain.NotificationNotFoundException;
 import ch.no1hardy.service.front.GlobalData;
-import ch.no1hardy.service.front.notification.NotificationRes;
+import ch.no1hardy.service.notification.NotificationRes;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,8 +25,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static ch.no1hardy.service.model.notification.NotificationType.APPROVAL;
-import static ch.no1hardy.service.model.notification.NotificationType.NEW_GAME;
+import static ch.no1hardy.service.notification.NotificationType.APPROVAL;
+import static ch.no1hardy.service.notification.NotificationType.NEW_GAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

@@ -4,7 +4,7 @@ import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.bet.BetService;
 import ch.no1hardy.service.game.GameLookup;
 import ch.no1hardy.service.game.Scoreline;
-import ch.no1hardy.service.service.NotificationService;
+import ch.no1hardy.service.service.RankingNotificationService;
 import ch.no1hardy.service.service.UserLookup;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +35,7 @@ public abstract class ScoringModuleTestBase {
     protected UserLookup userLookup;
 
     @MockitoBean
-    protected NotificationService notificationService;
+    protected RankingNotificationService rankingNotificationService;
 
     private final List<BetInfo> bets = new ArrayList<>();
 

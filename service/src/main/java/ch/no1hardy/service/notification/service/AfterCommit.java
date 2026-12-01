@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.notification.service;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -8,7 +8,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
-class AfterCommit {
+public class AfterCommit {
     private final TransactionTemplate outsideTransaction;
 
     AfterCommit(PlatformTransactionManager transactionManager) {
@@ -17,7 +17,7 @@ class AfterCommit {
         outsideTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
     }
 
-    void run(Runnable action) {
+    public void run(Runnable action) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
             action.run();
             return;

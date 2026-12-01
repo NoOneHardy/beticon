@@ -1,10 +1,8 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.notification.web;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.front.preferences.NotificationPreferenceReq;
-import ch.no1hardy.service.front.preferences.NotificationPreferenceRes;
-import ch.no1hardy.service.model.notification.Channel;
-import ch.no1hardy.service.model.notification.NotificationType;
+import ch.no1hardy.service.notification.domain.Channel;
+import ch.no1hardy.service.notification.NotificationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -24,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-public class PreferencesControllerTest extends ApiTestBase {
+public class NotificationPreferenceControllerTest extends ApiTestBase {
     @Test
     @WithMockUser
     @DisplayName("PUT /preferences/notifications - parses the notification preferences sent by the settings page")
@@ -41,7 +39,7 @@ public class PreferencesControllerTest extends ApiTestBase {
         )
                 .andExpect(status().isOk());
 
-        verify(preferencesService).updateNotificationPrefs(
+        verify(notificationPreferenceService).updateNotificationPrefs(
                 List.of(
                         new NotificationPreferenceReq(NotificationType.NEW_GAME, Channel.EMAIL, true),
                         new NotificationPreferenceReq(NotificationType.NEW_RESULT, Channel.IN_APP, false)
@@ -80,7 +78,7 @@ public class PreferencesControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("GET /preferences/notifications - answers with the preferences in the order of the service")
     void answersWithPreferences() throws Exception {
-        when(preferencesService.getNotificationPrefs()).thenReturn(Optional.of(PREFERENCES));
+        when(notificationPreferenceService.getNotificationPrefs()).thenReturn(Optional.of(PREFERENCES));
 
         mockMvc.perform(get("/preferences/notifications"))
                 .andExpect(status().isOk())
@@ -91,7 +89,7 @@ public class PreferencesControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("GET /preferences/notifications - answers with null when there is no user")
     void answersWithoutUser() throws Exception {
-        when(preferencesService.getNotificationPrefs()).thenReturn(Optional.empty());
+        when(notificationPreferenceService.getNotificationPrefs()).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/preferences/notifications"))
                 .andExpect(status().isOk())
@@ -102,7 +100,7 @@ public class PreferencesControllerTest extends ApiTestBase {
     @WithMockUser
     @DisplayName("PUT /preferences/notifications - answers with the updated preferences")
     void answersWithUpdatedPreferences() throws Exception {
-        when(preferencesService.updateNotificationPrefs(any())).thenReturn(Optional.of(PREFERENCES));
+        when(notificationPreferenceService.updateNotificationPrefs(any())).thenReturn(Optional.of(PREFERENCES));
 
         mockMvc.perform(putPreferences())
                 .andExpect(status().isOk())
@@ -115,6 +113,6 @@ public class PreferencesControllerTest extends ApiTestBase {
         mockMvc.perform(get("/preferences/notifications")).andExpect(status().isForbidden());
         mockMvc.perform(putPreferences()).andExpect(status().isForbidden());
 
-        verifyNoInteractions(preferencesService);
+        verifyNoInteractions(notificationPreferenceService);
     }
 }

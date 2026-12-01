@@ -3,11 +3,11 @@ package ch.no1hardy.service.service;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.config.GlobalKey;
 import ch.no1hardy.service.front.GlobalData;
-import ch.no1hardy.service.mapper.NotificationMapper;
-import ch.no1hardy.service.model.notification.Notification;
-import ch.no1hardy.service.model.notification.NotificationRepository;
+import ch.no1hardy.service.notification.NotificationRes;
+import ch.no1hardy.service.notification.NotificationService;
+import ch.no1hardy.service.notification.NotificationsChanged;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Limit;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -19,17 +19,17 @@ import java.util.UUID;
 @AllArgsConstructor
 public class GlobalDataService {
     private final AuthService authService;
-    private final NotificationRepository notificationRepository;
-    private final NotificationMapper notificationMapper;
+    private final NotificationService notificationService;
 
     private GlobalData createGlobalData() {
-        List<Notification> notifications = authService.getLoggedInUserId()
-                .map(userId -> notificationRepository.findLatestUnread(userId, Limit.of(5)))
+        List<NotificationRes> notifications = authService.getLoggedInUserId()
+                .map(notificationService::getLatestUnread)
                 .orElseGet(List::of);
 
-        return new GlobalData(UUID.randomUUID().toString(), notificationMapper.toDto(notifications));
+        return new GlobalData(UUID.randomUUID().toString(), notifications);
     }
 
+    @EventListener(NotificationsChanged.class)
     public void updateGlobalData() {
         GlobalData globalData = createGlobalData();
 

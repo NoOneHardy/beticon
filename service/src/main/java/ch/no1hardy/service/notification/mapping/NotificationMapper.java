@@ -1,7 +1,7 @@
-package ch.no1hardy.service.mapper;
+package ch.no1hardy.service.notification.mapping;
 
-import ch.no1hardy.service.front.notification.NotificationRes;
-import ch.no1hardy.service.model.notification.Notification;
+import ch.no1hardy.service.notification.NotificationRes;
+import ch.no1hardy.service.notification.persistence.Notification;
 import org.mapstruct.Mapper;
 
 import java.util.List;
