@@ -36,7 +36,7 @@ public class LeaderboardService {
                     return new RankingRes(
                             user.id(),
                             user.username(),
-                            user.avatarUrl(),
+                            user.avatarUrl().orElse(null),
                             points.total(),
                             previous.indexOf(points.lastReviewed()) + 1,
                             current.indexOf(points.total()) + 1

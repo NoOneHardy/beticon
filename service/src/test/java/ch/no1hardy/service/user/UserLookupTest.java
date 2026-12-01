@@ -4,6 +4,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UserLookupTest extends UserModuleTestBase {
@@ -18,15 +20,15 @@ class UserLookupTest extends UserModuleTestBase {
     @DisplayName("findUser() - should show the avatar and the state of the Application")
     void findsUser() {
         assertThat(userLookup.findUser("other"))
-                .contains(new UserInfo("other", "other", null, false, false, false));
+                .contains(new UserInfo("other", "other", Optional.empty(), false, false, false));
 
         set("other", "user_application_status = 2, application_reviewed_at = now(), avatar_url = '/a.png'");
         assertThat(userLookup.findUser("other"))
-                .contains(new UserInfo("other", "other", "/a.png", false, false, true));
+                .contains(new UserInfo("other", "other", Optional.of("/a.png"), false, false, true));
 
         confirm("other");
         assertThat(userLookup.findUser("other"))
-                .contains(new UserInfo("other", "other", "/a.png", true, true, false));
+                .contains(new UserInfo("other", "other", Optional.of("/a.png"), true, true, false));
         assertThat(userLookup.findUser("unknown")).isEmpty();
     }
 

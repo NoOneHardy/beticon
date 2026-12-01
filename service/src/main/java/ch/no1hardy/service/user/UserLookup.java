@@ -33,7 +33,7 @@ public class UserLookup {
         return new UserInfo(
                 user.getId(),
                 user.getUsername(),
-                user.getAvatarUrl(),
+                Optional.ofNullable(user.getAvatarUrl()),
                 user.isConfirmed(),
                 user.isApproved(),
                 user.isDenied()
