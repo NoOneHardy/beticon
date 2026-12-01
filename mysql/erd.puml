@@ -104,6 +104,12 @@ entity user_points {
     last_reviewed: int
 }
 
+entity preference {
+    * {static} **fk_user_id: int**
+    * **preference_key: string**
+    * preference_value: string
+}
+
 entity tip_card {
     * **id: int**
     * {static} fk_user_id: int
@@ -138,6 +144,7 @@ game ||--o{ tip
 tip_card ||--o{ tip
 tip ||--o| bet_points
 user ||--o| user_points
+user ||--o{ preference
 user ||--o{ tip_card
 email_settings ||--o{ user_email_settings
 user ||--o{ user_email_settings
