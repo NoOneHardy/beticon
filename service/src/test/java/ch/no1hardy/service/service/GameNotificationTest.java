@@ -232,7 +232,6 @@ class GameNotificationTest {
 
         assertDoesNotThrow(() -> gameService.uploadResult("g1", new ResultReq("g1", 2, 1)));
 
-        // once for the Result and once for the ranking change
         verify(preferenceStore, times(2)).getValues(any(), any());
         assertThat(notificationsOf("me")).isEmpty();
         assertThat(jdbcTemplate.queryForList("select score_team_home from score", Integer.class)).containsExactly(2);

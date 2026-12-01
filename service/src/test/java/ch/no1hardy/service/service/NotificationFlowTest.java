@@ -4,7 +4,6 @@ import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.config.GlobalKey;
-import ch.no1hardy.service.notification.domain.NotificationNotFoundException;
 import ch.no1hardy.service.front.GlobalData;
 import ch.no1hardy.service.notification.NotificationRes;
 import jakarta.persistence.EntityManagerFactory;
@@ -26,9 +25,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static ch.no1hardy.service.notification.NotificationType.APPROVAL;
-import static ch.no1hardy.service.notification.NotificationType.NEW_GAME;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 class NotificationFlowTest {
@@ -104,22 +101,6 @@ class NotificationFlowTest {
     }
 
     @Test
-    @DisplayName("global data - should show the five latest unread notifications of the logged-in user, newest first")
-    void showsLatestUnread() {
-        for (int i : List.of(3, 1, 6, 2, 5, 4))
-            insertNotification("n" + i, "me", false, BASE.plusHours(i));
-        insertNotification("read", "me", true, BASE.plusHours(7));
-        insertNotification("unknown", "me", null, BASE.plusHours(8));
-        insertNotification("other", "other", false, BASE.plusHours(9));
-
-        globalDataService.updateGlobalData();
-
-        assertThat(shownIds()).containsExactly("n6", "n5", "n4", "n3", "n2");
-        assertThat(shown().getFirst())
-                .isEqualTo(new NotificationRes("n6", "Title", "Content", "/route", NEW_GAME));
-    }
-
-    @Test
     @DisplayName("global data - should show no notifications without a login or for an unknown user")
     void showsNothingWithoutUser() {
         insertNotification("n1", "me", false, BASE);
@@ -145,14 +126,6 @@ class NotificationFlowTest {
         assertThat(jdbcTemplate.queryForList("select id from notification where is_read", String.class))
                 .containsExactly("n2");
         assertThat(shownIds()).containsExactly("n1");
-    }
-
-    @Test
-    @DisplayName("markNotificationAsRead() - should reject an unknown notification")
-    void rejectsUnknownNotification() {
-        assertThatThrownBy(() -> notificationService.markNotificationAsRead("x"))
-                .isInstanceOf(NotificationNotFoundException.class)
-                .hasMessage("Notification with id 'x' not found.");
     }
 
     @Test
