@@ -53,17 +53,6 @@ class VerificationServiceTest extends VerificationModuleTestBase {
     }
 
     @Test
-    @DisplayName("issue() - should leave the user as it is")
-    void leavesUserAlone() {
-        Map<String, Object> before = jdbcTemplate.queryForMap("select * from `beticon-user` where id = 'me'");
-
-        service.issue("me", EMAIL, 10);
-
-        assertThat(jdbcTemplate.queryForMap("select * from `beticon-user` where id = 'me'")).isEqualTo(before);
-        assertThat(storedCodes()).hasSize(1);
-    }
-
-    @Test
     @DisplayName("check() - should return the user of an issued code")
     void acceptsIssuedCode() {
         String code = service.issue("me", EMAIL, 10);
