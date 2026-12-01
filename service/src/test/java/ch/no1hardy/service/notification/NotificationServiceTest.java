@@ -7,9 +7,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.event.EventListener;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static ch.no1hardy.service.notification.NotificationType.APPROVAL;
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -149,6 +152,21 @@ class NotificationServiceTest extends NotificationModuleTestBase {
 
         assertThat(stored()).isEmpty();
         assertThat(listener.events).isZero();
+    }
+
+    @Test
+    @DisplayName("should add preference defaults in the transaction that stores the notifications, after the commit too")
+    void addsDefaultsInTransaction() {
+        List<String> transactions = new ArrayList<>();
+        doAnswer(call -> {
+            boolean active = TransactionSynchronizationManager.isActualTransactionActive();
+            return transactions.add(active ? TransactionSynchronizationManager.getCurrentTransactionName() : "none");
+        }).when(store).putMissing(any(), any());
+
+        service.send(List.of(message(NEW_GAME, "a", "me")));
+        transaction.executeWithoutResult(status -> service.send(List.of(message(NEW_GAME, "a", "me"))));
+
+        assertThat(transactions).hasSize(2).allMatch(name -> name != null && name.contains("NotificationDelivery"));
     }
 
     @Test

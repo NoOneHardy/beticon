@@ -28,17 +28,22 @@ public class NotificationService {
     private final ApplicationEventPublisher eventPublisher;
 
     public void send(List<NotificationMessage> messages) {
-        afterCommit.run(() -> delivery.deliver(messages));
+        afterCommit.run(() -> deliver(messages));
     }
 
     public void sendOrLogFailure(List<NotificationMessage> messages) {
         afterCommit.run(() -> {
             try {
-                delivery.deliver(messages);
+                deliver(messages);
             } catch (RuntimeException e) {
                 log.error("Sending notifications failed: {}", messages, e);
             }
         });
+    }
+
+    private void deliver(List<NotificationMessage> messages) {
+        delivery.store(messages);
+        eventPublisher.publishEvent(new NotificationsChanged());
     }
 
     public List<NotificationRes> getLatestUnread(String userId) {

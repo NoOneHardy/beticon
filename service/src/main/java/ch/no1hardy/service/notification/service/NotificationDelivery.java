@@ -1,13 +1,12 @@
 package ch.no1hardy.service.notification.service;
 
 import ch.no1hardy.service.notification.NotificationMessage;
-import ch.no1hardy.service.notification.NotificationsChanged;
 import ch.no1hardy.service.notification.domain.Channel;
 import ch.no1hardy.service.notification.persistence.Notification;
 import ch.no1hardy.service.notification.persistence.NotificationRepository;
 import lombok.AllArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -17,12 +16,10 @@ import java.util.stream.Stream;
 public class NotificationDelivery {
     private final NotificationRepository repository;
     private final NotificationPreferenceService preferenceService;
-    private final ApplicationEventPublisher eventPublisher;
 
-    public void deliver(List<NotificationMessage> messages) {
-        // one saveAll, so a failed delivery stores nothing
+    @Transactional
+    public void store(List<NotificationMessage> messages) {
         repository.saveAll(messages.stream().flatMap(this::toNotifications).toList());
-        eventPublisher.publishEvent(new NotificationsChanged());
     }
 
     private Stream<Notification> toNotifications(NotificationMessage message) {
