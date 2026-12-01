@@ -7,7 +7,7 @@ public record EmailAddress(String value) {
             .compile("^[A-Za-z0-9-._]+@([A-Za-z0-9-]+\\.)+[A-Za-z0-9-]{2,}$");
 
     public EmailAddress {
-        Length.check(5, 50, value, "email", "Email");
+        LengthCheck.run(5, 50, value, "email", "Email");
 
         if (!PATTERN.matcher(value).matches()) {
             throw new UserValidationException("Invalid email format", "Ungültiges Email-Format");
