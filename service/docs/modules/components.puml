@@ -22,17 +22,21 @@ System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
     Component(ServiceApplication.ServiceApplication.Storage, "Storage", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Team, "Team", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Game, "Game", $techn="Module", $descr="", $tags="", $link="")
+    Component(ServiceApplication.ServiceApplication.Bet, "Bet", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }
 
+Rel(ServiceApplication.ServiceApplication.Storage, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Storage, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Team, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Auth, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
-Rel(ServiceApplication.ServiceApplication.Storage, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

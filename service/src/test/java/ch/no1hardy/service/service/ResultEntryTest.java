@@ -7,8 +7,8 @@ import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.Scoreline;
-import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.BetRepository;
+import ch.no1hardy.service.bet.persistence.Bet;
+import ch.no1hardy.service.bet.persistence.BetRepository;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.GameRepository;
 import ch.no1hardy.service.game.persistence.Score;
@@ -123,7 +123,7 @@ public class ResultEntryTest {
 
     private Bet createBet(User user, int home, int guest, int joker) {
         Bet bet = new Bet();
-        bet.setUser(user);
+        bet.setUserId(user.getId());
         bet.setGameId(game.getId());
         bet.setScoreline(new Scoreline(home, guest));
         bet.setJoker(joker);
@@ -166,7 +166,7 @@ public class ResultEntryTest {
     private void scoreExactUserOnOtherGame() {
         Game other = createOtherGame();
         Bet otherBet = new Bet();
-        otherBet.setUser(exactUser);
+        otherBet.setUserId(exactUser.getId());
         otherBet.setGameId(other.getId());
         otherBet.setScoreline(new Scoreline(3, 0));
         otherBet.setJoker(1);
@@ -193,7 +193,7 @@ public class ResultEntryTest {
         Game other = createOtherGame();
 
         Bet otherBet = new Bet();
-        otherBet.setUser(exactUser);
+        otherBet.setUserId(exactUser.getId());
         otherBet.setGameId(other.getId());
         otherBet.setScoreline(new Scoreline(1, 1));
         otherBet.setJoker(1);

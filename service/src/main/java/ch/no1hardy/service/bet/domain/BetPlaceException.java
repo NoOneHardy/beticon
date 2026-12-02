@@ -1,4 +1,4 @@
-package ch.no1hardy.service.exception;
+package ch.no1hardy.service.bet.domain;
 
 import ch.no1hardy.service.shared.error.ApiException;
 import lombok.Data;

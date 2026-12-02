@@ -43,7 +43,7 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### Validation
 
-The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`, `BetReq.scoreline()`, …) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
+The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
 
 | Kind of rule | Examples | Lives in |
 |---|---|---|

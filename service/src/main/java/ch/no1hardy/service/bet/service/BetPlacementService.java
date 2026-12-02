@@ -1,23 +1,25 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.bet.service;
 
 import ch.no1hardy.service.game.GameLookup;
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.NotLoggedInException;
-import ch.no1hardy.service.exception.BetPlaceException;
+import ch.no1hardy.service.bet.domain.BetPlaceException;
 import ch.no1hardy.service.game.KnockoutTieException;
 import ch.no1hardy.service.game.BetGameRes;
-import ch.no1hardy.service.front.game.BetReq;
+import ch.no1hardy.service.bet.web.BetReq;
+import ch.no1hardy.service.bet.domain.Joker;
+import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.game.GroupRes;
-import ch.no1hardy.service.mapper.BetMapper;
-import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.BetRepository;
+import ch.no1hardy.service.bet.persistence.Bet;
+import ch.no1hardy.service.bet.persistence.BetRepository;
 import ch.no1hardy.service.game.GameInfo;
-import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.shared.helper.DateHelper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,24 +27,25 @@ import java.util.Set;
 
 @Service
 @AllArgsConstructor
-public class BetService {
+public class BetPlacementService {
     private final GameLookup gameLookup;
     private final BetRepository betRepository;
-    private final CurrentUserService currentUserService;
+    private final AuthService authService;
     private final GameService gameService;
     private final GroupService groupService;
-    private final BetMapper mapper;
 
+    @Transactional
     public BetGameRes uploadBet(String id, BetReq dto)
             throws BetPlaceException, NotFoundException, NotLoggedInException {
         placeBet(id, dto);
         return gameService.getGame(id);
     }
 
+    @Transactional
     public GroupRes updateBets(String id, List<BetReq> bets) {
         Set<String> gameIds = groupService.getActiveGameIds(id);
 
-        for (BetReq bet : bets.stream().filter(BetReq::isValid).toList()) {
+        for (BetReq bet : bets.stream().filter(this::isValid).toList()) {
             if (!gameIds.contains(bet.game())) continue;
 
             try {
@@ -60,7 +63,7 @@ public class BetService {
 
     private void placeBet(String id, BetReq dto) {
         Optional<GameInfo> found = gameLookup.findGame(id);
-        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        String userId = authService.getLoggedInUserId().orElseThrow(NotLoggedInException::new);
         GameInfo game = found.orElseThrow(
                 () -> new NotFoundException("Game " + id + " not found", "Spiel '" + id + "' nicht gefunden")
         );
@@ -69,23 +72,32 @@ public class BetService {
             throw new BetPlaceException("Game " + id + " has already started", "Dieses Spiel hat bereits begonnen");
         }
 
-        if (game.isKnockout() && dto.isTie()) {
+        Optional<Scoreline> scoreline = Scoreline.of(dto.scoreTeamHome(), dto.scoreTeamGuest());
+        if (game.isKnockout() && scoreline.map(Scoreline::isTie).orElse(false)) {
             throw new KnockoutTieException(
                     "Game " + id + " is in a knockout group and cannot end in a tie",
                     "Spiel '" + id + "' ist in einer K.O.-Gruppe und kann nicht unentschieden enden"
             );
         }
 
-        if (game.result().isPresent() || !dto.isValid()) return;
+        if (game.result().isPresent() || !isValid(dto)) return;
 
-        betRepository.findAllByUser_IdAndGameIdIn(user.getId(), List.of(id)).stream()
+        betRepository.findAllByUserIdAndGameIdIn(userId, List.of(id)).stream()
                 .findFirst()
                 .ifPresent(betRepository::delete);
-        if (dto.isNull()) return;
+        if (scoreline.isEmpty()) return;
 
-        Bet bet = mapper.toEntity(dto);
+        Bet bet = new Bet();
         bet.setGameId(id);
-        bet.setUser(user);
+        bet.setUserId(userId);
+        bet.setScoreline(scoreline.get());
+        bet.setJoker(Joker.of(dto.joker()).orElseThrow().multiplier());
         betRepository.save(bet);
+    }
+
+    private boolean isValid(BetReq dto) {
+        boolean blank = Scoreline.isBlank(dto.scoreTeamHome(), dto.scoreTeamGuest());
+        boolean hasScoreline = Scoreline.of(dto.scoreTeamHome(), dto.scoreTeamGuest()).isPresent();
+        return Joker.of(dto.joker()).isPresent() && (blank || hasScoreline);
     }
 }

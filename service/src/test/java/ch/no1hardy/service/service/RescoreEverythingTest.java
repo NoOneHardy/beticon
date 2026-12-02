@@ -7,8 +7,8 @@ import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.admin.PointsChangeRes;
 import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.game.web.ResultReq;
-import ch.no1hardy.service.model.game.Bet;
-import ch.no1hardy.service.model.game.BetRepository;
+import ch.no1hardy.service.bet.persistence.Bet;
+import ch.no1hardy.service.bet.persistence.BetRepository;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.GameRepository;
 import ch.no1hardy.service.game.persistence.Group;
@@ -114,7 +114,7 @@ public class RescoreEverythingTest {
 
     private Bet createBet(User user, Game game, int home, int guest, int joker) {
         Bet bet = new Bet();
-        bet.setUser(user);
+        bet.setUserId(user.getId());
         bet.setGameId(game.getId());
         bet.setScoreline(new Scoreline(home, guest));
         bet.setJoker(joker);

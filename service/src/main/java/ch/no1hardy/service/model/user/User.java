@@ -2,7 +2,6 @@ package ch.no1hardy.service.model.user;
 
 import ch.no1hardy.service.shared.helper.ListHelper;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
-import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.preferences.NotificationPreference;
 import ch.no1hardy.service.model.verification.VerificationCode;
@@ -98,14 +97,6 @@ public class User extends BaseEntity {
      * The status of the user application. Can be either ACCEPTED, DENIED or PENDING.
      */
     private UserApplicationStatus userApplicationStatus = UserApplicationStatus.PENDING;
-
-    /**
-     * A list with all bets the user has placed.
-     */
-    @OneToMany(mappedBy = "user")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private List<Bet> bets = List.of();
 
     @OneToMany(mappedBy = "user")
     @EqualsAndHashCode.Exclude
