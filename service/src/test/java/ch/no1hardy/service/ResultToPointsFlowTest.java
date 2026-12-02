@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doCallRealMethod;
 
 @SpringBootTest
-public class ResultToPointsTest {
+public class ResultToPointsFlowTest {
     @Autowired
     private GameService service;
     @Autowired
