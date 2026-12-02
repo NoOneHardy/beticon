@@ -1,4 +1,4 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.envelope;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

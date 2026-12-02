@@ -1,20 +1,17 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.envelope.web;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.front.GlobalData;
 import ch.no1hardy.service.notification.NotificationRes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.json.JsonCompareMode;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
 
 import java.util.List;
 
 import static ch.no1hardy.service.notification.NotificationType.NEW_GAME;
-import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,12 +23,7 @@ public class ResponseEnvelopeTest extends ApiTestBase {
 
     @BeforeEach
     void buildGlobalData() {
-        doAnswer(call -> {
-            RequestContextHolder.currentRequestAttributes().setAttribute(
-                    GlobalKey.GLOBAL_DATA.getKey(), GLOBAL_DATA, RequestAttributes.SCOPE_REQUEST
-            );
-            return null;
-        }).when(globalDataService).updateGlobalData();
+        when(globalDataService.createGlobalData()).thenReturn(GLOBAL_DATA);
     }
 
     @Test

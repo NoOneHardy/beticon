@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front;
+package ch.no1hardy.service.envelope.web;
 
 public record BaseResponse<T>(
         T data,

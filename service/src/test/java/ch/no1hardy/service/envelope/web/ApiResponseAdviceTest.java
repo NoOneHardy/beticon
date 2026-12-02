@@ -1,7 +1,7 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.envelope.web;
 
 import ch.no1hardy.service.team.web.TeamController;
-import ch.no1hardy.service.front.GlobalData;
+import ch.no1hardy.service.envelope.service.GlobalDataService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +20,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class ApiResponseAdviceTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -27,12 +29,11 @@ public class ApiResponseAdviceTest {
     @Test
     @DisplayName("beforeBodyWrite(Object, MethodParameter, MediaType, Class, ServerHttpRequest, ServerHttpResponse) - should serialize wrapped string responses as JSON")
     void shouldSerializeWrappedStringResponsesAsJson() throws Exception {
-        ApiResponseAdvice advice = new ApiResponseAdvice(objectMapper);
+        GlobalDataService globalDataService = mock(GlobalDataService.class);
+        when(globalDataService.createGlobalData()).thenReturn(new GlobalData("admin-1", List.of()));
+        ApiResponseAdvice advice = new ApiResponseAdvice(objectMapper, globalDataService);
         Method method = TeamController.class.getMethod("uploadFlag", MultipartFile.class);
         MethodParameter returnType = new MethodParameter(method, -1);
-
-        MockHttpServletRequest servletRequest = new MockHttpServletRequest();
-        servletRequest.setAttribute(GlobalKey.GLOBAL_DATA.getKey(), new GlobalData("admin-1", List.of()));
 
         MockHttpServletResponse servletResponse = new MockHttpServletResponse();
         ServletServerHttpResponse response = new ServletServerHttpResponse(servletResponse);
@@ -41,7 +42,7 @@ public class ApiResponseAdviceTest {
                 returnType,
                 MediaType.TEXT_PLAIN,
                 StringHttpMessageConverter.class,
-                new ServletServerHttpRequest(servletRequest),
+                new ServletServerHttpRequest(new MockHttpServletRequest()),
                 response
         );
 
