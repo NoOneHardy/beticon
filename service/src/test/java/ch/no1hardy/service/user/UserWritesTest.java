@@ -79,7 +79,7 @@ class UserWritesTest extends UserModuleTestBase {
     }
 
     @Test
-    @DisplayName("Application - should send the notification in the transaction that stores the review")
+    @DisplayName("Application - should hand the notification over inside the review's transaction, which delivers it after the commit")
     void notifiesInTransaction() {
         List<Boolean> inTransaction = new ArrayList<>();
         doAnswer(call -> inTransaction.add(TransactionSynchronizationManager.isActualTransactionActive()))
