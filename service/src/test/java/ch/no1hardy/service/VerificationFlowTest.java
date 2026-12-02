@@ -281,6 +281,27 @@ class VerificationFlowTest {
     }
 
     @Test
+    @DisplayName("create(UserReq) - should keep the new user but store no code when building the mail fails")
+    void keepsSignupWithoutCodeWhenMailThrows() {
+        when(verificationMailService.sendEmailVerificationMail(any(), any()))
+                .thenThrow(new IllegalStateException("no mail"));
+
+        assertThatThrownBy(
+                () -> inRequest(
+                        () -> signupService.create(
+                                new UserReq(
+                                        "newcomer", "secret-password", "new@example.com", "New", "Comer", null, null
+                                )
+                        )
+                )
+        ).hasMessage("no mail");
+
+        assertThat(isStored(mailedCode())).isFalse();
+        assertThat(jdbcTemplate.queryForList("select username from `beticon-user`", String.class))
+                .containsExactlyInAnyOrder("me", "other", "newcomer");
+    }
+
+    @Test
     @DisplayName("issuing a code - should keep the older code valid when the mail of the newer one can't be sent")
     void keepsOlderCodeWhenMailFails() {
         insertCode("email", "me", EMAIL, 10, 1);
