@@ -74,9 +74,6 @@ public class JwtService {
         return cookie;
     }
 
-    /**
-     * Makes the browser drop its jwt cookie.
-     */
     public static Cookie expiredJwtCookie() {
         Cookie cookie = new Cookie("jwt", null);
         cookie.setHttpOnly(true);

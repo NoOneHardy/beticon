@@ -6,8 +6,5 @@ public interface LoginHooks {
      */
     void beforeLogin();
 
-    /**
-     * The body is an {@code Object} because the response type lives in a module that depends on this one (ADR 0006).
-     */
     Object buildLoginResponse(String userId);
 }

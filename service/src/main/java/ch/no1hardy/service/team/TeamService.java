@@ -33,9 +33,6 @@ public class TeamService {
                 .toList();
     }
 
-    /**
-     * Includes deleted Teams, because Games keep referring to them. Unknown ids are left out.
-     */
     public Map<String, TeamRes> getTeamsById(Collection<String> ids) {
         return repository.findAllById(ids).stream().collect(Collectors.toMap(Team::getId, mapper::toDto));
     }
