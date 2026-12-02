@@ -39,7 +39,7 @@ class NotificationFlowTest {
     private NotificationDelivery delivery;
 
     @BeforeEach
-    void openRequest() {
+    void bindEntityManager() {
         TransactionSynchronizationManager.bindResource(
                 entityManagerFactory, new EntityManagerHolder(entityManagerFactory.createEntityManager())
         );
@@ -48,7 +48,7 @@ class NotificationFlowTest {
     }
 
     @AfterEach
-    void closeRequest() {
+    void unbindEntityManager() {
         EntityManagerHolder holder = (EntityManagerHolder) TransactionSynchronizationManager
                 .unbindResource(entityManagerFactory);
         holder.getEntityManager().close();

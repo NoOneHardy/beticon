@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-public class ResponseEnvelopeTest extends ApiTestBase {
+class ResponseEnvelopeTest extends ApiTestBase {
     private static final GlobalData GLOBAL_DATA = new GlobalData(
             "g-1", List.of(new NotificationRes("n-1", "Title", "Content", "/route", NEW_GAME))
     );
