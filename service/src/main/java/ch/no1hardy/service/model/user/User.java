@@ -2,7 +2,6 @@ package ch.no1hardy.service.model.user;
 
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.notification.Notification;
-import ch.no1hardy.service.model.preferences.NotificationPreference;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -81,11 +80,6 @@ public class User extends BaseEntity {
      * The status of the user application. Can be either ACCEPTED, DENIED or PENDING.
      */
     private UserApplicationStatus userApplicationStatus = UserApplicationStatus.PENDING;
-
-    @OneToMany(mappedBy = "user")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private List<NotificationPreference> notificationPreferences = List.of();
 
     /**
      * Returns whether the user has confirmed their email and has been manually approved by an admin and. This is used to determine if the user should be included in the ranking.

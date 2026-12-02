@@ -76,7 +76,7 @@ class GameNotificationTest {
                 .unbindResource(entityManagerFactory);
         holder.getEntityManager().close();
         jdbcTemplate.update("delete from notification");
-        jdbcTemplate.update("delete from notification_preference");
+        jdbcTemplate.update("delete from preference");
         jdbcTemplate.update("delete from bet");
         jdbcTemplate.update("update game set result_id = null");
         jdbcTemplate.update("delete from score");
