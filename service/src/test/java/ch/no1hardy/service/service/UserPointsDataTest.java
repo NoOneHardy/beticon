@@ -41,8 +41,6 @@ class UserPointsDataTest {
     @Autowired
     private LeaderboardService leaderboardService;
     @Autowired
-    private DashboardService dashboardService;
-    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @MockitoBean
@@ -147,17 +145,5 @@ class UserPointsDataTest {
                 .orElseThrow();
         assertThat(other.ranking() - me.ranking()).isEqualTo(1);
         assertThat(other.prevRanking() - me.prevRanking()).isEqualTo(-1);
-    }
-
-    @Test
-    @DisplayName("dashboard - should sum the points of the active users and show the user's own total")
-    void showsPointsOnDashboard() {
-        int before = dashboardService.getGlobalStatistics().totalPoints();
-        insertUser("other", 10, 9);
-        insertUser("gone", 100, 4);
-        jdbcTemplate.update("update `beticon-user` set deleted_at = now() where id = 'gone'");
-
-        assertThat(dashboardService.getGlobalStatistics().totalPoints() - before).isEqualTo(10);
-        assertThat(dashboardService.getUserSummary().points()).isEqualTo(12);
     }
 }

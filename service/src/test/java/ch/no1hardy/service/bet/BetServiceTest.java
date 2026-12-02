@@ -64,4 +64,15 @@ class BetServiceTest extends BetModuleTestBase {
                 .containsExactlyInAnyOrder("me-g1", "other-g1");
         assertThat(service.getActiveBetsOfUsers(List.of())).isEmpty();
     }
+
+    @Test
+    @DisplayName("countGoalsOfActiveBets() - should add up the goals of the users' bets, without deleted ones")
+    void countsGoalsOfActiveBets() {
+        insertBet("me", "g3", 3, 3, 1);
+        delete("me-g3");
+
+        assertThat(service.countGoalsOfActiveBets(List.of("me"))).isEqualTo(3);
+        assertThat(service.countGoalsOfActiveBets(List.of("me", "other"))).isEqualTo(5);
+        assertThat(service.countGoalsOfActiveBets(List.of())).isZero();
+    }
 }

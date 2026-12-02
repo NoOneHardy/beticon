@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.home;
+package ch.no1hardy.service.dashboard.web;
 
 public record HomeRes(
         int jackpot,

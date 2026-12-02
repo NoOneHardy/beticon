@@ -33,6 +33,10 @@ public class BetService {
         return toInfos(repository.findAllByUserIdInAndDeletedAtIsNull(userIds));
     }
 
+    public int countGoalsOfActiveBets(Collection<String> userIds) {
+        return getActiveBetsOfUsers(userIds).stream().mapToInt(bet -> bet.scoreline().total()).sum();
+    }
+
     private List<BetInfo> toInfos(List<Bet> bets) {
         return bets.stream().map(Bet::toInfo).toList();
     }
