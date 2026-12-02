@@ -94,6 +94,8 @@ class UserFlowTest {
     @Test
     @DisplayName("create(UserReq) - should mail the new user a stored code")
     void mailsCode() {
+        when(mailService.sendMail(any(), any(), any())).thenReturn(true);
+
         UserRes created = signupService.create(signup("newcomer", "new@example.com"));
 
         assertThat(
