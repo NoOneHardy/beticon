@@ -59,7 +59,7 @@ class UserControllerVerificationTest extends ApiTestBase {
     @ValueSource(booleans = {true, false})
     @DisplayName("PUT /user/resend-verification - answers whether the mail was sent")
     void answersWhetherVerificationMailWasSent(boolean sent) throws Exception {
-        when(emailVerificationService.resend()).thenReturn(sent);
+        when(emailVerificationService.resendToLoggedInUser()).thenReturn(sent);
 
         mockMvc.perform(put("/user/resend-verification"))
                 .andExpect(status().isOk())
@@ -69,7 +69,7 @@ class UserControllerVerificationTest extends ApiTestBase {
     @Test
     @DisplayName("PUT /user/resend-verification - answers with an error when nobody is logged in")
     void rejectsResendWithoutLogin() throws Exception {
-        when(emailVerificationService.resend()).thenThrow(new NotLoggedInException());
+        when(emailVerificationService.resendToLoggedInUser()).thenThrow(new NotLoggedInException());
 
         mockMvc.perform(put("/user/resend-verification"))
                 .andExpect(status().isUnauthorized());

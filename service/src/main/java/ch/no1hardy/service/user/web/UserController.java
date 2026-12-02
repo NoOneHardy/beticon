@@ -101,7 +101,7 @@ public class UserController {
     @PutMapping("/user/resend-verification")
     public boolean resendVerificationEmail() {
         logger.info("PUT /user/resend-verification");
-        return emailVerificationService.resend();
+        return emailVerificationService.resendToLoggedInUser();
     }
 
     @PutMapping("/user/password-reset/request-link")

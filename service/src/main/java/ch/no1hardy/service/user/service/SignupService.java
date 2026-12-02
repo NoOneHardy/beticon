@@ -31,7 +31,7 @@ public class SignupService {
 
     public UserRes create(UserReq dto) {
         UserRes response = transaction.execute(status -> store(dto));
-        emailVerificationService.send(response.id());
+        emailVerificationService.sendTo(response.id());
         return response;
     }
 

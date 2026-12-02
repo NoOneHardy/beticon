@@ -63,21 +63,21 @@ public class EmailVerificationService {
                 );
     }
 
-    public boolean send(String userId) {
-        return send(repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId)));
+    public boolean sendTo(String userId) {
+        return issueAndMail(repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId)));
     }
 
-    public boolean resend() {
+    public boolean resendToLoggedInUser() {
         User user = authService.getLoggedInUserId().flatMap(repository::findById)
                 .orElseThrow(NotLoggedInException::new);
         if (user.isEmailConfirmed()) {
             logger.info("Not sending verification email to {} because email is already verified", user.getUsername());
             return false;
         }
-        return send(user);
+        return issueAndMail(user);
     }
 
-    private boolean send(User user) {
+    private boolean issueAndMail(User user) {
         return transaction.execute(status -> {
             String code = verificationService.issue(user.getId(), VerificationCodeType.EMAIL, validMinutes);
             boolean sent = mails.sendEmailVerificationMail(user, code);

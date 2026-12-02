@@ -70,7 +70,7 @@ class EmailVerificationServiceTest extends UserModuleTestBase {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    @DisplayName("resend() - should mail the logged-in user an email code valid for the configured minutes, and answer whether it was sent")
+    @DisplayName("resendToLoggedInUser() - should mail the logged-in user an email code valid for the configured minutes, and answer whether it was sent")
     void resendsCode(boolean sent) {
         when(verificationService.issue("me-me", VerificationCodeType.EMAIL, 5)).thenReturn("email-code");
         when(
@@ -80,43 +80,43 @@ class EmailVerificationServiceTest extends UserModuleTestBase {
                 )
         ).thenReturn(sent);
 
-        assertThat(service.resend()).isEqualTo(sent);
+        assertThat(service.resendToLoggedInUser()).isEqualTo(sent);
     }
 
     @Test
-    @DisplayName("resend() - should issue and mail nothing when the email is already verified")
+    @DisplayName("resendToLoggedInUser() - should issue and mail nothing when the email is already verified")
     void resendsNothingForVerifiedEmail() {
         set("me-me", "email_verified_at = now()");
 
-        assertThat(service.resend()).isFalse();
+        assertThat(service.resendToLoggedInUser()).isFalse();
 
         verifyNoInteractions(verificationService, mailService);
     }
 
     @Test
-    @DisplayName("resend() - should reject the request when nobody is logged in")
+    @DisplayName("resendToLoggedInUser() - should reject the request when nobody is logged in")
     void rejectsResendWithoutLogin() {
         SecurityHelper.mockNoLogin(authService);
 
-        assertThatExceptionOfType(NotLoggedInException.class).isThrownBy(service::resend);
+        assertThatExceptionOfType(NotLoggedInException.class).isThrownBy(service::resendToLoggedInUser);
 
         verifyNoInteractions(verificationService, mailService);
     }
 
     @Test
-    @DisplayName("send(String) - should mail the given user an email code")
+    @DisplayName("sendTo(String) - should mail the given user an email code")
     void sendsCode() {
         when(verificationService.issue("other", VerificationCodeType.EMAIL, 5)).thenReturn("email-code");
         when(mailService.sendMail(eq("other@example.com"), anyString(), contains("code=email-code")))
                 .thenReturn(true);
 
-        assertThat(service.send("other")).isTrue();
+        assertThat(service.sendTo("other")).isTrue();
     }
 
     @Test
-    @DisplayName("send(String) - should reject an unknown user")
+    @DisplayName("sendTo(String) - should reject an unknown user")
     void rejectsUnknownUser() {
-        assertThatExceptionOfType(UserNotFoundException.class).isThrownBy(() -> service.send("missing"))
+        assertThatExceptionOfType(UserNotFoundException.class).isThrownBy(() -> service.sendTo("missing"))
                 .withMessage("User ('missing') not found.");
 
         verifyNoInteractions(verificationService, mailService);

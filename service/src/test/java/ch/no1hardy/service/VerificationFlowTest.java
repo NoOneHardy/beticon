@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.LoginHooks;
@@ -136,7 +136,7 @@ class VerificationFlowTest {
     }
 
     private boolean resend() {
-        return inRequest(() -> emailVerificationService.resend());
+        return inRequest(() -> emailVerificationService.resendToLoggedInUser());
     }
 
     private boolean requestReset() {
