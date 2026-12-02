@@ -21,8 +21,6 @@ Rules reviewers (human or agent) check changes against.
 
 ### Layers
 
-The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …) are being drained into modules. These rules describe the target; code still in a layer package meets them when its module ticket moves it.
-
 - A module's root package holds only its interface (`service/CLAUDE.md` "Where things live"). The rest is sorted into role sub-packages. The usual ones are a guide, and a module has only those it needs:
   - `web`: controllers and their request and response DTOs, servlet filters and exception advice
   - `service`: internal services and event listeners
@@ -94,15 +92,13 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 - Tests are written first, integration tests included. Each new test is seen failing for the reason it claims before it is made green.
 
-The test tree mirrors the module structure. The old layer packages are being drained: each module ticket moves and converts every test case that exercises the code it moves, cases inside tests that span several modules included. A case that stays inside the module joins its `@ApplicationModuleTest`; a case that crosses modules goes to a `*FlowTest` in the root test package. The rest of a layer-package test and the helpers in the root test package stay as they are until their own ticket.
+The test tree mirrors the module structure. A case that stays inside one module joins its `@ApplicationModuleTest`; a case that crosses modules goes to a `*FlowTest` in the root test package.
 
 - A test sits in the same module and role sub-package as its subject (`GameControllerTest` in `game.web`). Admin endpoint tests follow their endpoints to the owning modules.
 - A service, persistence or mapper test that needs a Spring context is an `@ApplicationModuleTest` in the default STANDALONE mode: the module plus `shared`, with the other modules' interfaces it calls as `@MockitoBean`s. A listener is tested in its own module by publishing its event.
-  - Until the layer packages are gone, it sets `verifyAutomatically = false`: the automatic check doesn't know the ignore list of `ModularityTest`.
 - API tests extend the one shared `ApiTestBase` (`@WebMvcTest`, every module's services mocked), so they share one context. A mock a new API test needs is declared there. `ApiTestBase` lives in the root test package, the API tests in their module's `web`.
 - Test helpers follow the types they build: Game fixtures in `game`, Bet fixtures in `bet`, security helpers in `auth`, generic ones in `shared`. Fixtures refer to other modules by ID (ADR 0005).
-- A new test that crosses code not yet in a module goes into the layer package of that code, until a module ticket splits it.
-- Besides `ApiTestBase`, the root test package holds only app-wide tests: context loads, `ModularityTest`, and the `@SpringBootTest` `*FlowTest`s for chains that cross modules.
+- Besides `ApiTestBase`, the root test package holds only app-wide tests: context loads, `ModularityTest`, `RequestBodyContractTest`, and the `@SpringBootTest` `*FlowTest`s for chains that cross modules.
 
 ## Frontend (Angular)
 
