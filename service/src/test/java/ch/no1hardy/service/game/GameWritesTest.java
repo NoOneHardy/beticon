@@ -7,6 +7,8 @@ import ch.no1hardy.service.game.web.GroupReq;
 import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.Group;
+import ch.no1hardy.service.notification.NotificationMessage;
+import ch.no1hardy.service.notification.NotificationType;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.team.TeamRes;
 import org.junit.jupiter.api.AfterEach;
@@ -32,12 +34,16 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class GameWritesTest extends GameModuleTestBase {
+    private static final Map<String, String> NAMES = Map.of("sui", "Schweiz", "ger", "Deutschland");
+
     @TestConfiguration
     static class Listener {
         final List<ResultChanged> events = new ArrayList<>();
@@ -67,11 +73,12 @@ class GameWritesTest extends GameModuleTestBase {
         listener.events.clear();
         listener.fails = false;
         SecurityHelper.mockUserLogin(authService, "admin");
+        when(userLookup.getActiveUserIds()).thenReturn(List.of("me", "other"));
         when(teamService.getTeamsById(any())).thenAnswer(call -> {
             List<String> known = new ArrayList<>(List.of("sui", "ger"));
             known.retainAll(call.getArgument(0));
             return known.stream().collect(
-                    Collectors.toMap(id -> id, id -> new TeamRes(id, id, id, id))
+                    Collectors.toMap(id -> id, id -> new TeamRes(id, NAMES.get(id), id, id))
             );
         });
         for (String team : List.of("sui", "ger")) {
@@ -234,11 +241,69 @@ class GameWritesTest extends GameModuleTestBase {
                         .queryForMap("select group_id, team_home_id, team_guest_id from game where id = ?", res.id())
         ).isEqualTo(Map.of("group_id", "a", "team_home_id", "sui", "team_guest_id", "ger"));
         assertThat(res.teamHome().team().id()).isEqualTo("sui");
-        verify(notificationService).notifyUsersNewGame(
-                new GameInfo(
-                        res.id(), "a", LocalDateTime.of(2026, 6, 11, 18, 0), false, "sui", "ger", Optional.empty()
+        verify(notificationService).send(
+                List.of(
+                        new NotificationMessage(
+                                List.of("me", "other"), NotificationType.NEW_GAME, "Neues Spiel!",
+                                "Am 11.6.26 spielt Deutschland gegen Schweiz. Gib jetzt deinen Tipp ab.",
+                                "/bets/a/" + res.id()
+                        )
                 )
         );
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should notify about an entered and a corrected result before announcing it")
+    void notifiesResult() {
+        NotificationMessage message = new NotificationMessage(
+                List.of("me", "other"), NotificationType.NEW_RESULT, "Resultat verfügbar",
+                "Das Resultat vom 11.6.26 - Schweiz gegen Deutschland - ist nun verfügbar.", "/bets/a/g1"
+        );
+        doAnswer(call -> {
+            assertThat(listener.events).noneMatch(event -> event.result().isPresent());
+            return null;
+        }).when(notificationService).sendOrLogFailure(any());
+
+        gameService.uploadResult("g1", result("g1", 2, 1));
+        verify(notificationService).sendOrLogFailure(List.of(message));
+
+        listener.events.clear();
+        gameService.uploadResult("g1", result("g1", 3, 1));
+        verify(notificationService, times(2)).sendOrLogFailure(List.of(message));
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should keep the result when the notification about it cannot be built")
+    void keepsResultWhenNotificationFails() {
+        doThrow(new IllegalStateException("no recipients")).when(userLookup).getActiveUserIds();
+
+        gameService.uploadResult("g1", result("g1", 2, 1));
+
+        assertThat(storedResults()).containsExactly("g1 2:1");
+        assertThat(listener.events).hasSize(1);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    @DisplayName("create(GameReq) - should store nothing when the notification about it cannot be built")
+    void rollsBackGameWhenNotificationFails() {
+        doThrow(new IllegalStateException("no recipients")).when(userLookup).getActiveUserIds();
+
+        GameReq req = new GameReq(LocalDateTime.of(2026, 6, 11, 18, 0), "a", "sui", "ger");
+        assertThatThrownBy(() -> gameService.create(req)).hasMessage("no recipients");
+
+        assertThat(count("game")).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should not notify about a removed, skipped or refused result")
+    void staysQuietWithoutNewResult() {
+        gameService.uploadResult("g1", result("g1", null, null));
+        gameService.uploadResult("g1", result("g1", -1, 0));
+        assertThatThrownBy(() -> gameService.uploadResult("g3", result("g3", 1, 1)))
+                .isInstanceOf(KnockoutTieException.class);
+
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -269,7 +334,7 @@ class GameWritesTest extends GameModuleTestBase {
         }
 
         assertThat(count("game")).isEqualTo(4);
-        verify(notificationService, never()).notifyUsersNewGame(any());
+        verifyNoInteractions(notificationService);
     }
 
     @Test

@@ -140,17 +140,17 @@ class ResultChangedListenerTest extends ScoringModuleTestBase {
     @DisplayName("should notify about the ranking after an entered result, but not after a removed one")
     void notifiesAboutRanking() {
         remove();
-        verify(notificationService, never()).notifyUsersRankingChange();
+        verify(rankingNotificationService, never()).notifyUsersRankingChange();
 
         enter(2, 1);
-        verify(notificationService).notifyUsersRankingChange();
+        verify(rankingNotificationService).notifyUsersRankingChange();
     }
 
     @Test
     @DisplayName("should store nothing when the surrounding transaction fails")
     void storesNothingOnFailure() {
         storeTotal("idle", 6, 5);
-        doThrow(new IllegalStateException("failed")).when(notificationService).notifyUsersRankingChange();
+        doThrow(new IllegalStateException("failed")).when(rankingNotificationService).notifyUsersRankingChange();
 
         assertThatThrownBy(() -> transaction.executeWithoutResult(status -> enter(2, 1))).hasMessage("failed");
 

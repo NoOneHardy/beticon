@@ -2,9 +2,9 @@ package ch.no1hardy.service.game;
 
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.GameRepository;
+import ch.no1hardy.service.game.service.GameNotifications;
 import ch.no1hardy.service.game.service.GameResponseBuilder;
 import ch.no1hardy.service.game.service.ResultEntryService;
-import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.game.web.GameReq;
 import ch.no1hardy.service.game.web.ResultReq;
@@ -27,7 +27,7 @@ public class GameService {
     private final GameMapper mapper;
     private final GameResponseBuilder responses;
     private final TeamService teamService;
-    private final NotificationService notificationService;
+    private final GameNotifications notifications;
     private final EntityManager entityManager;
 
     public List<BetGameRes> list() {
@@ -43,7 +43,7 @@ public class GameService {
         // an incomplete Game must fail before anyone is notified about it
         entityManager.flush();
 
-        notificationService.notifyUsersNewGame(game.toInfo());
+        notifications.notifyUsersNewGame(game);
         return responses.toDto(game);
     }
 

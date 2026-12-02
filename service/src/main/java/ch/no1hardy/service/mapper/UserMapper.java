@@ -15,8 +15,7 @@ import org.mapstruct.ReportingPolicy;
         componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
-        nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
-        uses = {NotificationMapper.class}
+        nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS
 )
 public interface UserMapper {
     /**

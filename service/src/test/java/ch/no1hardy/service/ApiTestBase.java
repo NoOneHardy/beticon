@@ -13,10 +13,10 @@ import ch.no1hardy.service.service.GlobalDataService;
 import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.service.JwtService;
 import ch.no1hardy.service.service.LeaderboardService;
-import ch.no1hardy.service.service.NotificationService;
-import ch.no1hardy.service.service.PreferencesService;
+import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.scoring.service.RescoringService;
 import ch.no1hardy.service.team.TeamService;
+import ch.no1hardy.service.notification.service.NotificationPreferenceService;
 import ch.no1hardy.service.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -81,7 +81,7 @@ public abstract class ApiTestBase {
     protected TeamService teamService;
 
     @MockitoBean
-    protected PreferencesService preferencesService;
+    protected NotificationPreferenceService notificationPreferenceService;
 
     @MockitoBean
     protected AdminService adminService;

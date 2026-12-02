@@ -4,7 +4,7 @@ A module calls another module's public API only in the direction of their depend
 
 Events are handled synchronously, with no event publication registry. Rescoring runs as a plain `@EventListener` inside the result-entry transaction, so a failed rescore still rolls back the Result. Async `@ApplicationModuleListener` would change when Points, notifications and GlobalData exist relative to the API response, and the behaviour is frozen during the migration.
 
-Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway can't leave half its changes saved. Notifications are not events. `notification` is a generic delivery module (in-app and email) that depends only on `preferences`, and the module that owns a fact calls it with the recipients and its own content. When a transaction is active, `send` delays delivery until after the commit and drops the notifications on rollback, so callers can call it anywhere inside their use case.
+Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway can't leave half its changes saved. Notifications are not events. `notification` is a generic delivery module (in-app and email) that, apart from `shared`, depends only on `preferences` and on `auth` (for the logged-in user), and the module that owns a fact calls it with the recipients and its own content. When a transaction is active, `send` delays delivery until after the commit and drops the notifications on rollback, so callers can call it anywhere inside their use case.
 
 ## Considered Options
 

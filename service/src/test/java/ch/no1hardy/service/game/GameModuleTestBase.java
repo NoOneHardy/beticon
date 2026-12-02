@@ -1,7 +1,8 @@
 package ch.no1hardy.service.game;
 
 import ch.no1hardy.service.auth.AuthService;
-import ch.no1hardy.service.service.NotificationService;
+import ch.no1hardy.service.notification.NotificationService;
+import ch.no1hardy.service.service.UserLookup;
 import ch.no1hardy.service.team.TeamService;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -16,6 +17,9 @@ public abstract class GameModuleTestBase {
 
     @MockitoBean
     protected NotificationService notificationService;
+
+    @MockitoBean
+    protected UserLookup userLookup;
 
     @MockitoBean
     protected BetLookup betLookup;

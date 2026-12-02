@@ -33,5 +33,5 @@ The service is becoming a set of Spring Modulith application modules: top-level 
 
 - Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/), security exceptions in `AuthExceptionHandler` (auth/web/), which is ordered before it; `ApiResponseAdvice` (config/) wraps successful responses in the `BaseResponse` envelope.
 - Authentication: `JwtAuthenticationFilter` (auth/web/) validates tokens. `AuthService` (auth/) gives the logged-in user's id; the old layer packages, which still work on the `User` entity, go through `CurrentUserService` (service/).
-- Verification and password-reset emails: `MailService` (service/).
+- Emails go out through `MailService` (notification/); the verification and password-reset texts are in `VerificationMailService` (service/).
 - Helper classes: `DateHelper`, `StringHelper` (shared/helper/).

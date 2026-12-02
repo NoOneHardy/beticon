@@ -1,17 +1,13 @@
 package ch.no1hardy.service.model.user;
 
 import ch.no1hardy.service.shared.persistence.BaseEntity;
-import ch.no1hardy.service.model.notification.Notification;
 import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.ToString;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Entity
@@ -53,14 +49,6 @@ public class User extends BaseEntity {
      */
     @NotNull
     private Role role = Role.USER;
-
-    /**
-     * A list of notifications the user has received.
-     */
-    @OneToMany(mappedBy = "user")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private List<Notification> notifications = List.of();
 
     /**
      * The avatar URL of the user. This is used for display purposes.

@@ -5,6 +5,7 @@ import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.user.UserReq;
+import ch.no1hardy.service.notification.MailService;
 import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

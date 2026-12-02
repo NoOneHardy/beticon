@@ -13,7 +13,6 @@ import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
 import ch.no1hardy.service.mapper.UserMapper;
-import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import ch.no1hardy.service.storage.StorageService;
@@ -69,7 +68,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
     private final StorageService storageService;
     private final CurrentUserService currentUserService;
     private final VerificationService verificationService;
-    private final MailService mailService;
+    private final VerificationMailService verificationMailService;
     private final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     /**
@@ -318,16 +317,6 @@ public class UserService implements CredentialsLookup, LoginHooks {
     }
 
     /**
-     * Get all unread notifications for a user.
-     *
-     * @param user the user for whom to retrieve notifications.
-     * @return a list of unread notifications.
-     */
-    public List<Notification> getNotifications(@NotNull User user) {
-        return repository.listNotifications(user).stream().filter(Notification::isUnread).toList();
-    }
-
-    /**
      * Verify the user's email.
      */
     public void verifyEmail(@NotNull User user) {
@@ -352,7 +341,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
         String code = verificationService
                 .issue(user.getId(), VerificationCodeType.EMAIL, this.emailConfirmationValidity);
 
-        return mailService.sendEmailVerificationMail(user, code);
+        return verificationMailService.sendEmailVerificationMail(user, code);
     }
 
     /**
@@ -377,7 +366,7 @@ public class UserService implements CredentialsLookup, LoginHooks {
         String code = verificationService
                 .issue(user.getId(), VerificationCodeType.PASSWORD_RESET, this.passwordResetValidity);
 
-        return mailService.sendPasswordResetMail(user, code);
+        return verificationMailService.sendPasswordResetMail(user, code);
     }
 
     public boolean resetPassword(ResetPasswordReq resetPasswordReq) {
