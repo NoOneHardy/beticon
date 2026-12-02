@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.AuthService;

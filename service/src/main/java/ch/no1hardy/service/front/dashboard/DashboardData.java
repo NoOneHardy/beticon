@@ -1,7 +1,7 @@
 package ch.no1hardy.service.front.dashboard;
 
 import ch.no1hardy.service.game.BetGameRes;
-import ch.no1hardy.service.front.leaderboard.RankingRes;
+import ch.no1hardy.service.leaderboard.RankingRes;
 
 import java.util.List;
 

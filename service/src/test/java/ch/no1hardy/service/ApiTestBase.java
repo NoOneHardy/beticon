@@ -16,7 +16,7 @@ import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.service.GlobalDataService;
 import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.auth.service.JwtService;
-import ch.no1hardy.service.service.LeaderboardService;
+import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.scoring.service.RescoringService;
 import ch.no1hardy.service.team.TeamService;
