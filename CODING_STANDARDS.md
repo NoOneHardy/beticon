@@ -32,8 +32,23 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### DTOs
 
-- DTOs carry data only. Validation that is business logic lives in a service or the domain.
+- DTOs carry data only; their checks live where "Validation" puts them.
 - A DTO value that may be missing is `Optional<T>`, so the caller sees it can be absent and doesn't null-check by hand.
+
+### Validation
+
+The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`, `ScoreReq.scoreline()`, …) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
+
+| Kind of rule | Examples | Lives in |
+|---|---|---|
+| **Value rule**: what makes one value valid, whatever the use case | username length, email pattern, goals not negative, a Joker outside 1 to 3 becomes 1 | the owning module's `domain` |
+| **Use-case rule**: what one operation needs | required fields, the username is free, the current password matches | the module's service |
+
+- A value rule is a value record that checks itself in its compact constructor (`Username`, `EmailAddress`). Input that is skipped instead of rejected goes through a factory that returns an `Optional`, e.g. a `Scoreline` built from the goals of a request.
+- The service builds the value records from the DTO. Whether invalid input is skipped or rejected is the use case's choice, and it must still be able to tell invalid from blank input: negative goals leave a Bet untouched, blank goals remove it.
+- `web` validates nothing: it deserializes and hands over. Request DTOs are plain data, without `validate*()`, `isValid()` or normalizing methods. Defaults in the compact constructor are fine.
+- Explicit checks, no Bean Validation on requests. Bean Validation stays only as a persistence guard on entities and embeddables: `Scoreline` itself rejects missing and negative goals that way. Method and constructor parameters carry no `@NotNull`; those still there go when their code moves.
+- Entities keep their `String` fields: a value record such as `Username` is built to check, without a JPA converter.
 
 ### Records for immutable objects
 
@@ -50,9 +65,9 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### Derived values, not mutation
 
-- A request is never changed in place (no `clamp()`-style methods). Derived values are accessors that return a new value, e.g. `ScoreReq.scoreline()`, `BetReq.normalizedJoker()`.
-- Name an accessor after what it does. A method that only fills in a missing value is not "clamped".
-- A derived accessor does not throw on input that validation rejects anyway; it returns an empty `Optional` for a missing value.
+- A request is never changed in place (no `clamp()`-style methods). A value derived from a request is built in `domain` as a new value, e.g. a `Scoreline` whose missing score counts as 0, or a Joker that is 1 when the request's is outside 1 to 3.
+- Name a derivation after what it does. A method that only fills in a missing value is not "clamped".
+- A derivation does not throw on input that validation rejects anyway; it returns an empty `Optional` when there is nothing to derive from (both goals are missing).
 
 ### Domain types over loose values
 
