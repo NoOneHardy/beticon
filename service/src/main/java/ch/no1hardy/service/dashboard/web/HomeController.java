@@ -1,7 +1,6 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.dashboard.web;
 
-import ch.no1hardy.service.front.home.HomeRes;
-import ch.no1hardy.service.service.DashboardService;
+import ch.no1hardy.service.dashboard.service.DashboardService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

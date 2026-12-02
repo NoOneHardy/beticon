@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.dashboard;
+package ch.no1hardy.service.dashboard.web;
 
 public record UserSummary(
         Integer points,

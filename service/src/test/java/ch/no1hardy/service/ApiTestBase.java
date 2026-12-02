@@ -7,7 +7,7 @@ import ch.no1hardy.service.auth.LoginHooks;
 import ch.no1hardy.service.user.service.ProfileService;
 import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.bet.service.BetPlacementService;
-import ch.no1hardy.service.service.DashboardService;
+import ch.no1hardy.service.dashboard.service.DashboardService;
 import ch.no1hardy.service.envelope.web.ApiResponseAdvice;
 import ch.no1hardy.service.auth.config.SecurityConfiguration;
 import ch.no1hardy.service.auth.service.LoginService;

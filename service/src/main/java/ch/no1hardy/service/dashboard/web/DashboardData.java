@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.dashboard;
+package ch.no1hardy.service.dashboard.web;
 
 import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.leaderboard.RankingRes;

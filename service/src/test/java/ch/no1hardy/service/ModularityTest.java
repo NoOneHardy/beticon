@@ -19,9 +19,7 @@ class ModularityTest {
      * The old layer packages, which are being drained into modules. Each module ticket removes the packages it
      * empties, until the list and this mechanism are deleted.
      */
-    private static final List<String> LAYER_PACKAGES = List.of(
-            "controller", "front", "service"
-    );
+    private static final List<String> LAYER_PACKAGES = List.of();
 
     private static final Path COMMITTED_DIAGRAM = Path.of("docs/modules/components.puml");
 

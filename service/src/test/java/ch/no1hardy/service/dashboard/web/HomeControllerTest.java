@@ -1,7 +1,6 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.dashboard.web;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.front.home.HomeRes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;

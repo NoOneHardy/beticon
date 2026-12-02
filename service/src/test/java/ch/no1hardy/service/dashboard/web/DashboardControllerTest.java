@@ -1,11 +1,7 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.dashboard.web;
 
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.auth.NotLoggedInException;
-import ch.no1hardy.service.front.dashboard.DashboardData;
-import ch.no1hardy.service.front.dashboard.GlobalStatistics;
-import ch.no1hardy.service.front.dashboard.Statistics;
-import ch.no1hardy.service.front.dashboard.UserSummary;
 import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.leaderboard.RankingRes;
 import org.junit.jupiter.api.DisplayName;
