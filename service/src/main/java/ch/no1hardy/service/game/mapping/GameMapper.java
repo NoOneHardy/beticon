@@ -1,5 +1,6 @@
 package ch.no1hardy.service.game.mapping;
 
+import ch.no1hardy.service.game.service.GameResponseContext;
 import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.game.web.BetRes;
 import ch.no1hardy.service.game.web.ExtendedTeamRes;
@@ -40,14 +41,14 @@ public abstract class GameMapper {
     @Mapping(target = "groupName", source = "group.name")
     @Mapping(target = "teamHome", source = "teamHomeId", qualifiedByName = "toExtendedTeam")
     @Mapping(target = "teamGuest", source = "teamGuestId", qualifiedByName = "toExtendedTeam")
-    public abstract BetGameRes toDto(Game game, @Context GameData data);
+    public abstract BetGameRes toDto(Game game, @Context GameResponseContext data);
 
-    public abstract List<BetGameRes> toDto(List<Game> games, @Context GameData data);
+    public abstract List<BetGameRes> toDto(List<Game> games, @Context GameResponseContext data);
 
     @Mapping(target = "scoreTeamHome", source = "scoreline.home")
     @Mapping(target = "scoreTeamGuest", source = "scoreline.guest")
     @Mapping(target = "points", expression = "java(toDto(data.pointsOf(bet)))")
-    protected abstract BetRes toDto(PlacedBet bet, @Context GameData data);
+    protected abstract BetRes toDto(PlacedBet bet, @Context GameResponseContext data);
 
     @Mapping(target = "correctWinner", qualifiedByName = "nullIfZero")
     @Mapping(target = "correctGoalsHome", qualifiedByName = "nullIfZero")
@@ -59,7 +60,7 @@ public abstract class GameMapper {
     protected abstract ScoreRes toDto(Score entity);
 
     @Named("toExtendedTeam")
-    protected ExtendedTeamRes toExtendedTeam(String teamId, @Context GameData data) {
+    protected ExtendedTeamRes toExtendedTeam(String teamId, @Context GameResponseContext data) {
         return new ExtendedTeamRes(
                 data.teams().team(teamId),
                 data.teams().previousGamesOf(teamId).stream().map(game -> toPreviousGameDto(game, data)).toList()
@@ -70,10 +71,10 @@ public abstract class GameMapper {
     @Mapping(target = "teamHome", source = "teamHomeId", qualifiedByName = "toTeam")
     @Mapping(target = "teamGuest", source = "teamGuestId", qualifiedByName = "toTeam")
     @Mapping(target = "result", qualifiedByName = "toPreviousResult")
-    protected abstract PreviousGameRes toPreviousGameDto(Game game, @Context GameData data);
+    protected abstract PreviousGameRes toPreviousGameDto(Game game, @Context GameResponseContext data);
 
     @Named("toTeam")
-    protected TeamRes toTeam(String teamId, @Context GameData data) {
+    protected TeamRes toTeam(String teamId, @Context GameResponseContext data) {
         return data.teams().team(teamId);
     }
 

@@ -47,14 +47,14 @@ public class GroupService {
         return responses.toDto(group);
     }
 
-    private List<Group> listRaw() {
+    private List<Group> activeGroups() {
         return repository.findAll().stream()
                 .filter(Group::isActive)
                 .toList();
     }
 
     public List<GroupOptionRes> listOptions() {
-        return listRaw().stream()
+        return activeGroups().stream()
                 .sorted(Comparator.comparing(Group::getOrder).thenComparing(Group::getName))
                 .map(
                         group -> new GroupOptionRes(
@@ -112,11 +112,11 @@ public class GroupService {
     }
 
     private long countActiveGames() {
-        return listRaw().stream().flatMap(group -> group.getGames().stream()).filter(Game::isActive).count();
+        return activeGroups().stream().flatMap(group -> group.getGames().stream()).filter(Game::isActive).count();
     }
 
     public Double getOverallResultPercentage() {
-        long totalResults = listRaw().stream()
+        long totalResults = activeGroups().stream()
                 .map(Group::getGames)
                 .flatMap(List::stream)
                 .filter(Game::isActive)
@@ -129,7 +129,7 @@ public class GroupService {
     }
 
     public List<CardGroupRes> getCardGroups() {
-        return responses.toCards(listRaw().stream().filter(group -> !group.getGames().isEmpty()).toList());
+        return responses.toCards(activeGroups().stream().filter(group -> !group.getGames().isEmpty()).toList());
     }
 
     public OverviewRes getOverview() {

@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.user.service.ApplicationService;
@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
 @Transactional
-class UserPointsDataTest {
+class UserPointsFlowTest {
     @Autowired
     private ProfileService profileService;
     @Autowired

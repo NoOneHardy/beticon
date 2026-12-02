@@ -9,7 +9,7 @@ import org.springframework.modulith.test.ApplicationModuleTest;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class VerificationModuleTestBase {
     @Autowired
     protected JdbcTemplate jdbcTemplate;

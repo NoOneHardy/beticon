@@ -241,7 +241,7 @@ class GameWritesTest extends GameModuleTestBase {
                         .queryForMap("select group_id, team_home_id, team_guest_id from game where id = ?", res.id())
         ).isEqualTo(Map.of("group_id", "a", "team_home_id", "sui", "team_guest_id", "ger"));
         assertThat(res.teamHome().team().id()).isEqualTo("sui");
-        verify(notificationService).send(
+        verify(notificationService).sendOrLogFailure(
                 List.of(
                         new NotificationMessage(
                                 List.of("me", "other"), NotificationType.NEW_GAME, "Neues Spiel!",
@@ -285,14 +285,15 @@ class GameWritesTest extends GameModuleTestBase {
     }
 
     @Test
-    @DisplayName("create(GameReq) - should store nothing when the notification about it cannot be built")
-    void rollsBackGameWhenNotificationFails() {
+    @DisplayName("create(GameReq) - should keep the game and answer with it when the notification about it cannot be built")
+    void keepsGameWhenNotificationFails() {
         doThrow(new IllegalStateException("no recipients")).when(userLookup).getActiveUserIds();
 
-        GameReq req = new GameReq(LocalDateTime.of(2026, 6, 11, 18, 0), "a", "sui", "ger");
-        assertThatThrownBy(() -> gameService.create(req)).hasMessage("no recipients");
+        BetGameRes res = gameService.create(new GameReq(LocalDateTime.of(2026, 6, 11, 18, 0), "a", "sui", "ger"));
 
-        assertThat(count("game")).isEqualTo(4);
+        assertThat(res.id()).isNotNull();
+        assertThat(count("game")).isEqualTo(5);
+        verifyNoInteractions(notificationService);
     }
 
     @Test

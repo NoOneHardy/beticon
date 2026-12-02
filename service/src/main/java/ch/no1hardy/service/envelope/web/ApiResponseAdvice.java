@@ -1,6 +1,5 @@
 package ch.no1hardy.service.envelope.web;
 
-import ch.no1hardy.service.envelope.RawResponse;
 import ch.no1hardy.service.envelope.service.GlobalDataService;
 import ch.no1hardy.service.shared.error.ApiError;
 import lombok.AllArgsConstructor;
@@ -27,10 +26,7 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
             @NonNull MethodParameter returnType,
             @NonNull Class<? extends HttpMessageConverter<?>> converterType
     ) {
-
-        if (returnType.getMethod() == null) return false;
-
-        return !returnType.getMethod().isAnnotationPresent(RawResponse.class);
+        return returnType.getMethod() != null;
     }
 
     @Override

@@ -1,4 +1,4 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.shared.error;
 
 import ch.no1hardy.service.ApiTestBase;
 import org.junit.jupiter.api.DisplayName;

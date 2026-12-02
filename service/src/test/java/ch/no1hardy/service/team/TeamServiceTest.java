@@ -29,7 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 class TeamServiceTest {
     @MockitoBean
     private StorageService storageService;

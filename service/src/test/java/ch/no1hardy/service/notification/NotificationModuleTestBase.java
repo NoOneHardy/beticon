@@ -19,7 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class NotificationModuleTestBase {
     @Autowired
     protected JdbcTemplate jdbcTemplate;

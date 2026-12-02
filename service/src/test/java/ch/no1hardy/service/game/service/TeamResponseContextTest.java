@@ -1,4 +1,4 @@
-package ch.no1hardy.service.game.mapping;
+package ch.no1hardy.service.game.service;
 
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.Score;
@@ -11,7 +11,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class GameTeamsTest {
+public class TeamResponseContextTest {
     @Test
     @DisplayName("previousGamesOf(String) - should return the games of the team only, home games first")
     void returnsGamesOfTeam() {
@@ -41,7 +41,7 @@ public class GameTeamsTest {
     }
 
     private List<Game> previousGames(Game... games) {
-        return new GameTeams(Map.of(), List.of(games)).previousGamesOf("team-1");
+        return new TeamResponseContext(Map.of(), List.of(games)).previousGamesOf("team-1");
     }
 
     private Game createGame(String home, String guest, boolean isKnockout, boolean hasResult) {

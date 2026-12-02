@@ -7,7 +7,7 @@ import ch.no1hardy.service.team.TeamService;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class GameModuleTestBase {
     @MockitoBean
     protected TeamService teamService;

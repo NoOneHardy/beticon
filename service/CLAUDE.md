@@ -9,7 +9,7 @@ Run from the repo root:
 ```bash
 ./gradlew :service:build
 ./gradlew :service:lint      # Spotless with the Eclipse formatter (config/eclipse-formatter.xml); fix with :service:spotlessApply
-./gradlew :service:test      # JUnit 5; @ApplicationModuleTest + embedded H2 for module tests, @WebMvcTest slice (ApiTestBase) for API tests, @SpringBootTest for end-to-end tests and for tests not yet drained into a module
+./gradlew :service:test      # JUnit 5; @ApplicationModuleTest + embedded H2 for module tests, @WebMvcTest slice (ApiTestBase) for API tests, @SpringBootTest for end-to-end flow tests
 ./gradlew :service:bootRun   # http://localhost:26001
 ```
 
@@ -25,11 +25,11 @@ Find the lines with `grep -n` first, then read those ranges. Read a whole file o
 
 ## Where things live
 
-The service is becoming a set of Spring Modulith application modules: top-level packages under `ch.no1hardy.service`, one per Glossary concept (`game`, `bet`, …) plus a few technical ones (`shared`, `storage`, `envelope`). ADR 0002 explains the split, ADRs 0003, 0005 and 0006 how modules work together.
+The service is a set of Spring Modulith application modules: top-level packages under `ch.no1hardy.service`, one per Glossary concept (`game`, `bet`, …) plus a few technical ones (`shared`, `storage`, `envelope`). ADR 0002 explains the split, ADRs 0003, 0005 and 0006 how modules work together.
 
 - A module's root package holds only its interface: the service other modules call, plus the records, events and owned interfaces (ADR 0003) they need. Everything else sits in role sub-packages (`CODING_STANDARDS.md` "Layers"), which other modules see only through `@NamedInterface`. `shared` is the exception: it is open, so all its sub-packages are visible.
 - **Module map**: read `service/docs/modules/components.puml` to learn which modules exist and who depends on whom. `ModularityTest` verifies the boundaries and keeps the diagram current: when it is out of date, the test rewrites it and fails; commit the rewritten file, so reviewers see each new dependency.
-- The old layer packages (`LAYER_PACKAGES` in `ModularityTest`) are being drained: each module ticket moves one concept out of them and shortens that list. Packages on the list are missing from the diagram and unchecked by `verify()`. New code goes into the module of its concept once that module exists.
+- Every package under `ch.no1hardy.service` is a module: new code goes into the module of its concept, and a new top-level package shows up in `verify()` and the diagram.
 
 - Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/), security exceptions in `AuthExceptionHandler` (auth/web/), which is ordered before it; `ApiResponseAdvice` (envelope/web/) wraps successful responses in the `BaseResponse` envelope and builds its GlobalData there, once, when the body is written.
 - Authentication: `JwtAuthenticationFilter` (auth/web/) validates tokens. `AuthService` (auth/) gives the logged-in user's id, `UserLookup` (user/) the user's data as a record.

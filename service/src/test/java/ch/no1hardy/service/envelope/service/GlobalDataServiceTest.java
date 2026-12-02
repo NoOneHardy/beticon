@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 class GlobalDataServiceTest {
     @Autowired
     private GlobalDataService service;

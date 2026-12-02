@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 class LoginServiceTest {
     @Autowired
     private LoginService service;

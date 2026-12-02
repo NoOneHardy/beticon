@@ -1,5 +1,7 @@
 package ch.no1hardy.service.game.mapping;
 
+import ch.no1hardy.service.game.service.GameResponseContext;
+import ch.no1hardy.service.game.service.TeamResponseContext;
 import ch.no1hardy.service.game.GameModuleTestBase;
 import ch.no1hardy.service.game.web.BetRes;
 import ch.no1hardy.service.game.BetPoints;
@@ -23,7 +25,9 @@ public class GameMapperTest extends GameModuleTestBase {
         Game game = new Game();
         game.setId("game-1");
         PlacedBet bet = new PlacedBet("bet-1", "game-1", new Scoreline(2, 1), 2, null);
-        GameData data = new GameData(new GameTeams(Map.of(), List.of()), Map.of("game-1", bet), points);
+        GameResponseContext data = new GameResponseContext(
+                new TeamResponseContext(Map.of(), List.of()), Map.of("game-1", bet), points
+        );
         return gameMapper.toDto(game, data).bet();
     }
 

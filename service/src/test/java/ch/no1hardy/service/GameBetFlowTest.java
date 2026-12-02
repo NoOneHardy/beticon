@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.game.GroupService;
@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
-class GameBetDataTest {
+class GameBetFlowTest {
     @Autowired
     private GameService gameService;
     @Autowired

@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 class DashboardServiceTest {
     private static final RankingRes ABOVE = new RankingRes("other", "other", null, 40, 1, 1);
     private static final RankingRes MINE = new RankingRes("me", "me", null, 30, 2, 2);

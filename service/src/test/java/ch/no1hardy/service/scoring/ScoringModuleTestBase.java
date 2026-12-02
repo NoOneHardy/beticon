@@ -19,7 +19,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class ScoringModuleTestBase {
     @Autowired
     protected JdbcTemplate jdbcTemplate;

@@ -15,9 +15,6 @@ public class LoginService {
     private final LoginHooks loginHooks;
     private final AuthenticationManager authenticationManager;
 
-    /**
-     * @return the id of the user who logged in
-     */
     public String login(String username, String password) {
         loginHooks.beforeLogin();
         return credentialsLookup.findCredentialsByUsername(username.trim())

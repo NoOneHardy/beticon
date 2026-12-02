@@ -8,7 +8,7 @@ import org.springframework.modulith.test.ApplicationModuleTest;
 
 import java.util.List;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class PreferenceModuleTestBase {
     @Autowired
     protected JdbcTemplate jdbcTemplate;
