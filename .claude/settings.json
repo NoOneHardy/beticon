@@ -2,7 +2,16 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Grep",
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.command // \"\"' | grep -qE '^[[:space:]]*cd[[:space:]]' && { echo 'Run commands from the repo root without a leading cd: use absolute paths, git -C <dir> and ./gradlew :service:<task>.' >&2; exit 2; }; exit 0"
+          }
+        ]
+      },
+      {
+        "matcher": "Grep",
         "hooks": [
           {
             "type": "command",
