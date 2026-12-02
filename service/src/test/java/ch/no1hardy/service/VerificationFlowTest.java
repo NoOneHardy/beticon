@@ -189,7 +189,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendEmailVerificationMail() - should mail the logged-in user a code that confirms the email")
+    @DisplayName("resendToLoggedInUser() - should mail the logged-in user a code that confirms the email")
     void confirmsEmailAfterResend() {
         assertThat(resend()).isTrue();
 
@@ -198,7 +198,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendPasswordResetMail(String) - should mail a code that resets the password")
+    @DisplayName("sendLink(String) - should mail a code that resets the password")
     void resetsPassword() {
         assertThat(requestReset()).isTrue();
 
@@ -209,7 +209,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendEmailVerificationMail() - should issue an email code valid for the configured minutes")
+    @DisplayName("resendToLoggedInUser() - should issue an email code valid for the configured minutes")
     void storesEmailCode() {
         resend();
 
@@ -217,7 +217,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendPasswordResetMail(String) - should issue a reset code valid for the configured minutes")
+    @DisplayName("sendLink(String) - should issue a reset code valid for the configured minutes")
     void storesPasswordResetCode() {
         requestReset();
 
@@ -296,7 +296,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendEmailVerificationMail() - should issue no code when the email is already verified")
+    @DisplayName("resendToLoggedInUser() - should issue no code when the email is already verified")
     void issuesNothingForVerifiedEmail() {
         jdbcTemplate.update("update `beticon-user` set email_verified_at = now() where id = 'me'");
 
