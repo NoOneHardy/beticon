@@ -1,5 +1,6 @@
 package ch.no1hardy.service.controller;
 
+import ch.no1hardy.service.ApiTestBase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

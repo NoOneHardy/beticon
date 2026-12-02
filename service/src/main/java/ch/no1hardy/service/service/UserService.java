@@ -1,12 +1,14 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.Credentials;
+import ch.no1hardy.service.auth.CredentialsLookup;
+import ch.no1hardy.service.auth.LoginHooks;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.exception.user.UserValidationException;
 import ch.no1hardy.service.exception.user.UsernameNotFoundException;
 import ch.no1hardy.service.exception.verification.VerificationException;
 import ch.no1hardy.service.front.user.CheckRes;
-import ch.no1hardy.service.front.user.LoginReq;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
@@ -26,12 +28,9 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -41,7 +40,7 @@ import java.util.Optional;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @RequiredArgsConstructor
-public class UserService {
+public class UserService implements CredentialsLookup, LoginHooks {
     /** What getCurrentUser returns when nobody is logged in. */
     private static final UserRes NO_USER = new UserRes(
             null,
@@ -66,11 +65,9 @@ public class UserService {
     private final UserRepository repository;
     private final GroupRepository groupRepository;
     private final UserMapper mapper;
-    private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
     private final FileService fileService;
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
     private final VerificationService verificationService;
     private final MailService mailService;
     private final Logger logger = LoggerFactory.getLogger(UserService.class);
@@ -263,12 +260,12 @@ public class UserService {
     }
 
     public UserRes update(@NotNull UserReq dto) {
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         return update(user.getId(), dto);
     }
 
     public UserRes updateAvatar(@NotNull MultipartFile avatar) {
-        User currentUser = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User currentUser = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         currentUser.setAvatarUrl(fileService.storeAvatar(avatar, currentUser.getId()));
         return mapper.toDto(repository.save(currentUser));
     }
@@ -286,26 +283,29 @@ public class UserService {
         return mapper.toDto(repository.save(user));
     }
 
-    /**
-     * Log in a user using their username and password.
-     *
-     * @param dto the LoginReq DTO containing username and password.
-     * @return the logged-in user as UserRes DTO.
-     * @throws AuthenticationException if authentication fails (e.g., wrong username or password).
-     * @throws UserNotFoundException   if the user with the given username does not exist.
-     */
-    public UserRes login(@NotNull LoginReq dto) throws AuthenticationException, UserNotFoundException {
+    @Override
+    public Credentials getCredentials(String userId) throws UserNotFoundException {
+        return toCredentials(getRaw(userId));
+    }
+
+    @Override
+    public Optional<Credentials> findCredentialsByUsername(String username) {
+        return repository.findByUsername(username).map(this::toCredentials);
+    }
+
+    private Credentials toCredentials(User user) {
+        return new Credentials(user.getId(), user.getPassword(), user.getRole().name());
+    }
+
+    @Override
+    @Transactional
+    public void beforeLogin() {
         verificationService.clearExpiredCodes();
-        return repository.findByUsername(dto.username().trim())
-                .map(user -> {
-                    authenticationManager.authenticate(
-                            new UsernamePasswordAuthenticationToken(
-                                    user.getId(),
-                                    dto.password().trim()
-                            )
-                    );
-                    return mapper.toDto(user);
-                }).orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+    }
+
+    @Override
+    public UserRes buildLoginResponse(String userId) throws UserNotFoundException {
+        return get(userId);
     }
 
     /**
@@ -314,7 +314,7 @@ public class UserService {
      * @return the current user as UserRes DTO, or an empty UserRes if not authenticated.
      */
     public UserRes getCurrentUser() {
-        return authService.getLoggedInUser().map(mapper::toDto).orElse(NO_USER);
+        return currentUserService.getLoggedInUser().map(mapper::toDto).orElse(NO_USER);
     }
 
     /**
@@ -373,7 +373,7 @@ public class UserService {
      * @throws NotLoggedInException if no user is logged in.
      */
     public boolean sendEmailVerificationMail() {
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         if (user.isEmailConfirmed()) {
             this.logger
                     .info("Not sending verification email to {} because email is already verified", user.getUsername());

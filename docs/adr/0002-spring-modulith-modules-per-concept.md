@@ -4,7 +4,7 @@ The service is organised so that everything about one domain concept sits in one
 
 Code that belongs to no concept gets a technical module instead. `shared` sits at the bottom of the graph and depends on no other module. It holds the error contract (`ApiException`, `ApiError`, the catch-all exception handler) and the generic helpers. It is registered as a Modulith shared module, so every module test loads it. It is also an open module: since nearly all of it is meant for other modules, its topic sub-packages (`error`, `persistence`, `mapping`, `helper`) are visible without `@NamedInterface`. Other technical modules (`storage`, the response `envelope`) are ordinary modules that happen to own no Glossary term.
 
-A module's root package holds only its interface: the service other modules call, plus the types and events they need. Everything else sits in internal sub-packages split by class role. `CODING_STANDARDS.md` lists the usual roles (`web`, `persistence`, `mapping`, `domain`) as a guide. A sub-package is visible to other modules only when it is marked `@NamedInterface`.
+A module's root package holds only its interface: the service other modules call, plus the types and events they need. Everything else sits in internal sub-packages split by class role. `CODING_STANDARDS.md` lists the usual roles (`web`, `service`, `persistence`, `mapping`, `domain`, `config`) as a guide. A sub-package is visible to other modules only when it is marked `@NamedInterface`.
 
 ## Considered Options
 

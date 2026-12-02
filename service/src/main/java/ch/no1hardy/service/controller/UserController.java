@@ -1,16 +1,12 @@
 package ch.no1hardy.service.controller;
 
 import ch.no1hardy.service.front.user.CheckRes;
-import ch.no1hardy.service.front.user.LoginReq;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
-import ch.no1hardy.service.service.JwtService;
 import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.service.UserService;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +22,6 @@ public class UserController {
     private final UserService service;
     private final NotificationService notificationService;
     private final Logger logger = LoggerFactory.getLogger(UserController.class);
-    private final JwtService jwtService;
 
     @DeleteMapping("/notification/{id}")
     @PreAuthorize("isAuthenticated()")
@@ -76,31 +71,6 @@ public class UserController {
     public UserRes create(@RequestBody UserReq dto) {
         logger.info("POST /user");
         return this.service.create(dto);
-    }
-
-    @PostMapping("/login")
-    @ResponseBody
-    public UserRes login(@RequestBody LoginReq dto, HttpServletResponse response) {
-        logger.info("POST /login");
-        UserRes user = this.service.login(dto);
-
-        response.addCookie(jwtService.generateJwtCookie(user.id()));
-        return user;
-    }
-
-    @PreAuthorize("isAuthenticated()")
-    @PostMapping("/log-out")
-    @ResponseBody
-    public Boolean logout(HttpServletResponse response) {
-        logger.info("POST /log-out");
-        Cookie cookie = new Cookie("jwt", null);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setPath("/");
-        cookie.setMaxAge(0);
-
-        response.addCookie(cookie);
-        return true;
     }
 
     @PreAuthorize("hasRole('ADMIN')")

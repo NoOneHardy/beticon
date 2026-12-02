@@ -35,7 +35,7 @@ public class GameServiceTest {
     private UserService userService;
 
     @MockitoBean
-    private AuthService authService;
+    private CurrentUserService currentUserService;
 
     @MockitoBean
     private GameRepository repository;
@@ -66,7 +66,7 @@ public class GameServiceTest {
         game.setGroup(knockout);
         game.setTimestamp(LocalDateTime.now().plusDays(1));
 
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
         when(repository.findById("game-1")).thenReturn(Optional.of(game));
 
         assertThrows(KnockoutTieException.class, () -> service.uploadBet("game-1", new BetReq("game-1", null, 0, 1)));
@@ -75,7 +75,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return empty list when no games are available")
     void shouldReturnEmptyListWhenNoGamesAvailable() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
         when(repository.findAll()).thenReturn(List.of());
 
         List<BetGameRes> result = service.getUpcomingGames();
@@ -88,7 +88,7 @@ public class GameServiceTest {
         User otherUser = new User();
         otherUser.setId("other-user");
 
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
         Game game1 = new Game();
         game1.setId("game-1");
         game1.setBets(
@@ -117,7 +117,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should filter games in the next 5 days")
     void shouldFilterGamesInNextFiveDays() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game game1 = new Game();
         game1.setId("game-1");
@@ -141,7 +141,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return only active games")
     void shouldReturnOnlyActiveGames() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game game1 = new Game();
         game1.setId("game-1");
@@ -162,7 +162,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return games without a result")
     void shouldReturnGamesWithoutAResult() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game game1 = new Game();
         game1.setId("game-1");
@@ -185,7 +185,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return up to 5 games")
     void shouldReturnUpToFiveGames() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game game1 = new Game();
         game1.setId("game-1");
@@ -225,7 +225,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return games sorted by timestamp ascending")
     void shouldReturnGamesSortedByTimestampAscending() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game game1 = new Game();
         game1.setId("game-1");
@@ -255,7 +255,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should exclude games that have already started")
     void shouldExcludeGamesThatHaveAlreadyStarted() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game pastGame = new Game();
         pastGame.setId("past-game");
@@ -278,7 +278,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should include game whose score is soft-deleted (hasResult is false)")
     void shouldIncludeGameWithDeletedScore() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Score deletedScore = new Score();
         deletedScore.setId("deleted-score");
@@ -301,7 +301,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should return the 5 games with the earliest timestamps when more qualify")
     void shouldReturnEarliestFiveGamesWhenMoreThanFiveQualify() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         List<Game> games = new ArrayList<>();
         for (int i = 1; i <= 7; i++) {
@@ -327,7 +327,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getUpcomingGames() - should apply all filters simultaneously")
     void shouldApplyAllFiltersSimultaneously() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game validGame = new Game();
         validGame.setId("valid-game");
@@ -387,7 +387,7 @@ public class GameServiceTest {
         Game game3 = GameHelper.createGame("game-3");
 
         when(repository.findAll()).thenReturn(List.of(game1, game2, game3));
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         List<BetGameRes> result = service.getRecentResults();
 
@@ -407,7 +407,7 @@ public class GameServiceTest {
         score2.setUpdatedAt(LocalDateTime.now());
 
         when(repository.findAll()).thenReturn(List.of(game1, game2));
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         List<BetGameRes> result = service.getRecentResults();
 
@@ -429,7 +429,7 @@ public class GameServiceTest {
 
         when(repository.findAll()).thenReturn(games);
 
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
         List<BetGameRes> result = service.getRecentResults();
 
         assertEquals(5, result.size());
@@ -440,7 +440,7 @@ public class GameServiceTest {
     @Test
     @DisplayName("getRecentResults() - should return recent results")
     void shouldReturnRecentResults() {
-        when(authService.getLoggedInUser()).thenReturn(Optional.of(user));
+        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(user));
 
         Game game1 = GameHelper.createGame("game-1");
         Score score1 = GameHelper.createScore("score-1", game1, 2, 1);

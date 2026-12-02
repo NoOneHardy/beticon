@@ -1,17 +1,19 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.SecurityHelper;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.Credentials;
+import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.shared.helper.TestUtils;
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.exception.user.UserNotFoundException;
 import ch.no1hardy.service.exception.verification.VerificationException;
 import ch.no1hardy.service.front.user.CheckRes;
-import ch.no1hardy.service.front.user.LoginReq;
 import ch.no1hardy.service.front.user.UserReq;
 import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
 import ch.no1hardy.service.model.group.GroupRepository;
+import ch.no1hardy.service.model.user.Role;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
 import ch.no1hardy.service.model.verification.VerificationCode;
@@ -20,14 +22,11 @@ import ch.no1hardy.service.model.verification.VerificationCodeType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -55,9 +54,6 @@ public class UserServiceTest {
 
     @MockitoBean
     private AuthService authService;
-
-    @MockitoBean
-    private AuthenticationManager authenticationManager;
 
     @MockitoSpyBean
     private VerificationCodeRepository verificationCodeRepository;
@@ -360,7 +356,7 @@ public class UserServiceTest {
         loggedInUser.setLastname("Hardy");
         loggedInUser.setPassword("oldhashedpassword");
 
-        SecurityHelper.mockUserLogin(authService, loggedInUser);
+        SecurityHelper.mockUserLogin(authService, loggedInUser.getId());
         Mockito.doReturn(loggedInUser).when(repository).save(ArgumentMatchers.any());
         Mockito.doReturn(Optional.of(loggedInUser)).when(repository).findById("user-id-123");
 
@@ -406,7 +402,7 @@ public class UserServiceTest {
         otherUser.setLastname("User");
         otherUser.setPassword("other-hashed-password");
 
-        SecurityHelper.mockUserLogin(authService, loggedInUser);
+        SecurityHelper.mockUserLogin(authService, loggedInUser.getId());
         Mockito.doReturn(Optional.of(loggedInUser)).when(repository).findById("user-self");
         Mockito.doReturn(Optional.of(otherUser)).when(repository).findById("user-other");
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(repository)
@@ -433,7 +429,8 @@ public class UserServiceTest {
         User user = new User();
         user.setId("user-id-123");
 
-        SecurityHelper.mockUserLogin(authService, user);
+        SecurityHelper.mockUserLogin(authService, user.getId());
+        Mockito.doReturn(Optional.of(user)).when(repository).findById("user-id-123");
 
         UserRes currentUser = service.getCurrentUser();
         assertNotNull(currentUser);
@@ -578,47 +575,93 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("login() - should trim leading and trailing whitespace from username before lookup")
-    void login_shouldTrimUsername() {
+    @DisplayName("getCredentials(String) - should return the id, password hash and role of the user")
+    void getCredentials01() {
         User user = new User();
         user.setId("user-1");
-        when(repository.findByUsername("No1Hardy")).thenReturn(Optional.of(user));
+        user.setPassword("hash");
+        user.setRole(Role.ADMIN);
+        Mockito.doReturn(Optional.of(user)).when(repository).findById("user-1");
 
-        LoginReq req = new LoginReq("  No1Hardy  ", "password");
-
-        service.login(req);
-
-        verify(repository).findByUsername("No1Hardy");
-        Mockito.verify(repository, Mockito.never()).findByUsername("  No1Hardy  ");
+        assertEquals(new Credentials("user-1", "hash", "ADMIN"), service.getCredentials("user-1"));
     }
 
     @Test
-    @DisplayName("login() - should trim leading and trailing whitespace from password before authentication")
-    void login_shouldTrimPassword() {
-        User user = new User();
-        user.setId("user-1");
-        when(repository.findByUsername("No1Hardy")).thenReturn(Optional.of(user));
-
-        LoginReq req = new LoginReq("No1Hardy", "  password  ");
-
-        service.login(req);
-
-        ArgumentCaptor<UsernamePasswordAuthenticationToken> captor = ArgumentCaptor.captor();
-        verify(authenticationManager).authenticate(captor.capture());
-        assertEquals("password", captor.getValue().getCredentials());
+    @DisplayName("getCredentials(String) - should throw UserNotFoundException for an unknown id")
+    void getCredentials02() {
+        assertThrows(UserNotFoundException.class, () -> service.getCredentials("unknown"));
     }
 
     @Test
-    @DisplayName("login() - should throw BadCredentialsException when trimmed username is not found")
-    void login_shouldThrowWhenTrimmedUsernameNotFound() {
-        when(repository.findByUsername("No1Hardy")).thenReturn(Optional.empty());
+    @DisplayName("findCredentialsByUsername(String) - should return the credentials of the user with that username")
+    void findCredentialsByUsername01() {
+        User user = new User();
+        user.setId("user-1");
+        user.setPassword("hash");
+        Mockito.doReturn(Optional.of(user)).when(repository).findByUsername("No1Hardy");
 
-        LoginReq req = new LoginReq("  No1Hardy  ", "password");
-
-        assertThrows(
-                org.springframework.security.authentication.BadCredentialsException.class,
-                () -> service.login(req)
+        assertEquals(
+                Optional.of(new Credentials("user-1", "hash", "USER")), service.findCredentialsByUsername("No1Hardy")
         );
+    }
+
+    @Test
+    @DisplayName("findCredentialsByUsername(String) - should return empty for an unknown username")
+    void findCredentialsByUsername02() {
+        assertTrue(service.findCredentialsByUsername("Nobody").isEmpty());
+    }
+
+    @Test
+    @DisplayName("beforeLogin() - should delete expired verification codes and keep valid ones")
+    void beforeLogin01() {
+        VerificationCode expired = new User().createVerificationCode(VerificationCodeType.EMAIL, -1);
+        VerificationCode valid = new User().createVerificationCode(VerificationCodeType.EMAIL, 10);
+        Mockito.doReturn(List.of(expired, valid)).when(verificationCodeRepository).findAll();
+        Mockito.doNothing().when(verificationCodeRepository).delete(ArgumentMatchers.any());
+
+        service.beforeLogin();
+
+        verify(verificationCodeRepository).delete(expired);
+        Mockito.verify(verificationCodeRepository, Mockito.never()).delete(valid);
+    }
+
+    @Test
+    @DisplayName("beforeLogin() - should delete no code when deleting one of them fails")
+    void beforeLogin02() {
+        VerificationCode first = saveExpiredCode("first");
+        VerificationCode second = saveExpiredCode("second");
+        Mockito.doThrow(new IllegalStateException("delete failed")).when(verificationCodeRepository)
+                .delete(ArgumentMatchers.argThat(code -> code != null && code.getId().equals(second.getId())));
+
+        assertThrows(IllegalStateException.class, () -> service.beforeLogin());
+
+        assertTrue(verificationCodeRepository.findById(first.getId()).isPresent());
+        assertTrue(verificationCodeRepository.findById(second.getId()).isPresent());
+    }
+
+    private VerificationCode saveExpiredCode(String name) {
+        User user = new User();
+        user.setUsername(name);
+        user.setPassword("hash");
+        user.setEmail(name + "@test.ch");
+        user.setFirstname("First");
+        user.setLastname("Last");
+        repository.save(user);
+        return verificationCodeRepository.save(user.createVerificationCode(VerificationCodeType.EMAIL, -1));
+    }
+
+    @Test
+    @DisplayName("buildLoginResponse(String) - should return the user as DTO")
+    void buildLoginResponse01() {
+        User user = new User();
+        user.setId("user-1");
+        user.setUsername("No1Hardy");
+        Mockito.doReturn(Optional.of(user)).when(repository).findById("user-1");
+
+        UserRes res = service.buildLoginResponse("user-1");
+
+        assertEquals("user-1", res.id());
+        assertEquals("No1Hardy", res.username());
     }
 
     @Test

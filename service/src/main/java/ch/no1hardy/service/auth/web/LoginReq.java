@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.user;
+package ch.no1hardy.service.auth.web;
 
 public record LoginReq(
         String username,

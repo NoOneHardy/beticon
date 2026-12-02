@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class PreferencesService {
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
     private final PreferencesMapper mapper;
     private final NotificationPreferenceRepository notificationPreferenceRepository;
     private final PreferenceKeyProvider preferenceKeyProvider;
@@ -43,7 +43,7 @@ public class PreferencesService {
      * @return a list of notification preferences wrapped in an Optional
      */
     public Optional<List<NotificationPreference>> getNotificationPrefsRaw() {
-        return authService.getLoggedInUser().map(this::getNotificationPrefsRaw);
+        return currentUserService.getLoggedInUser().map(this::getNotificationPrefsRaw);
     }
 
     /**

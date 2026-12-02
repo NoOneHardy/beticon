@@ -2,7 +2,7 @@ package ch.no1hardy.service.mapper;
 
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.service.AuthService;
+import ch.no1hardy.service.service.CurrentUserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 public class UserHelperTest {
     @MockitoBean
-    private AuthService service;
+    private CurrentUserService service;
 
     @Autowired
     private UserHelper userHelper;

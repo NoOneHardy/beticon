@@ -1,5 +1,6 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.auth.config;
 
+import ch.no1hardy.service.auth.web.JwtAuthenticationFilter;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

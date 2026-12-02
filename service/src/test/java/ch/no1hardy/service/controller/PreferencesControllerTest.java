@@ -1,5 +1,6 @@
 package ch.no1hardy.service.controller;
 
+import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.front.preferences.NotificationPreferenceReq;
 import ch.no1hardy.service.model.notification.Channel;
 import ch.no1hardy.service.model.notification.NotificationType;

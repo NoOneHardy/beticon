@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.dashboard.DashboardData;
 import ch.no1hardy.service.front.dashboard.GlobalStatistics;
 import ch.no1hardy.service.front.dashboard.Statistics;
@@ -24,7 +24,7 @@ public class DashboardService {
     @Value("${beticon.participation.fee}")
     private Integer participationFee;
 
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
     private final UserService userService;
     private final GameService gameService;
     private final LeaderboardService leaderboardService;
@@ -65,7 +65,7 @@ public class DashboardService {
      * @throws NotLoggedInException if the user is not logged in
      * */
     public UserSummary getUserSummary() throws NotLoggedInException {
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
 
         Boolean isConfirmed;
         if (user.getUserApplicationStatus() == UserApplicationStatus.ACCEPTED
@@ -89,7 +89,7 @@ public class DashboardService {
      * @throws NotLoggedInException if the user is not logged in
      */
     public Statistics getStatistics() throws NotLoggedInException {
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
         return getStatistics(user);
     }
 

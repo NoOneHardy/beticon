@@ -1,8 +1,9 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.GameHelper;
-import ch.no1hardy.service.SecurityHelper;
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.SecurityHelper;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.dashboard.GlobalStatistics;
 import ch.no1hardy.service.front.dashboard.Statistics;
 import ch.no1hardy.service.front.home.HomeRes;

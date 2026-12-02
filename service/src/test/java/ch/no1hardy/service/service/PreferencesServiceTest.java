@@ -22,12 +22,12 @@ public class PreferencesServiceTest {
 
     @BeforeEach
     void beforeEach() {
-        AuthService authService = Mockito.mock(AuthService.class);
+        CurrentUserService currentUserService = Mockito.mock(CurrentUserService.class);
         PreferencesMapper mapper = Mockito.mock(PreferencesMapper.class);
         NotificationPreferenceRepository notificationPrefRepo = Mockito.mock(NotificationPreferenceRepository.class);
         PreferenceKeyProvider preferenceKeyProvider = new PreferenceKeyProvider();
 
-        service = new PreferencesService(authService, mapper, notificationPrefRepo, preferenceKeyProvider);
+        service = new PreferencesService(currentUserService, mapper, notificationPrefRepo, preferenceKeyProvider);
     }
 
     @Test

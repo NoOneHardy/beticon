@@ -1,10 +1,10 @@
 package ch.no1hardy.service.mapper;
 
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.Game;
 import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.service.AuthService;
+import ch.no1hardy.service.service.CurrentUserService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.mapstruct.Named;
@@ -24,7 +24,7 @@ public class UserHelper {
     @Value("${beticon.joker.triple}")
     private Integer tripleJokerLimit;
 
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
 
     @Named("getDoubleJokerLimit")
     public Integer getDoubleJokerLimit() {
@@ -44,7 +44,7 @@ public class UserHelper {
      */
     @Named("getUserBet")
     public Bet getUserBet(@NotNull List<Bet> bets) throws NotLoggedInException {
-        User user = authService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
+        User user = currentUserService.getLoggedInUser().orElseThrow(NotLoggedInException::new);
 
         return bets.stream()
                 .filter(bet -> bet.getUser().getId().equals(user.getId()))
@@ -58,7 +58,7 @@ public class UserHelper {
      */
     @Named("getRemainingDoubleJokers")
     public int getRemainingDoubleJokers() {
-        Optional<User> user$ = authService.getLoggedInUser();
+        Optional<User> user$ = currentUserService.getLoggedInUser();
         if (user$.isEmpty()) return getDoubleJokerLimit();
 
         User user = user$.get();
@@ -72,7 +72,7 @@ public class UserHelper {
      */
     @Named("getRemainingTripleJokers")
     public int getRemainingTripleJokers() {
-        Optional<User> user$ = authService.getLoggedInUser();
+        Optional<User> user$ = currentUserService.getLoggedInUser();
         if (user$.isEmpty()) return getTripleJokerLimit();
 
         User user = user$.get();

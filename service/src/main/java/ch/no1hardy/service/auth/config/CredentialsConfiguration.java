@@ -1,8 +1,7 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.auth.config;
 
-import ch.no1hardy.service.exception.user.UserNotFoundException;
-import ch.no1hardy.service.model.user.UserRepository;
-import lombok.AllArgsConstructor;
+import ch.no1hardy.service.auth.CredentialsLookup;
+import ch.no1hardy.service.auth.domain.AuthenticatedUser;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -11,16 +10,13 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
-@AllArgsConstructor
-public class ApplicationConfiguration {
-    private final UserRepository userRepository;
-
+public class CredentialsConfiguration {
     @Bean
-    UserDetailsService userDetailsService() {
-        return id -> userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+    UserDetailsService userDetailsService(CredentialsLookup credentialsLookup) {
+        return id -> new AuthenticatedUser(credentialsLookup.getCredentials(id));
     }
 
     @Bean
@@ -34,9 +30,11 @@ public class ApplicationConfiguration {
     }
 
     @Bean
-    AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService());
-        authProvider.setPasswordEncoder(passwordEncoder());
+    AuthenticationProvider authenticationProvider(
+            UserDetailsService userDetailsService, PasswordEncoder passwordEncoder
+    ) {
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder);
 
         return authProvider;
     }

@@ -1,6 +1,5 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.auth.service;
 
-import ch.no1hardy.service.model.user.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -58,7 +57,7 @@ public class JwtService {
 
     public Boolean isTokenValid(String token, UserDetails userDetails) {
         final String id = extractId(token);
-        return (id.equals(((User) userDetails).getId())) && !isTokenExpired(token);
+        return (id.equals(userDetails.getUsername())) && !isTokenExpired(token);
     }
 
     public Boolean isTokenExpired(String token) {
@@ -72,6 +71,18 @@ public class JwtService {
         cookie.setHttpOnly(true);
         cookie.setPath("/");
         cookie.setMaxAge(jwtExpiration.intValue() / 1000);
+        return cookie;
+    }
+
+    /**
+     * Makes the browser drop its jwt cookie.
+     */
+    public static Cookie expiredJwtCookie() {
+        Cookie cookie = new Cookie("jwt", null);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
         return cookie;
     }
 

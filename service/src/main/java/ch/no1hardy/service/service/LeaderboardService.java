@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.exception.user.NotLoggedInException;
+import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
 import ch.no1hardy.service.model.user.User;
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +16,7 @@ import java.util.function.Function;
 @AllArgsConstructor
 public class LeaderboardService {
     private final UserService userService;
-    private final AuthService authService;
+    private final CurrentUserService currentUserService;
 
     /**
      * Returns the leaderboard of all users, sorted by their current points.
@@ -49,7 +49,7 @@ public class LeaderboardService {
      * @throws NotLoggedInException  if the user is not logged in
      */
     public List<RankingRes> getUserLeaderboard() throws NotLoggedInException {
-        return authService.getLoggedInUser()
+        return currentUserService.getLoggedInUser()
                 .map(this::getUserLeaderboard)
                 .orElseThrow(NotLoggedInException::new);
     }
