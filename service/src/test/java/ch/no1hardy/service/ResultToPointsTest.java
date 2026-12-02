@@ -1,6 +1,5 @@
 package ch.no1hardy.service;
 
-import ch.no1hardy.service.service.RankingNotificationService;
 import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.team.TeamService;
@@ -23,6 +22,7 @@ import ch.no1hardy.service.game.persistence.GroupRepository;
 import ch.no1hardy.service.team.TeamHelper;
 import ch.no1hardy.service.user.persistence.User;
 import ch.no1hardy.service.user.persistence.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,17 +30,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.doCallRealMethod;
 
 @SpringBootTest
 public class ResultToPointsTest {
@@ -48,7 +50,7 @@ public class ResultToPointsTest {
     private GameService service;
     @Autowired
     private BetPlacementService betPlacementService;
-    @Autowired
+    @MockitoSpyBean
     private RescoringService rescoringService;
     @Autowired
     private PointsService pointsService;
@@ -69,9 +71,6 @@ public class ResultToPointsTest {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private TransactionTemplate transaction;
-
-    @MockitoBean
-    private RankingNotificationService rankingNotificationService;
 
     @MockitoBean
     private AuthService authService;
@@ -108,6 +107,15 @@ public class ResultToPointsTest {
         SecurityHelper.mockUserLogin(authService, exactUser.getId());
     }
 
+    @AfterEach
+    void afterEach() {
+        jdbcTemplate.update("update game set result_id = null");
+        List.of(
+                "notification", "preference", "verification_code", "bet_points", "user_points", "bet", "score",
+                "game", "`beticon-group`", "team", "`beticon-user`"
+        ).forEach(table -> jdbcTemplate.update("delete from " + table));
+    }
+
     private User createUser() {
         String name = "user-" + UUID.randomUUID();
         User user = new User();
@@ -116,6 +124,8 @@ public class ResultToPointsTest {
         user.setEmail(name + "@example.com");
         user.setFirstname("First");
         user.setLastname("Last");
+        user.setEmailVerifiedAt(LocalDateTime.now());
+        user.approve();
         return userRepository.save(user);
     }
 
@@ -319,8 +329,8 @@ public class ResultToPointsTest {
         enterResult(2, 1);
         Integer reviewedBefore = lastReviewed(exactUser);
 
-        doThrow(new IllegalStateException("last step failed")).when(rankingNotificationService)
-                .notifyUsersRankingChange();
+        doCallRealMethod().doThrow(new IllegalStateException("last step failed")).when(rescoringService)
+                .rescoreGame(game.getId());
 
         assertThrows(IllegalStateException.class, () -> enterResult(1, 0));
 
@@ -334,6 +344,56 @@ public class ResultToPointsTest {
         assertEquals(10, total(winnerUser));
         assertEquals(0, total(missUser));
         assertEquals(reviewedBefore, lastReviewed(exactUser));
+    }
+
+    private List<String> rankingNotificationsOf(User user) {
+        return jdbcTemplate.queryForList(
+                "select content from notification where user_id = ? and type = 'RANKING_UPDATE'", String.class,
+                user.getId()
+        );
+    }
+
+    private void clearNotifications() {
+        jdbcTemplate.update("delete from notification");
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should tell each user who moved how far the entered Result moved them")
+    void shouldNotifyRankingMovementOnEntry() {
+        enterResult(2, 1);
+
+        assertThat(rankingNotificationsOf(exactUser)).isEmpty();
+        assertThat(rankingNotificationsOf(winnerUser)).isEmpty();
+        assertThat(rankingNotificationsOf(missUser))
+                .containsExactly("Schade, du bist in der Rangliste um 2 Plätze abgestiegen.");
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should measure the movement of a correction from the Rankings without any Result (#512)")
+    void shouldNotifyCorrectionMovementFromNoResult() {
+        enterResult(2, 1);
+        clearNotifications();
+
+        enterResult(1, 0);
+
+        assertThat(rankingNotificationsOf(exactUser))
+                .containsExactly("Schade, du bist in der Rangliste um 1 Platz abgestiegen.");
+        assertThat(rankingNotificationsOf(winnerUser)).isEmpty();
+        assertThat(rankingNotificationsOf(missUser))
+                .containsExactly("Schade, du bist in der Rangliste um 2 Plätze abgestiegen.");
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should not notify about the Ranking movement of a removed Result (#512)")
+    void shouldNotNotifyRankingMovementOnRemoval() {
+        enterResult(2, 1);
+        clearNotifications();
+
+        enterResult(null, null);
+
+        assertThat(rankingNotificationsOf(exactUser)).isEmpty();
+        assertThat(rankingNotificationsOf(winnerUser)).isEmpty();
+        assertThat(rankingNotificationsOf(missUser)).isEmpty();
     }
 
     @Test
