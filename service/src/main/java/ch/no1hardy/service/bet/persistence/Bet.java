@@ -39,8 +39,6 @@ public class Bet extends BaseEntity {
     })
     private Scoreline scoreline;
 
-    private Integer points;
-
     public BetInfo toInfo() {
         return new BetInfo(getId(), userId, gameId, scoreline, joker);
     }

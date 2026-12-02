@@ -1,12 +1,18 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
+import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.game.GameService;
+import ch.no1hardy.service.game.GroupService;
 import ch.no1hardy.service.team.TeamService;
+import ch.no1hardy.service.scoring.PointsService;
+import ch.no1hardy.service.scoring.service.RescoringService;
+import ch.no1hardy.service.scoring.web.PointsChangeRes;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.game.web.ResultReq;
-import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.Scoreline;
+import ch.no1hardy.service.bet.service.BetPlacementService;
+import ch.no1hardy.service.bet.web.BetReq;
 import ch.no1hardy.service.bet.persistence.Bet;
 import ch.no1hardy.service.bet.persistence.BetRepository;
 import ch.no1hardy.service.game.persistence.Game;
@@ -22,34 +28,32 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.event.ApplicationEvents;
-import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doCallRealMethod;
+import static org.mockito.Mockito.doThrow;
 
-/**
- * Result entry through the game module's interface, with real repositories and real Scoring.
- * Notifications are stubbed because they are not under test here.
- */
 @SpringBootTest
-@RecordApplicationEvents
-public class ResultEntryTest {
+public class ResultToPointsTest {
     @Autowired
     private GameService service;
+    @Autowired
+    private BetPlacementService betPlacementService;
+    @Autowired
+    private RescoringService rescoringService;
+    @Autowired
+    private PointsService pointsService;
+    @Autowired
+    private GroupService groupService;
     @Autowired
     private GameRepository gameRepository;
     @Autowired
@@ -65,12 +69,6 @@ public class ResultEntryTest {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private TransactionTemplate transaction;
-
-    @Autowired
-    private ApplicationEvents events;
-
-    @MockitoSpyBean
-    private PointsService pointsService;
 
     @MockitoBean
     private NotificationService notificationService;
@@ -149,20 +147,21 @@ public class ResultEntryTest {
     }
 
     private Integer storedPoints(Bet bet) {
-        return betRepository.findById(bet.getId()).orElseThrow().getPoints();
+        return jdbcTemplate.query(
+                "select points from bet_points where bet_id = ?",
+                rows -> rows.next() ? (Integer) rows.getObject(1) : null,
+                bet.getId()
+        );
     }
 
     private Integer total(User user) {
-        return userRepository.findById(user.getId()).orElseThrow().getPoints();
+        return pointsService.getTotalsByUserId(List.of(user.getId())).get(user.getId()).total();
     }
 
     private Integer lastReviewed(User user) {
-        return userRepository.findById(user.getId()).orElseThrow().getLastReviewedPoints();
+        return pointsService.getTotalsByUserId(List.of(user.getId())).get(user.getId()).lastReviewed();
     }
 
-    /**
-     * Gives the exact bettor 10 Points on another Game, so their total is 10 before anything happens on {@code game}.
-     */
     private void scoreExactUserOnOtherGame() {
         Game other = createOtherGame();
         Bet otherBet = new Bet();
@@ -241,8 +240,6 @@ public class ResultEntryTest {
     void shouldScoreEveryBetWhenABetWasUpdatedAfterTheResult() {
         enterResult(2, 1);
 
-        // The old loop stopped at the first Bet updated after the Result's creation time,
-        // so a late Bet sitting first in the Game's Bets left every Bet's Points in the totals on removal.
         Bet lateBet = firstBetOfGame();
         LocalDateTime resultCreatedAt = transaction
                 .execute(status -> gameRepository.findById(game.getId()).orElseThrow().getResult().getCreatedAt());
@@ -261,9 +258,6 @@ public class ResultEntryTest {
         assertEquals(0, total(missUser));
     }
 
-    /**
-     * The first of the Game's Bets in the order result entry iterates them (the same lookup it uses).
-     */
     private Bet firstBetOfGame() {
         return transaction.execute(status -> betRepository.findAllByGameId(game.getId()).getFirst());
     }
@@ -325,9 +319,7 @@ public class ResultEntryTest {
         enterResult(2, 1);
         Integer reviewedBefore = lastReviewed(exactUser);
 
-        // first recompute clears the old Result's Points, the second one (after the new Result's Bets were scored) fails
-        doCallRealMethod().doThrow(new IllegalStateException("recompute failed"))
-                .when(pointsService).recomputeTotals(any());
+        doThrow(new IllegalStateException("last step failed")).when(notificationService).notifyUsersRankingChange();
 
         assertThrows(IllegalStateException.class, () -> enterResult(1, 0));
 
@@ -343,29 +335,83 @@ public class ResultEntryTest {
         assertEquals(reviewedBefore, lastReviewed(exactUser));
     }
 
-    private List<Optional<Scoreline>> announcedResults() {
-        return events.stream(ResultChanged.class)
-                .filter(event -> event.gameId().equals(game.getId()))
-                .map(ResultChanged::result)
-                .toList();
+    @Test
+    @DisplayName("uploadResult() - should leave the last reviewed Points of a deleted user alone")
+    void shouldSnapshotOnlyActiveUsers() {
+        scoreExactUserOnOtherGame();
+        jdbcTemplate.update("update `beticon-user` set deleted_at = now() where id = ?", exactUser.getId());
+
+        enterResult(2, 1);
+
+        assertEquals(0, lastReviewed(exactUser));
+        assertEquals(20, total(exactUser));
     }
 
     @Test
-    @DisplayName("uploadResult() - should announce an entered, a corrected and a removed Result")
-    void shouldAnnounceResultChanges() {
+    @DisplayName("uploadBet() - should remove and replace a Bet that had Points before its Result was removed")
+    void shouldRemoveABetThatHadPoints() {
+        enterResult(2, 1);
         enterResult(null, null);
-        enterResult(-1, 0);
-        assertEquals(List.of(), announcedResults());
+        jdbcTemplate.update(
+                "update game set timestamp = ? where id = ?", LocalDateTime.now().plusDays(1), game.getId()
+        );
+
+        betPlacementService.uploadBet(game.getId(), new BetReq(null, null, null, 1));
+        assertTrue(betRepository.findById(exactBet.getId()).isEmpty());
+
+        SecurityHelper.mockUserLogin(authService, winnerUser.getId());
+        betPlacementService.uploadBet(game.getId(), new BetReq(null, 2, 1, 1));
+        assertTrue(betRepository.findById(winnerBet.getId()).isEmpty());
 
         enterResult(2, 1);
-        assertEquals(List.of(Optional.of(new Scoreline(2, 1))), announcedResults());
+        assertEquals(0, total(exactUser));
+        assertEquals(10, total(winnerUser));
+    }
 
-        events.clear();
+    @Test
+    @DisplayName("getGroup() - should keep the time a Bet was last saved when its Points change")
+    void shouldKeepLastSavedAtWhenPointsChange() {
+        LocalDateTime savedAt = LocalDateTime.of(2026, 6, 10, 10, 0);
+        jdbcTemplate.update("update bet set updated_at = ? where id = ?", savedAt, exactBet.getId());
+
+        enterResult(2, 1);
+        assertEquals(savedAt, lastSavedAt());
+
         enterResult(1, 0);
-        assertEquals(List.of(Optional.empty(), Optional.of(new Scoreline(1, 0))), announcedResults());
-
-        events.clear();
         enterResult(null, null);
-        assertEquals(List.of(Optional.empty()), announcedResults());
+        assertEquals(savedAt, lastSavedAt());
+    }
+
+    private LocalDateTime lastSavedAt() {
+        return transaction.execute(status -> groupService.getGroup(game.getGroup().getId()).lastSavedAt());
+    }
+
+    @Test
+    @DisplayName("rescoreEverything() - should rebuild corrupted Points and totals from the Bets and Results")
+    void shouldRescoreEverything() {
+        enterResult(2, 1);
+        jdbcTemplate.update("update bet_points set points = 99 where bet_id = ?", exactBet.getId());
+        jdbcTemplate.update("delete from bet_points where bet_id = ?", winnerBet.getId());
+        jdbcTemplate.update("update user_points set total = 123 where user_id = ?", exactUser.getId());
+
+        List<PointsChangeRes> changes = rescoringService.rescoreEverything();
+
+        assertTrue(changes.contains(new PointsChangeRes(exactUser.getId(), exactUser.getUsername(), 123, 10)));
+        assertTrue(changes.stream().noneMatch(change -> change.userId().equals(winnerUser.getId())));
+        assertEquals(10, storedPoints(exactBet));
+        assertEquals(10, storedPoints(winnerBet));
+        assertEquals(10, total(exactUser));
+    }
+
+    @Test
+    @DisplayName("rescoreEverything() - should credit the Points to the user the Bet belongs to now")
+    void shouldCreditTheUserOfTheBet() {
+        enterResult(2, 1);
+        jdbcTemplate.update("update bet set user_id = ? where id = ?", missUser.getId(), exactBet.getId());
+
+        rescoringService.rescoreEverything();
+
+        assertEquals(0, total(exactUser));
+        assertEquals(10, total(missUser));
     }
 }

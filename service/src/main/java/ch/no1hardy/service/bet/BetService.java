@@ -25,6 +25,10 @@ public class BetService {
         return toInfos(repository.findAllByGameId(gameId));
     }
 
+    public List<BetInfo> getBetsOfUsers(Collection<String> userIds) {
+        return toInfos(repository.findAllByUserIdIn(userIds));
+    }
+
     public List<BetInfo> getActiveBetsOfUsers(Collection<String> userIds) {
         return toInfos(repository.findAllByUserIdInAndDeletedAtIsNull(userIds));
     }

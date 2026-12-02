@@ -23,10 +23,12 @@ System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
     Component(ServiceApplication.ServiceApplication.Team, "Team", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Game, "Game", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Bet, "Bet", $techn="Module", $descr="", $tags="", $link="")
+    Component(ServiceApplication.ServiceApplication.Scoring, "Scoring", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }
 
+Rel(ServiceApplication.ServiceApplication.Auth, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Storage, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Storage, "uses", $techn="", $tags="", $link="")
@@ -36,7 +38,9 @@ Rel(ServiceApplication.ServiceApplication.Game, ServiceApplication.ServiceApplic
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Bet, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
-Rel(ServiceApplication.ServiceApplication.Auth, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "listens to", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Bet, "uses", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

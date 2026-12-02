@@ -88,10 +88,10 @@ class GameNotificationTest {
 
     private void insertUser(String id) {
         jdbcTemplate.update(
-                "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, points," +
-                        " last_reviewed_points, username, role, email_verified_at, application_reviewed_at," +
+                "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password," +
+                        " username, role, email_verified_at, application_reviewed_at," +
                         " user_application_status)" +
-                        " select ?, now(), now(), ?, 'A', 'B', 'pw', 0, 0, ?, 0, now(), now(), ?",
+                        " select ?, now(), now(), ?, 'A', 'B', 'pw', ?, 0, now(), now(), ?",
                 id, id + "@example.com", id, 1
         );
     }
@@ -236,7 +236,7 @@ class GameNotificationTest {
         verify(preferencesService).hasDisabledNotification(any(), any(), eq(NotificationType.RANKING_UPDATE));
         assertThat(notificationsOf("me")).isEmpty();
         assertThat(jdbcTemplate.queryForList("select score_team_home from score", Integer.class)).containsExactly(2);
-        assertThat(jdbcTemplate.queryForList("select points from bet", Integer.class)).containsExactly(10);
+        assertThat(jdbcTemplate.queryForList("select points from bet_points", Integer.class)).containsExactly(10);
     }
 
     @Test
@@ -268,7 +268,7 @@ class GameNotificationTest {
         );
 
         assertThat(jdbcTemplate.queryForList("select id from score")).isEmpty();
-        assertThat(jdbcTemplate.queryForObject("select points from bet", Integer.class)).isNull();
+        assertThat(jdbcTemplate.queryForList("select points from bet_points", Integer.class)).isEmpty();
         assertThat(notificationsOf("me")).isEmpty();
     }
 
@@ -281,7 +281,7 @@ class GameNotificationTest {
 
         assertDoesNotThrow(() -> gameService.uploadResult("g1", new ResultReq("g1", 2, 1)));
 
-        assertThat(jdbcTemplate.queryForList("select points from bet", Integer.class)).containsExactly(10);
+        assertThat(jdbcTemplate.queryForList("select points from bet_points", Integer.class)).containsExactly(10);
         assertThat(notificationsOf("me")).singleElement().asString().startsWith("NEW_RESULT");
     }
 }

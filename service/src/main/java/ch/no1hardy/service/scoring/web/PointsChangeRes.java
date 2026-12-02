@@ -1,8 +1,5 @@
-package ch.no1hardy.service.front.admin;
+package ch.no1hardy.service.scoring.web;
 
-/**
- * A user whose total Points changed during "re-score everything".
- */
 public record PointsChangeRes(
         String userId,
         String username,

@@ -1,9 +1,8 @@
-package ch.no1hardy.service.model.game;
+package ch.no1hardy.service.scoring.domain;
 
 import ch.no1hardy.service.game.Scoreline;
-/**
- * The rule that turns a Bet and its Game's Result into Points.
- */
+import ch.no1hardy.service.scoring.PointsBreakdown;
+
 public final class Scoring {
     static final int WINNER_POINTS = 5;
     static final int GOALS_POINTS = 2;

@@ -51,8 +51,8 @@ class DashboardBetDataTest {
 
     private void insertUser(String id) {
         jdbcTemplate.update(
-                "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password, points," +
-                        " username, role) values (?, now(), now(), ?, 'A', 'B', 'pw', 0, ?, 0)",
+                "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password," +
+                        " username, role) values (?, now(), now(), ?, 'A', 'B', 'pw', ?, 0)",
                 id, id + "@example.com", id
         );
     }

@@ -11,9 +11,7 @@ entity user {
     * lastname: string
     * created_at: datetime = now
     * is_active: boolean = false
-    * points: int = 0
     * updated_at: datetime = now
-    last_reviewed_points: int
     avatar: string
     confirmed_at: datetime
     deleted_at: datetime
@@ -95,6 +93,17 @@ entity tip {
     deleted_at: datetime
 }
 
+entity bet_points {
+    * {static} **fk_tip_id: int**
+    points: int
+}
+
+entity user_points {
+    * {static} **fk_user_id: int**
+    * total: int
+    last_reviewed: int
+}
+
 entity tip_card {
     * **id: int**
     * {static} fk_user_id: int
@@ -127,6 +136,8 @@ group ||--|{ game
 group ||--|{ team
 game ||--o{ tip
 tip_card ||--o{ tip
+tip ||--o| bet_points
+user ||--o| user_points
 user ||--o{ tip_card
 email_settings ||--o{ user_email_settings
 user ||--o{ user_email_settings

@@ -12,7 +12,10 @@ import ch.no1hardy.service.front.dashboard.UserSummary;
 import ch.no1hardy.service.front.home.HomeRes;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
 import ch.no1hardy.service.bet.BetInfo;
-import ch.no1hardy.service.model.game.PointsBreakdown;
+import ch.no1hardy.service.scoring.PointsBreakdown;
+import ch.no1hardy.service.scoring.PointsBreakdownService;
+import ch.no1hardy.service.scoring.PointsService;
+import ch.no1hardy.service.scoring.PointsTotal;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserApplicationStatus;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 @Service
@@ -35,6 +39,7 @@ public class DashboardService {
     private final LeaderboardService leaderboardService;
     private final GroupService groupService;
     private final BetService betService;
+    private final PointsService pointsService;
     private final PointsBreakdownService pointsBreakdownService;
 
     /**
@@ -57,7 +62,7 @@ public class DashboardService {
         List<User> users = userService.listRaw();
         Collection<PointsBreakdown> breakdowns = getBreakdowns(getActiveBets(users));
         return new GlobalStatistics(
-                users.stream().mapToInt(User::getPoints).sum(),
+                getPoints(users).values().stream().mapToInt(PointsTotal::total).sum(),
                 count(breakdowns, PointsBreakdown::isExact),
                 count(breakdowns, PointsBreakdown::isWastedJoker)
         );
@@ -80,7 +85,7 @@ public class DashboardService {
 
         List<RankingRes> userLeaderboard = leaderboardService.getUserLeaderboard(user);
         return new UserSummary(
-                user.getPoints(),
+                getPoints(List.of(user)).get(user.getId()).total(),
                 userLeaderboard.size() == 3 ? userLeaderboard.get(1).ranking() : null,
                 groupService.getOverallPercentage(user.getId()),
                 isConfirmed
@@ -117,6 +122,10 @@ public class DashboardService {
 
     public int getWastedJokers(User user) {
         return count(getBreakdowns(getActiveBets(List.of(user))), PointsBreakdown::isWastedJoker);
+    }
+
+    private Map<String, PointsTotal> getPoints(List<User> users) {
+        return pointsService.getTotalsByUserId(users.stream().map(User::getId).toList());
     }
 
     private int countGoals(List<BetInfo> bets) {
