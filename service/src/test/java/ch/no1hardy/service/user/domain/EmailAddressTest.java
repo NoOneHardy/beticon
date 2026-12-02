@@ -27,6 +27,13 @@ class EmailAddressTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"Test@no1hardy.ch", "test@NO1HARDY.CH"})
+    @DisplayName("should accept uppercase letters (#573)")
+    void acceptsUppercase(String address) {
+        assertThat(new EmailAddress(address).value()).isEqualTo(address);
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {
             "invalid-email-format",
             "test!@no1hardy-asdf1234.ch",
