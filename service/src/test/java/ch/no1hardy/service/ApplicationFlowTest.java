@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.notification.NotificationService;
@@ -25,7 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest
-class NotificationFlowTest {
+class ApplicationFlowTest {
     @Autowired
     private NotificationService notificationService;
     @Autowired

@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.game.GameService;
@@ -37,7 +37,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
-class GameNotificationTest {
+class GameNotificationFlowTest {
     @Autowired
     private GameService gameService;
     @Autowired

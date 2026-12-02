@@ -1,6 +1,5 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service;
 
-import ch.no1hardy.service.ApiTestBase;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.reflect.Type;
