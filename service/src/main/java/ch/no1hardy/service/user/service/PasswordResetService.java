@@ -10,6 +10,7 @@ import ch.no1hardy.service.verification.VerificationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PasswordResetService {
@@ -39,6 +40,7 @@ public class PasswordResetService {
         return mails.sendPasswordResetMail(user, code);
     }
 
+    @Transactional
     public boolean reset(ResetPasswordReq req) {
         User user = verificationService.check(req.code(), VerificationCodeType.PASSWORD_RESET)
                 .flatMap(repository::findById)

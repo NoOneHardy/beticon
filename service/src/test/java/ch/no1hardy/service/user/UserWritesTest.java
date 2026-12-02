@@ -1,9 +1,14 @@
 package ch.no1hardy.service.user;
 
 import ch.no1hardy.service.user.service.ApplicationService;
+import ch.no1hardy.service.user.service.EmailVerificationService;
+import ch.no1hardy.service.user.service.PasswordResetService;
 import ch.no1hardy.service.user.service.ProfileService;
 import ch.no1hardy.service.user.service.SignupService;
+import ch.no1hardy.service.user.web.ResetPasswordReq;
 import ch.no1hardy.service.user.web.UserReq;
+import ch.no1hardy.service.user.web.VerifyEmailReq;
+import ch.no1hardy.service.verification.VerificationCodeType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -16,6 +21,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -42,6 +48,10 @@ class UserWritesTest extends UserModuleTestBase {
     private ProfileService profileService;
     @Autowired
     private ApplicationService applicationService;
+    @Autowired
+    private EmailVerificationService emailVerificationService;
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     static Stream<Named<Consumer<UserWritesTest>>> writes() {
         return Stream.of(
@@ -65,6 +75,32 @@ class UserWritesTest extends UserModuleTestBase {
         Map<String, Object> before = user("me-me");
 
         assertThatThrownBy(() -> write.accept(this)).hasMessage("no points");
+
+        assertThat(user("me-me")).isEqualTo(before);
+    }
+
+    static Stream<Named<Consumer<UserWritesTest>>> codeUses() {
+        return Stream.of(
+                Named.of(
+                        "confirm email",
+                        test -> test.emailVerificationService.confirm(new VerifyEmailReq("the-code"))
+                ),
+                Named.of(
+                        "reset password",
+                        test -> test.passwordResetService.reset(new ResetPasswordReq("the-code", "new-password"))
+                )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("codeUses")
+    @DisplayName("using a code - should store nothing when the code can't be used up")
+    void storesNothingWhenCodeStays(Consumer<UserWritesTest> use) {
+        when(verificationService.check(any(), any(VerificationCodeType.class))).thenReturn(Optional.of("me-me"));
+        doThrow(new IllegalStateException("code stays")).when(verificationService).delete("the-code");
+        Map<String, Object> before = user("me-me");
+
+        assertThatThrownBy(() -> use.accept(this)).hasMessage("code stays");
 
         assertThat(user("me-me")).isEqualTo(before);
     }
