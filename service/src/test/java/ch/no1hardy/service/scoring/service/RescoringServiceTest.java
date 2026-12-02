@@ -7,7 +7,6 @@ import ch.no1hardy.service.scoring.PointsTotal;
 import ch.no1hardy.service.scoring.ScoringModuleTestBase;
 import ch.no1hardy.service.scoring.persistence.UserPointsRepository;
 import ch.no1hardy.service.scoring.web.PointsChangeRes;
-import ch.no1hardy.service.service.UserInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,6 +16,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.util.List;
 import java.util.Map;
 
+import static ch.no1hardy.service.user.UserInfos.userInfo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -49,7 +49,7 @@ class RescoringServiceTest extends ScoringModuleTestBase {
         when(betService.getAllBets()).thenReturn(List.of(exact, open, winner));
         when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of("g1", new Scoreline(2, 1)));
         when(userLookup.getAllUsers()).thenReturn(
-                List.of(new UserInfo("other", "Otto"), new UserInfo("idle", "Ida"), new UserInfo("me", "Mia"))
+                List.of(userInfo("other", "Otto"), userInfo("idle", "Ida"), userInfo("me", "Mia"))
         );
     }
 

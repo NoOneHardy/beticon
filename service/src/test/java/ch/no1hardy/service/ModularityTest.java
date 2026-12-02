@@ -20,7 +20,7 @@ class ModularityTest {
      * empties, until the list and this mechanism are deleted.
      */
     private static final List<String> LAYER_PACKAGES = List.of(
-            "config", "controller", "exception", "front", "mapper", "model", "service"
+            "config", "controller", "front", "service"
     );
 
     private static final Path COMMITTED_DIAGRAM = Path.of("docs/modules/components.puml");

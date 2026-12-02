@@ -4,7 +4,7 @@ import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.notification.NotificationMessage;
 import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.notification.NotificationType;
-import ch.no1hardy.service.service.UserLookup;
+import ch.no1hardy.service.user.UserLookup;
 import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.team.TeamService;
 import lombok.AllArgsConstructor;

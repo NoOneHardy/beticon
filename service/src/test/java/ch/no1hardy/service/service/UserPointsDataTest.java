@@ -1,10 +1,14 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.LoginHooks;
+import ch.no1hardy.service.user.service.ProfileService;
+import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
-import ch.no1hardy.service.front.user.UserRes;
-import ch.no1hardy.service.front.user.UserReq;
+import ch.no1hardy.service.user.web.UserRes;
+import ch.no1hardy.service.user.web.UserReq;
 import ch.no1hardy.service.notification.MailService;
 import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,9 +30,13 @@ import static org.assertj.core.api.Assertions.tuple;
 @Transactional
 class UserPointsDataTest {
     @Autowired
-    private UserService userService;
+    private ProfileService profileService;
     @Autowired
-    private AdminService adminService;
+    private SignupService signupService;
+    @Autowired
+    private LoginHooks loginHooks;
+    @Autowired
+    private ApplicationService applicationService;
     @Autowired
     private LeaderboardService leaderboardService;
     @Autowired
@@ -70,9 +78,9 @@ class UserPointsDataTest {
     @Test
     @DisplayName("get, login and current user - should show the total and the last reviewed points")
     void showsPointsOfOneUser() {
-        assertPoints(userService.get("me"), 12, 7);
-        assertPoints(userService.buildLoginResponse("me"), 12, 7);
-        assertPoints(userService.getCurrentUser(), 12, 7);
+        assertPoints(profileService.get("me"), 12, 7);
+        assertPoints((UserRes) loginHooks.buildLoginResponse("me"), 12, 7);
+        assertPoints(profileService.getCurrentUser(), 12, 7);
     }
 
     @Test
@@ -80,7 +88,7 @@ class UserPointsDataTest {
     void showsNoPointsWithoutLogin() {
         SecurityHelper.mockNoLogin(authService);
 
-        assertPoints(userService.getCurrentUser(), null, null);
+        assertPoints(profileService.getCurrentUser(), null, null);
     }
 
     @Test
@@ -90,10 +98,10 @@ class UserPointsDataTest {
         insertUser("gone", 5, 4);
         jdbcTemplate.update("update `beticon-user` set deleted_at = now() where id = 'gone'");
 
-        assertThat(userService.list()).filteredOn(user -> List.of("me", "other", "gone").contains(user.id()))
+        assertThat(profileService.list()).filteredOn(user -> List.of("me", "other", "gone").contains(user.id()))
                 .extracting(UserRes::id, UserRes::points, UserRes::lastReviewedPoints)
                 .containsExactlyInAnyOrder(tuple("me", 12, 7), tuple("other", 3, null));
-        assertThat(userService.listAll()).filteredOn(user -> List.of("me", "other", "gone").contains(user.id()))
+        assertThat(profileService.listAll()).filteredOn(user -> List.of("me", "other", "gone").contains(user.id()))
                 .extracting(UserRes::id, UserRes::points, UserRes::lastReviewedPoints)
                 .containsExactlyInAnyOrder(tuple("me", 12, 7), tuple("other", 3, null), tuple("gone", 5, 4));
     }
@@ -101,26 +109,27 @@ class UserPointsDataTest {
     @Test
     @DisplayName("create(UserReq) - should show 0 points for a new user")
     void showsNoPointsForNewUser() {
-        UserRes created = userService.create(
+        UserRes created = signupService.create(
                 new UserReq("newcomer", "secret-password", "new@example.com", "New", "Comer", null, null)
         );
 
         assertPoints(created, 0, 0);
-        assertPoints(userService.get(created.id()), 0, 0);
+        assertPoints(profileService.get(created.id()), 0, 0);
     }
 
     @Test
     @DisplayName("writes - should answer with the points of the user")
     void answersWritesWithPoints() {
         assertPoints(
-                userService.update("me", new UserReq("renamed", null, "me2@example.com", null, null, null, null)), 12, 7
+                profileService.update("me", new UserReq("renamed", null, "me2@example.com", null, null, null, null)),
+                12, 7
         );
-        assertPoints(userService.updateAvatar(new MockMultipartFile("avatar", new byte[]{1})), 12, 7);
-        assertPoints(adminService.approveUser("me"), 12, 7);
-        assertPoints(adminService.denyUser("me"), 12, 7);
-        assertPoints(adminService.denyUser("me"), 12, 7);
-        assertPoints(adminService.approveUser("me"), 12, 7);
-        assertPoints(userService.delete("me"), 12, 7);
+        assertPoints(profileService.updateAvatar(new MockMultipartFile("avatar", new byte[]{1})), 12, 7);
+        assertPoints(applicationService.approveUser("me"), 12, 7);
+        assertPoints(applicationService.denyUser("me"), 12, 7);
+        assertPoints(applicationService.denyUser("me"), 12, 7);
+        assertPoints(applicationService.approveUser("me"), 12, 7);
+        assertPoints(profileService.delete("me"), 12, 7);
     }
 
     @Test

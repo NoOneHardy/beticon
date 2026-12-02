@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.notification.NotificationService;
@@ -17,6 +18,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.orm.jpa.EntityManagerHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import ch.no1hardy.service.notification.service.NotificationDelivery;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -26,6 +29,9 @@ import java.util.List;
 
 import static ch.no1hardy.service.notification.NotificationType.APPROVAL;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest
 class NotificationFlowTest {
@@ -34,7 +40,7 @@ class NotificationFlowTest {
     @Autowired
     private NotificationService notificationService;
     @Autowired
-    private AdminService adminService;
+    private ApplicationService applicationService;
     @Autowired
     private GlobalDataService globalDataService;
     @Autowired
@@ -42,6 +48,8 @@ class NotificationFlowTest {
     @Autowired
     private EntityManagerFactory entityManagerFactory;
 
+    @MockitoSpyBean
+    private NotificationDelivery delivery;
     @MockitoBean
     private AuthService authService;
 
@@ -131,8 +139,8 @@ class NotificationFlowTest {
     @Test
     @DisplayName("approveUser() - should notify only the approved user, and only once")
     void notifiesApproval() {
-        adminService.approveUser("me");
-        adminService.approveUser("me");
+        applicationService.approveUser("me");
+        applicationService.approveUser("me");
 
         assertThat(notificationsOf("me")).containsExactly(
                 "APPROVAL /leaderboard Anfrage genehmigt: " +
@@ -145,8 +153,8 @@ class NotificationFlowTest {
     @Test
     @DisplayName("denyUser() - should notify only the denied user, and only once")
     void notifiesRejection() {
-        adminService.denyUser("me");
-        adminService.denyUser("me");
+        applicationService.denyUser("me");
+        applicationService.denyUser("me");
 
         assertThat(notificationsOf("me")).containsExactly(
                 "REJECTION /leaderboard Anfrage abgelehnt: " +
@@ -164,9 +172,28 @@ class NotificationFlowTest {
                         " values ('me', 'notifications.IN_APP.APPROVAL', 'false')"
         );
 
-        adminService.approveUser("me");
+        applicationService.approveUser("me");
 
         assertThat(notificationsOf("me")).hasSize(1);
         assertThat(jdbcTemplate.queryForObject("select count(*) from preference", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Application - should keep the review when its notification cannot be stored")
+    void keepsReviewWhenNotificationFails() {
+        doThrow(new IllegalStateException("no delivery")).when(delivery).store(any());
+
+        assertThatThrownBy(() -> applicationService.approveUser("me")).hasMessage("no delivery");
+        assertThat(applicationStatusOf("me")).isEqualTo(1);
+
+        assertThatThrownBy(() -> applicationService.denyUser("me")).hasMessage("no delivery");
+        assertThat(applicationStatusOf("me")).isEqualTo(2);
+        assertThat(notificationsOf("me")).isEmpty();
+    }
+
+    private Integer applicationStatusOf(String user) {
+        return jdbcTemplate.queryForObject(
+                "select user_application_status from `beticon-user` where id = ?", Integer.class, user
+        );
     }
 }

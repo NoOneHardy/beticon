@@ -1,9 +1,9 @@
 package ch.no1hardy.service.auth.web;
 
 import ch.no1hardy.service.ApiTestBase;
-import ch.no1hardy.service.front.user.UserRes;
-import ch.no1hardy.service.model.user.Role;
-import ch.no1hardy.service.model.user.UserApplicationStatus;
+import ch.no1hardy.service.user.web.UserRes;
+import ch.no1hardy.service.user.domain.Role;
+import ch.no1hardy.service.user.domain.UserApplicationStatus;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class LoginControllerTest extends ApiTestBase {
     void parsesLoginRequest() throws Exception {
         UserRes user = new UserRes("user-1", null, null, null, null, null, null, null, null, null, null, null);
         when(loginService.login(anyString(), anyString())).thenReturn("user-1");
-        when(userService.buildLoginResponse("user-1")).thenReturn(user);
+        when(loginHooks.buildLoginResponse("user-1")).thenReturn(user);
         when(jwtService.generateJwtCookie(anyString())).thenReturn(new Cookie("jwt", "token"));
 
         mockMvc.perform(
@@ -55,7 +55,7 @@ class LoginControllerTest extends ApiTestBase {
                 UserApplicationStatus.ACCEPTED
         );
         when(loginService.login("no1hardy", "secret-password")).thenReturn("user-1");
-        when(userService.buildLoginResponse("user-1")).thenReturn(user);
+        when(loginHooks.buildLoginResponse("user-1")).thenReturn(user);
         when(jwtService.generateJwtCookie("user-1")).thenReturn(new Cookie("jwt", "token"));
 
         mockMvc.perform(login())

@@ -5,7 +5,7 @@ import ch.no1hardy.service.bet.BetService;
 import ch.no1hardy.service.game.GameLookup;
 import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.service.RankingNotificationService;
-import ch.no1hardy.service.service.UserLookup;
+import ch.no1hardy.service.user.UserLookup;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;

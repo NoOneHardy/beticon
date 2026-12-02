@@ -1,7 +1,11 @@
 package ch.no1hardy.service;
 
-import ch.no1hardy.service.service.AdminService;
+import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.CredentialsLookup;
+import ch.no1hardy.service.auth.LoginHooks;
+import ch.no1hardy.service.user.service.ProfileService;
+import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.bet.service.BetPlacementService;
 import ch.no1hardy.service.service.DashboardService;
 import ch.no1hardy.service.config.ApiResponseAdvice;
@@ -57,6 +61,18 @@ public abstract class ApiTestBase {
     protected UserService userService;
 
     @MockitoBean
+    protected ProfileService profileService;
+
+    @MockitoBean
+    protected SignupService signupService;
+
+    @MockitoBean
+    protected CredentialsLookup credentialsLookup;
+
+    @MockitoBean
+    protected LoginHooks loginHooks;
+
+    @MockitoBean
     protected NotificationService notificationService;
 
     @MockitoBean
@@ -84,7 +100,7 @@ public abstract class ApiTestBase {
     protected NotificationPreferenceService notificationPreferenceService;
 
     @MockitoBean
-    protected AdminService adminService;
+    protected ApplicationService applicationService;
 
     @MockitoBean
     protected RescoringService rescoringService;

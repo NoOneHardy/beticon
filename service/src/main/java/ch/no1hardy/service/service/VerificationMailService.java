@@ -1,6 +1,6 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.user.persistence.User;
 import ch.no1hardy.service.notification.MailService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
