@@ -7,9 +7,7 @@ import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.game.web.CardGroupRes;
 import ch.no1hardy.service.game.GroupRes;
-import ch.no1hardy.service.game.mapping.GameData;
 import ch.no1hardy.service.game.mapping.GameMapper;
-import ch.no1hardy.service.game.mapping.GameTeams;
 import ch.no1hardy.service.game.mapping.GroupMapper;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.game.persistence.GameRepository;
@@ -57,15 +55,15 @@ public class GameResponseBuilder {
 
     public List<CardGroupRes> toCards(List<Group> groups) {
         List<Game> games = groups.stream().flatMap(group -> group.getGames().stream()).toList();
-        GameTeams teams = new GameTeams(teamService.getTeamsById(teamIdsOf(games)), List.of());
-        GameData data = new GameData(teams, loadBets(games), Map.of());
+        TeamResponseContext teams = new TeamResponseContext(teamService.getTeamsById(teamIdsOf(games)), List.of());
+        GameResponseContext data = new GameResponseContext(teams, loadBets(games), Map.of());
         return groups.stream().map(group -> groupMapper.toCard(group, data)).toList();
     }
 
-    private GameData loadData(List<Game> games) {
+    private GameResponseContext loadData(List<Game> games) {
         Map<String, PlacedBet> bets = loadBets(games);
         List<String> betIds = bets.values().stream().map(PlacedBet::id).toList();
-        return new GameData(loadTeams(games), bets, pointsLookup.getPointsByBetId(betIds));
+        return new GameResponseContext(loadTeams(games), bets, pointsLookup.getPointsByBetId(betIds));
     }
 
     private Map<String, PlacedBet> loadBets(List<Game> games) {
@@ -75,11 +73,11 @@ public class GameResponseBuilder {
         return betLookup.getBetsByGameId(userId, games.stream().map(Game::getId).toList());
     }
 
-    private GameTeams loadTeams(List<Game> games) {
+    private TeamResponseContext loadTeams(List<Game> games) {
         Set<String> teamIds = teamIdsOf(games);
         List<Game> gamesOfTeams = gameRepository.findAllByTeamHomeIdInOrTeamGuestIdInOrderById(teamIds, teamIds);
         teamIds.addAll(teamIdsOf(gamesOfTeams));
-        return new GameTeams(teamService.getTeamsById(teamIds), gamesOfTeams);
+        return new TeamResponseContext(teamService.getTeamsById(teamIds), gamesOfTeams);
     }
 
     private Set<String> teamIdsOf(List<Game> games) {
