@@ -48,6 +48,17 @@ class UserLookupTest extends UserModuleTestBase {
     }
 
     @Test
+    @DisplayName("countConfirmedUsers() - should count only the confirmed users")
+    void countsConfirmedUsers() {
+        assertThat(userLookup.countConfirmedUsers()).isZero();
+
+        confirm("me-me");
+        confirm("other");
+        set("other", "deleted_at = now()");
+        assertThat(userLookup.countConfirmedUsers()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("getAllUsers(), getActiveUserIds() - should leave deleted users out of the active ones only")
     void listsUsers() {
         set("other", "deleted_at = now()");
