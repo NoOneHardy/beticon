@@ -1,4 +1,4 @@
-package ch.no1hardy.service.storage;
+package ch.no1hardy.service.storage.service;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -6,6 +6,7 @@ import ch.no1hardy.service.front.team.TeamReq;
 import ch.no1hardy.service.front.team.TeamRes;
 import ch.no1hardy.service.model.team.Team;
 import ch.no1hardy.service.model.team.TeamRepository;
+import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,7 @@ public class TeamServiceTest {
     @MockitoBean
     private TeamRepository repository;
     @MockitoBean
-    private FileService fileService;
+    private StorageService storageService;
 
     @Autowired
     private TeamService teamService;

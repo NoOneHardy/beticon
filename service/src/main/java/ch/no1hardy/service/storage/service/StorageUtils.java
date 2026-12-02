@@ -1,7 +1,6 @@
-package ch.no1hardy.service.storage;
+package ch.no1hardy.service.storage.service;
 
-import ch.no1hardy.service.exception.StorageException;
-import jakarta.validation.constraints.NotNull;
+import ch.no1hardy.service.storage.domain.StorageException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Files;
@@ -25,7 +24,7 @@ public abstract class StorageUtils {
         return Paths.get(trimPath(path.toString())).normalize();
     }
 
-    public static String renameFile(MultipartFile file, @NotNull String newName) {
+    public static String renameFile(MultipartFile file, String newName) {
         String newExtension = getFileExtension(newName);
         String extension = getFileExtension(file);
 
@@ -40,7 +39,7 @@ public abstract class StorageUtils {
         return getFileExtension(filename);
     }
 
-    public static String getFileExtension(@NotNull String filename) {
+    public static String getFileExtension(String filename) {
         int dotIndex = filename.lastIndexOf('.');
         if (dotIndex == -1 || dotIndex == filename.length() - 1) return "";
         return filename.substring(dotIndex + 1);
