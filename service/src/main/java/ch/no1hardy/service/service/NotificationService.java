@@ -2,9 +2,8 @@ package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
-import ch.no1hardy.service.exception.user.UsernameNotFoundException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
-import ch.no1hardy.service.model.game.Game;
+import ch.no1hardy.service.game.GameInfo;
 import ch.no1hardy.service.model.notification.Channel;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.notification.NotificationRepository;
@@ -13,20 +12,26 @@ import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.team.TeamRes;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class NotificationService {
+    private static final String RANKING_CHANGE = "their ranking change";
+
     private final UserService userService;
     private final GlobalDataService globalDataService;
     private final NotificationRepository repository;
     private final LeaderboardService leaderboardService;
     private final PreferencesService preferencesService;
     private final TeamService teamService;
+    private final AfterCommit afterCommit;
 
     /**
      * Fetches a notification by its ID.
@@ -52,39 +57,50 @@ public class NotificationService {
         repository.save(notification);
     }
 
-    public void notifyUsersNewGame(@NotNull Game game) {
-        Map<String, TeamRes> teamsById = teamsOf(game);
-        for (User user : userService.listRaw()) {
-            createNewGameNotification(user, game, teamsById);
-        }
+    public void notifyUsersNewGame(GameInfo game) {
+        afterCommit.run(() -> {
+            Map<String, TeamRes> teamsById = teamsOf(game);
+            for (User user : userService.listRaw()) {
+                createNewGameNotification(user, game, teamsById);
+            }
 
-        globalDataService.updateGlobalData();
+            globalDataService.updateGlobalData();
+        });
     }
 
-    public void notifyUsersNewResult(@NotNull Game game) {
-        Map<String, TeamRes> teamsById = teamsOf(game);
-        for (User user : userService.listRaw()) {
-            createNewResultNotification(user, game, teamsById);
-        }
+    public void notifyUsersNewResult(GameInfo game) {
+        afterCommit.run(() -> logFailure("the new Result of Game " + game.id(), () -> {
+            Map<String, TeamRes> teamsById = teamsOf(game);
+            for (User user : userService.listRaw()) {
+                createNewResultNotification(user, game, teamsById);
+            }
 
-        globalDataService.updateGlobalData();
+            globalDataService.updateGlobalData();
+        }));
     }
 
-    /**
-     * Notifies all users about their ranking change.
-     * This method iterates through the leaderboard and creates a notification for each user
-     * based on their ranking movement.
-     *
-     * @throws UsernameNotFoundException if a user somehow is in the leaderboard but not found in the database
-     */
     public void notifyUsersRankingChange() {
-        for (RankingRes res : leaderboardService.getLeaderboard()) {
-            User user = userService.getRawByUsername(res.username());
-            int movement = res.prevRanking() - res.ranking();
-            createRankingNotification(user, movement);
-        }
+        logFailure(RANKING_CHANGE, () -> {
+            // read before the commit: of several Results entered in one transaction, each has its own ranking
+            List<RankingRes> leaderboard = leaderboardService.getLeaderboard();
+            afterCommit.run(() -> logFailure(RANKING_CHANGE, () -> {
+                for (RankingRes res : leaderboard) {
+                    User user = userService.getRawByUsername(res.username());
+                    int movement = res.prevRanking() - res.ranking();
+                    createRankingNotification(user, movement);
+                }
 
-        globalDataService.updateGlobalData();
+                globalDataService.updateGlobalData();
+            }));
+        });
+    }
+
+    private void logFailure(String subject, Runnable notify) {
+        try {
+            notify.run();
+        } catch (RuntimeException e) {
+            log.error("Notifying the users about {} failed", subject, e);
+        }
     }
 
     /**
@@ -111,18 +127,18 @@ public class NotificationService {
         globalDataService.updateGlobalData();
     }
 
-    private Map<String, TeamRes> teamsOf(Game game) {
-        return teamService.getTeamsById(game.teamIds().toList());
+    private Map<String, TeamRes> teamsOf(GameInfo game) {
+        return teamService.getTeamsById(List.of(game.teamHomeId(), game.teamGuestId()));
     }
 
-    private void createNewGameNotification(User user, Game game, Map<String, TeamRes> teamsById) {
+    private void createNewGameNotification(User user, GameInfo game, Map<String, TeamRes> teamsById) {
         if (preferencesService.hasDisabledNotification(user, Channel.IN_APP, NotificationType.NEW_GAME)) return;
 
         String content = String.format(
                 "Am %s spielt %s gegen %s. Gib jetzt deinen Tipp ab.",
-                game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
-                teamsById.get(game.getTeamGuestId()).name(),
-                teamsById.get(game.getTeamHomeId()).name()
+                game.timestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
+                teamsById.get(game.teamGuestId()).name(),
+                teamsById.get(game.teamHomeId()).name()
         );
 
         repository.save(
@@ -130,20 +146,20 @@ public class NotificationService {
                         .type(NotificationType.NEW_GAME)
                         .title("Neues Spiel!")
                         .content(content)
-                        .route("/bets/" + game.getGroup().getId() + "/" + game.getId())
+                        .route("/bets/" + game.groupId() + "/" + game.id())
                         .user(user)
                         .build()
         );
     }
 
-    private void createNewResultNotification(User user, Game game, Map<String, TeamRes> teamsById) {
+    private void createNewResultNotification(User user, GameInfo game, Map<String, TeamRes> teamsById) {
         if (preferencesService.hasDisabledNotification(user, Channel.IN_APP, NotificationType.NEW_RESULT)) return;
 
         String content = String.format(
                 "Das Resultat vom %s - %s gegen %s - ist nun verfügbar.",
-                game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
-                teamsById.get(game.getTeamHomeId()).name(),
-                teamsById.get(game.getTeamGuestId()).name()
+                game.timestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
+                teamsById.get(game.teamHomeId()).name(),
+                teamsById.get(game.teamGuestId()).name()
         );
 
         repository.save(
@@ -151,7 +167,7 @@ public class NotificationService {
                         .type(NotificationType.NEW_RESULT)
                         .title("Resultat verfügbar")
                         .content(content)
-                        .route("/bets/" + game.getGroup().getId() + "/" + game.getId())
+                        .route("/bets/" + game.groupId() + "/" + game.id())
                         .user(user)
                         .build()
         );

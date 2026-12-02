@@ -1,5 +1,7 @@
 package ch.no1hardy.service.model.game;
 
+import ch.no1hardy.service.game.PlacedBet;
+import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.front.game.BetReq;
 import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.user.User;
@@ -13,10 +15,8 @@ import jakarta.persistence.Table;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import lombok.ToString;
 
 import java.util.Objects;
-import java.util.Optional;
 
 @Data
 @Entity
@@ -30,9 +30,7 @@ public class Bet extends BaseEntity {
     private User user;
 
     @NotNull
-    @ManyToOne
-    @ToString.Exclude
-    private Game game;
+    private String gameId;
 
     @Valid
     @Embedded
@@ -66,13 +64,11 @@ public class Bet extends BaseEntity {
         return super.hashCode();
     }
 
-    /**
-     * Score this Bet against its Game's Result.
-     *
-     * @return the Points breakdown, or empty if the Game has no Result yet.
-     */
-    public Optional<PointsBreakdown> pointsBreakdown() {
-        return Optional.ofNullable(game.getResult())
-                .map(result -> Scoring.score(scoreline, result.getScoreline(), joker));
+    public PointsBreakdown score(Scoreline result) {
+        return Scoring.score(scoreline, result, joker);
+    }
+
+    public PlacedBet toPlacedBet() {
+        return new PlacedBet(getId(), gameId, scoreline, joker, getUpdatedAt());
     }
 }

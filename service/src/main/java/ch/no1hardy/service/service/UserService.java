@@ -14,7 +14,6 @@ import ch.no1hardy.service.front.user.UserRes;
 import ch.no1hardy.service.front.verification.ResetPasswordReq;
 import ch.no1hardy.service.front.verification.VerifyEmailReq;
 import ch.no1hardy.service.mapper.UserMapper;
-import ch.no1hardy.service.model.group.GroupRepository;
 import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
@@ -64,7 +63,6 @@ public class UserService implements CredentialsLookup, LoginHooks {
     private Integer passwordResetValidity;
 
     private final UserRepository repository;
-    private final GroupRepository groupRepository;
     private final UserMapper mapper;
     private final PasswordEncoder passwordEncoder;
     private final StorageService storageService;

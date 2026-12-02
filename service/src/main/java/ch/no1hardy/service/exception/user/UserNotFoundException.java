@@ -1,7 +1,7 @@
 package ch.no1hardy.service.exception.user;
 
 import ch.no1hardy.service.shared.helper.StringHelper;
-import ch.no1hardy.service.exception.NotFoundException;
+import ch.no1hardy.service.shared.error.NotFoundException;
 import jakarta.validation.constraints.NotNull;
 
 public class UserNotFoundException extends NotFoundException {

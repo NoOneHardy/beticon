@@ -1,15 +1,19 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.team.TeamService;
-import ch.no1hardy.service.front.game.ResultReq;
-import ch.no1hardy.service.model.game.Scoreline;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.SecurityHelper;
+import ch.no1hardy.service.game.web.ResultReq;
+import ch.no1hardy.service.game.ResultChanged;
+import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
-import ch.no1hardy.service.model.game.Game;
-import ch.no1hardy.service.model.game.GameRepository;
-import ch.no1hardy.service.model.game.Score;
-import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.model.group.GroupRepository;
+import ch.no1hardy.service.game.persistence.Game;
+import ch.no1hardy.service.game.persistence.GameRepository;
+import ch.no1hardy.service.game.persistence.Score;
+import ch.no1hardy.service.game.persistence.Group;
+import ch.no1hardy.service.game.persistence.GroupRepository;
 import ch.no1hardy.service.team.TeamHelper;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
@@ -18,15 +22,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,18 +39,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doCallRealMethod;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * Result entry through the game module's interface, with real repositories and real Scoring.
  * Notifications are stubbed because they are not under test here.
  */
 @SpringBootTest
+@RecordApplicationEvents
 public class ResultEntryTest {
     @Autowired
     private GameService service;
@@ -66,8 +65,9 @@ public class ResultEntryTest {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private TransactionTemplate transaction;
+
     @Autowired
-    private PlatformTransactionManager transactionManager;
+    private ApplicationEvents events;
 
     @MockitoSpyBean
     private PointsService pointsService;
@@ -76,7 +76,7 @@ public class ResultEntryTest {
     private NotificationService notificationService;
 
     @MockitoBean
-    private CurrentUserService currentUserService;
+    private AuthService authService;
 
     private Game game;
     private User exactUser;
@@ -107,7 +107,7 @@ public class ResultEntryTest {
         winnerBet = createBet(winnerUser, 1, 0, 2);
         missBet = createBet(missUser, 0, 0, 1);
 
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(exactUser));
+        SecurityHelper.mockUserLogin(authService, exactUser.getId());
     }
 
     private User createUser() {
@@ -124,7 +124,7 @@ public class ResultEntryTest {
     private Bet createBet(User user, int home, int guest, int joker) {
         Bet bet = new Bet();
         bet.setUser(user);
-        bet.setGame(game);
+        bet.setGameId(game.getId());
         bet.setScoreline(new Scoreline(home, guest));
         bet.setJoker(joker);
         return betRepository.save(bet);
@@ -167,7 +167,7 @@ public class ResultEntryTest {
         Game other = createOtherGame();
         Bet otherBet = new Bet();
         otherBet.setUser(exactUser);
-        otherBet.setGame(other);
+        otherBet.setGameId(other.getId());
         otherBet.setScoreline(new Scoreline(3, 0));
         otherBet.setJoker(1);
         betRepository.save(otherBet);
@@ -194,7 +194,7 @@ public class ResultEntryTest {
 
         Bet otherBet = new Bet();
         otherBet.setUser(exactUser);
-        otherBet.setGame(other);
+        otherBet.setGameId(other.getId());
         otherBet.setScoreline(new Scoreline(1, 1));
         otherBet.setJoker(1);
         betRepository.save(otherBet);
@@ -265,7 +265,7 @@ public class ResultEntryTest {
      * The first of the Game's Bets in the order result entry iterates them (the same lookup it uses).
      */
     private Bet firstBetOfGame() {
-        return transaction.execute(status -> gameRepository.findById(game.getId()).orElseThrow().getBets().getFirst());
+        return transaction.execute(status -> betRepository.findAllByGameId(game.getId()).getFirst());
     }
 
     @Test
@@ -343,41 +343,29 @@ public class ResultEntryTest {
         assertEquals(reviewedBefore, lastReviewed(exactUser));
     }
 
-    @Test
-    @DisplayName("uploadResult() - should keep the Result, Points and totals when sending the notifications fails")
-    void shouldKeepResultEntryWhenNotificationsFail() {
-        doThrow(new IllegalStateException("notification failed")).when(notificationService).notifyUsersNewResult(any());
-        doThrow(new IllegalStateException("notification failed")).when(notificationService).notifyUsersRankingChange();
-
-        assertDoesNotThrow(() -> enterResult(2, 1));
-
-        Score result = transaction.execute(status -> gameRepository.findById(game.getId()).orElseThrow().getResult());
-        assertEquals(2, result.getScoreTeamHome());
-        assertEquals(1, result.getScoreTeamGuest());
-        assertEquals(10, storedPoints(exactBet));
-        assertEquals(10, storedPoints(winnerBet));
-        assertEquals(10, total(exactUser));
-        assertEquals(10, total(winnerUser));
-        verify(notificationService).notifyUsersRankingChange();
+    private List<Optional<Scoreline>> announcedResults() {
+        return events.stream(ResultChanged.class)
+                .filter(event -> event.gameId().equals(game.getId()))
+                .map(ResultChanged::result)
+                .toList();
     }
 
     @Test
-    @DisplayName("uploadResult() - should send the notifications only once the Result entry is committed")
-    void shouldNotifyAfterTheResultEntryIsCommitted() {
-        TransactionTemplate separate = new TransactionTemplate(transactionManager);
-        separate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        List<Integer> totalsSeenByNotifications = new ArrayList<>();
-        doAnswer(invocation -> {
-            totalsSeenByNotifications.add(separate.execute(status -> total(exactUser)));
-            return null;
-        }).when(notificationService).notifyUsersNewResult(any());
-        doAnswer(invocation -> {
-            totalsSeenByNotifications.add(separate.execute(status -> total(exactUser)));
-            return null;
-        }).when(notificationService).notifyUsersRankingChange();
+    @DisplayName("uploadResult() - should announce an entered, a corrected and a removed Result")
+    void shouldAnnounceResultChanges() {
+        enterResult(null, null);
+        enterResult(-1, 0);
+        assertEquals(List.of(), announcedResults());
 
         enterResult(2, 1);
+        assertEquals(List.of(Optional.of(new Scoreline(2, 1))), announcedResults());
 
-        assertEquals(List.of(10, 10), totalsSeenByNotifications);
+        events.clear();
+        enterResult(1, 0);
+        assertEquals(List.of(Optional.empty(), Optional.of(new Scoreline(1, 0))), announcedResults());
+
+        events.clear();
+        enterResult(null, null);
+        assertEquals(List.of(Optional.empty()), announcedResults());
     }
 }

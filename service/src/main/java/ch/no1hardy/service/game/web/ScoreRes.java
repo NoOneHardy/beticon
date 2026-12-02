@@ -1,0 +1,9 @@
+package ch.no1hardy.service.game.web;
+
+public record ScoreRes(
+        String id,
+        String gameId,
+        Integer scoreTeamHome,
+        Integer scoreTeamGuest
+) {
+}

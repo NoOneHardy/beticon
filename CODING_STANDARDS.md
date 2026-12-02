@@ -4,7 +4,11 @@ Rules reviewers (human or agent) check changes against.
 
 ## Comments
 
-- A comment says only what the code, the `GLOSSARY.md` or graphify can't: a non-obvious reason, a gotcha, a link to an issue. Purpose and `@return` comments that repeat the name or signature are removed, including existing ones on the classes and methods a change rewrites or moves.
+- Code carries no comments by default. A comment earns its place when **deleting it would let someone break the code unnoticed**: an ordering constraint, a framework gotcha, a workaround with its issue link. It is one or two lines, next to the statement it protects.
+- What the `GLOSSARY.md` or graphify can tell needs no comment. What a type or method is for goes into its name, what it returns or leaves out into a test name, why it is designed so into an ADR. This holds for Javadoc and test classes too.
+- The Javadoc of a `package-info.java` is the exception: it may say what the module is for.
+- Existing comments that fail these rules are removed from the classes and methods a change rewrites or moves.
+- The review lists every comment the diff adds, each with keep or delete and, for a keep, what could break without it. A delete is a hard violation. `package-info.java` Javadoc is left off the list.
 - A comment sits on the code it explains, never on another method's behaviour.
 - If a comment is needed to tell two methods apart, rename them.
 
@@ -39,7 +43,7 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
 
 ### Validation
 
-The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`, `ScoreReq.scoreline()`, …) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
+The old layer packages are being drained: validation and derivation methods still on their DTOs (`UserReq.validate*()`, `BetReq.scoreline()`, …) move out with the module's ticket, which also adds the value records that don't exist yet (`Username`, `EmailAddress`).
 
 | Kind of rule | Examples | Lives in |
 |---|---|---|
@@ -74,7 +78,7 @@ The old layer packages are being drained: validation and derivation methods stil
 ### Domain types over loose values
 
 - Values that always travel together become one type (the home and guest goals are a `Scoreline`), and the rule that belongs to them lives on that type, not repeated at each call site.
-- Scoring rules (point values, Joker multiplication, winner/tie/total checks) live in the Scoring module (`model/game/Scoring`, `Scoreline`, `PointsBreakdown`) and nowhere else.
+- Scoring rules (point values, Joker multiplication, winner/tie/total checks) live in the Scoring module (`model/game/Scoring` and `PointsBreakdown`, and `game/Scoreline`) and nowhere else.
 
 ### Table names
 

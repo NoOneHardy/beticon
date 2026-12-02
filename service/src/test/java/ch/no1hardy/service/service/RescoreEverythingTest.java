@@ -1,15 +1,18 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.game.GameService;
 import ch.no1hardy.service.team.TeamService;
+import ch.no1hardy.service.auth.AuthService;
+import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.front.admin.PointsChangeRes;
-import ch.no1hardy.service.model.game.Scoreline;
-import ch.no1hardy.service.front.game.ResultReq;
+import ch.no1hardy.service.game.Scoreline;
+import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.model.game.Bet;
 import ch.no1hardy.service.model.game.BetRepository;
-import ch.no1hardy.service.model.game.Game;
-import ch.no1hardy.service.model.game.GameRepository;
-import ch.no1hardy.service.model.group.Group;
-import ch.no1hardy.service.model.group.GroupRepository;
+import ch.no1hardy.service.game.persistence.Game;
+import ch.no1hardy.service.game.persistence.GameRepository;
+import ch.no1hardy.service.game.persistence.Group;
+import ch.no1hardy.service.game.persistence.GroupRepository;
 import ch.no1hardy.service.team.TeamHelper;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.user.UserRepository;
@@ -22,13 +25,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 
 /**
  * "Re-score everything" through the admin module's interface, with real repositories and real Scoring.
@@ -55,7 +56,7 @@ public class RescoreEverythingTest {
     private NotificationService notificationService;
 
     @MockitoBean
-    private CurrentUserService currentUserService;
+    private AuthService authService;
 
     private Game scoredGame;
     private Game openGame;
@@ -85,7 +86,7 @@ public class RescoreEverythingTest {
         openBet = createBet(driftedUser, openGame, 1, 1, 1);
         winnerBet = createBet(untouchedUser, scoredGame, 1, 0, 2);
 
-        when(currentUserService.getLoggedInUser()).thenReturn(Optional.of(driftedUser));
+        SecurityHelper.mockUserLogin(authService, driftedUser.getId());
 
         ResultReq result = new ResultReq(null, 2, 1);
         gameService.uploadResult(scoredGame.getId(), result);
@@ -114,7 +115,7 @@ public class RescoreEverythingTest {
     private Bet createBet(User user, Game game, int home, int guest, int joker) {
         Bet bet = new Bet();
         bet.setUser(user);
-        bet.setGame(game);
+        bet.setGameId(game.getId());
         bet.setScoreline(new Scoreline(home, guest));
         bet.setJoker(joker);
         return betRepository.save(bet);

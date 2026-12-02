@@ -1,5 +1,6 @@
 package ch.no1hardy.service.model.game;
 
+import ch.no1hardy.service.game.BetPoints;
 /**
  * The itemised Points of one Bet.
  */
@@ -20,5 +21,11 @@ public record PointsBreakdown(
 
     public boolean isWastedJoker() {
         return joker > 1 && total() == 0;
+    }
+
+    public BetPoints toBetPoints() {
+        return new BetPoints(
+                correctWinner, correctGoalsHome, correctGoalsGuest, correctGoalsTotal, joker, total()
+        );
     }
 }

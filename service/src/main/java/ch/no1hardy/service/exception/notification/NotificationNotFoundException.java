@@ -1,6 +1,6 @@
 package ch.no1hardy.service.exception.notification;
 
-import ch.no1hardy.service.exception.NotFoundException;
+import ch.no1hardy.service.shared.error.NotFoundException;
 import jakarta.validation.constraints.NotNull;
 
 public class NotificationNotFoundException extends NotFoundException {
