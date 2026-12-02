@@ -14,7 +14,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 class StorageConfigurationTest {
     private static Path location;
 

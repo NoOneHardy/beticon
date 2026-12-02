@@ -13,7 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class BetModuleTestBase {
     @Autowired
     protected JdbcTemplate jdbcTemplate;

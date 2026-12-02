@@ -17,7 +17,7 @@ import java.util.Optional;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@ApplicationModuleTest(verifyAutomatically = false)
+@ApplicationModuleTest
 public abstract class LeaderboardModuleTestBase {
     @MockitoBean
     protected UserLookup userLookup;
