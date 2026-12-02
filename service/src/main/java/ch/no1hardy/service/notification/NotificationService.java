@@ -8,7 +8,6 @@ import ch.no1hardy.service.notification.service.AfterCommit;
 import ch.no1hardy.service.notification.service.NotificationDelivery;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,25 +24,19 @@ public class NotificationService {
     private final NotificationMapper mapper;
     private final NotificationDelivery delivery;
     private final AfterCommit afterCommit;
-    private final ApplicationEventPublisher eventPublisher;
 
     public void send(List<NotificationMessage> messages) {
-        afterCommit.run(() -> deliver(messages));
+        afterCommit.run(() -> delivery.store(messages));
     }
 
     public void sendOrLogFailure(List<NotificationMessage> messages) {
         afterCommit.run(() -> {
             try {
-                deliver(messages);
+                delivery.store(messages);
             } catch (RuntimeException e) {
                 log.error("Sending notifications failed: {}", messages, e);
             }
         });
-    }
-
-    private void deliver(List<NotificationMessage> messages) {
-        delivery.store(messages);
-        eventPublisher.publishEvent(new NotificationsChanged());
     }
 
     public List<NotificationRes> getLatestUnread(String userId) {
@@ -55,6 +48,5 @@ public class NotificationService {
         Notification notification = repository.findById(id).orElseThrow(() -> new NotificationNotFoundException(id));
         notification.setIsRead(true);
         repository.save(notification);
-        eventPublisher.publishEvent(new NotificationsChanged());
     }
 }

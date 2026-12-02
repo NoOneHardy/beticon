@@ -1,12 +1,9 @@
 package ch.no1hardy.service.notification;
 
 import ch.no1hardy.service.notification.domain.NotificationNotFoundException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.event.EventListener;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -27,38 +24,12 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 class NotificationServiceTest extends NotificationModuleTestBase {
-    @TestConfiguration
-    static class Listener {
-        @Autowired
-        private NotificationService service;
-
-        List<String> seen;
-        int events;
-        boolean fails;
-
-        @EventListener
-        void on(NotificationsChanged event) {
-            events++;
-            seen = service.getLatestUnread("me").stream().map(NotificationRes::title).toList();
-            if (fails) throw new IllegalStateException("refresh failed");
-        }
-    }
-
     private static final LocalDateTime BASE = LocalDateTime.of(2026, 6, 11, 18, 0);
 
     @Autowired
     private NotificationService service;
     @Autowired
     private TransactionTemplate transaction;
-    @Autowired
-    private Listener listener;
-
-    @BeforeEach
-    void resetListener() {
-        listener.seen = null;
-        listener.events = 0;
-        listener.fails = false;
-    }
 
     private static NotificationMessage message(NotificationType type, String title, String... recipients) {
         return new NotificationMessage(List.of(recipients), type, title, "Content", "/route");
@@ -81,15 +52,13 @@ class NotificationServiceTest extends NotificationModuleTestBase {
     }
 
     @Test
-    @DisplayName("send() - should store every message for each of its recipients and announce that once")
+    @DisplayName("send() - should store every message for each of its recipients")
     void storesMessages() {
         service.send(List.of(message(NEW_GAME, "a", "me", "other"), message(NEW_RESULT, "b", "other")));
 
         assertThat(stored()).containsExactly(
                 "me NEW_GAME a Content /route", "other NEW_GAME a Content /route", "other NEW_RESULT b Content /route"
         );
-        assertThat(listener.events).isEqualTo(1);
-        assertThat(listener.seen).containsExactly("a");
     }
 
     @Test
@@ -115,16 +84,14 @@ class NotificationServiceTest extends NotificationModuleTestBase {
     }
 
     @Test
-    @DisplayName("send() - should deliver after the commit, visible to whom it is announced to")
+    @DisplayName("send() - should deliver after the commit")
     void deliversAfterCommit() {
         transaction.executeWithoutResult(status -> {
             service.send(List.of(message(NEW_GAME, "a", "me")));
             assertThat(stored()).isEmpty();
-            assertThat(listener.events).isZero();
         });
 
         assertThat(stored()).hasSize(1);
-        assertThat(listener.seen).containsExactly("a");
     }
 
     @Test
@@ -137,7 +104,6 @@ class NotificationServiceTest extends NotificationModuleTestBase {
         });
 
         assertThat(stored()).isEmpty();
-        assertThat(listener.events).isZero();
     }
 
     @Test
@@ -151,7 +117,6 @@ class NotificationServiceTest extends NotificationModuleTestBase {
                 .isInstanceOf(RuntimeException.class);
 
         assertThat(stored()).isEmpty();
-        assertThat(listener.events).isZero();
     }
 
     @Test
@@ -172,29 +137,30 @@ class NotificationServiceTest extends NotificationModuleTestBase {
     @Test
     @DisplayName("send() - should fail the caller when the delivery fails, also after the commit")
     void failsCaller() {
-        listener.fails = true;
+        doThrow(new IllegalStateException("delivery failed")).when(store).getValues(any(), any());
         List<NotificationMessage> messages = List.of(message(NEW_GAME, "a", "me"));
 
-        assertThatThrownBy(() -> service.send(messages)).hasMessage("refresh failed");
+        assertThatThrownBy(() -> service.send(messages)).hasMessage("delivery failed");
         assertThatThrownBy(() -> transaction.executeWithoutResult(status -> service.send(messages)))
-                .hasMessage("refresh failed");
-        assertThat(stored()).hasSize(2);
+                .hasMessage("delivery failed");
+        assertThat(stored()).isEmpty();
     }
 
     @Test
     @DisplayName("sendOrLogFailure() - should deliver after the commit and not fail the caller when that fails")
     void logsFailure() {
-        listener.fails = true;
         List<NotificationMessage> messages = List.of(message(NEW_GAME, "a", "me"));
-
-        assertThatCode(() -> service.sendOrLogFailure(messages)).doesNotThrowAnyException();
-        assertThatCode(() -> transaction.executeWithoutResult(status -> {
+        transaction.executeWithoutResult(status -> {
             service.sendOrLogFailure(messages);
-            assertThat(stored()).hasSize(1);
-        })).doesNotThrowAnyException();
+            assertThat(stored()).isEmpty();
+        });
+        assertThat(stored()).hasSize(1);
 
-        assertThat(stored()).hasSize(2);
-        assertThat(listener.events).isEqualTo(2);
+        doThrow(new IllegalStateException("delivery failed")).when(store).getValues(any(), any());
+        assertThatCode(() -> service.sendOrLogFailure(messages)).doesNotThrowAnyException();
+        assertThatCode(() -> transaction.executeWithoutResult(status -> service.sendOrLogFailure(messages)))
+                .doesNotThrowAnyException();
+        assertThat(stored()).hasSize(1);
     }
 
     @Test
@@ -215,26 +181,13 @@ class NotificationServiceTest extends NotificationModuleTestBase {
     }
 
     @Test
-    @DisplayName("markNotificationAsRead() - should store it and announce it with the remaining notifications")
+    @DisplayName("markNotificationAsRead() - should store it")
     void marksAsRead() {
         insertNotification("n1", "me", false, BASE);
 
         service.markNotificationAsRead("n1");
 
         assertThat(stored()).isEmpty();
-        assertThat(listener.events).isEqualTo(1);
-        assertThat(listener.seen).isEmpty();
-    }
-
-    @Test
-    @DisplayName("markNotificationAsRead() - should store nothing when a later step fails")
-    void rollsBackRead() {
-        insertNotification("n1", "me", false, BASE);
-        listener.fails = true;
-
-        assertThatThrownBy(() -> service.markNotificationAsRead("n1")).hasMessage("refresh failed");
-
-        assertThat(stored()).hasSize(1);
     }
 
     @Test

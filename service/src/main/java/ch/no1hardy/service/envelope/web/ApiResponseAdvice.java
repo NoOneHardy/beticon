@@ -1,8 +1,8 @@
-package ch.no1hardy.service.config;
+package ch.no1hardy.service.envelope.web;
 
+import ch.no1hardy.service.envelope.RawResponse;
+import ch.no1hardy.service.envelope.service.GlobalDataService;
 import ch.no1hardy.service.shared.error.ApiError;
-import ch.no1hardy.service.front.BaseResponse;
-import ch.no1hardy.service.front.GlobalData;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
 import org.springframework.core.MethodParameter;
@@ -11,7 +11,6 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
-import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import tools.jackson.core.JacksonException;
@@ -21,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 @AllArgsConstructor
 public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
     private final ObjectMapper objectMapper;
+    private final GlobalDataService globalDataService;
 
     @Override
     public boolean supports(
@@ -44,9 +44,7 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
     ) {
         if (body instanceof ApiError || body instanceof BaseResponse<?>) return body;
 
-        GlobalData globalData = (GlobalData) ((ServletServerHttpRequest) request).getServletRequest()
-                .getAttribute(GlobalKey.GLOBAL_DATA.getKey());
-        BaseResponse<?> baseResponse = new BaseResponse<>(body, globalData);
+        BaseResponse<?> baseResponse = new BaseResponse<>(body, globalDataService.createGlobalData());
 
         if (StringHttpMessageConverter.class.isAssignableFrom(selectedConverterType)) {
             response.getHeaders().setContentType(MediaType.APPLICATION_JSON);

@@ -31,7 +31,7 @@ The service is becoming a set of Spring Modulith application modules: top-level 
 - **Module map**: read `service/docs/modules/components.puml` to learn which modules exist and who depends on whom. `ModularityTest` verifies the boundaries and keeps the diagram current: when it is out of date, the test rewrites it and fails; commit the rewritten file, so reviewers see each new dependency.
 - The old layer packages (`LAYER_PACKAGES` in `ModularityTest`) are being drained: each module ticket moves one concept out of them and shortens that list. Packages on the list are missing from the diagram and unchecked by `verify()`. New code goes into the module of its concept once that module exists.
 
-- Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/), security exceptions in `AuthExceptionHandler` (auth/web/), which is ordered before it; `ApiResponseAdvice` (config/) wraps successful responses in the `BaseResponse` envelope.
+- Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/), security exceptions in `AuthExceptionHandler` (auth/web/), which is ordered before it; `ApiResponseAdvice` (envelope/web/) wraps successful responses in the `BaseResponse` envelope and builds its GlobalData there, once, when the body is written.
 - Authentication: `JwtAuthenticationFilter` (auth/web/) validates tokens. `AuthService` (auth/) gives the logged-in user's id, `UserLookup` (user/) the user's data as a record.
 - Emails go out through `MailService` (notification/); the verification and password-reset texts are in `VerificationMailService` (user/service/), next to the flows that send them (`EmailVerificationService`, `PasswordResetService`).
 - Helper classes: `DateHelper`, `StringHelper` (shared/helper/).

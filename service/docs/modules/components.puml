@@ -17,6 +17,7 @@ top to bottom direction
 
 System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
   Container_Boundary("ServiceApplication.ServiceApplication_boundary", "ServiceApplication", $tags="") {
+    Component(ServiceApplication.ServiceApplication.Envelope, "Envelope", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.User, "User", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Game, "Game", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Bet, "Bet", $techn="Module", $descr="", $tags="", $link="")
@@ -41,6 +42,9 @@ Rel(ServiceApplication.ServiceApplication.Notification, ServiceApplication.Servi
 Rel(ServiceApplication.ServiceApplication.Notification, ServiceApplication.ServiceApplication.Preferences, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Team, ServiceApplication.ServiceApplication.Storage, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Envelope, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Envelope, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Envelope, ServiceApplication.ServiceApplication.Notification, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Notification, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.User, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
