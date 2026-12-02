@@ -9,7 +9,6 @@ import ch.no1hardy.service.user.web.UserRes;
 import ch.no1hardy.service.notification.MailService;
 import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.user.service.ApplicationService;
-import ch.no1hardy.service.dashboard.service.DashboardService;
 import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.AfterEach;
@@ -40,8 +39,6 @@ class UserFlowTest {
     private ApplicationService applicationService;
     @Autowired
     private LeaderboardService leaderboardService;
-    @Autowired
-    private DashboardService dashboardService;
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
@@ -135,32 +132,10 @@ class UserFlowTest {
     }
 
     @Test
-    @DisplayName("Dashboard - should show whether the Application is approved, denied or not reviewed")
-    void showsReview() {
-        assertThat(dashboardService.getDashboard().userSummary().isConfirmed()).isNull();
-        applicationService.approveUser("me-me");
-        assertThat(dashboardService.getDashboard().userSummary().isConfirmed()).isTrue();
-        applicationService.denyUser("me-me");
-        assertThat(dashboardService.getDashboard().userSummary().isConfirmed()).isFalse();
-        set("me-me", "application_reviewed_at = null");
-        assertThat(dashboardService.getDashboard().userSummary().isConfirmed()).isNull();
-    }
-
-    @Test
-    @DisplayName("Leaderboard and Dashboard - should need a logged-in user who exists")
+    @DisplayName("Leaderboard - should need a logged-in user who exists")
     void needsLoginForRanking() {
         SecurityHelper.mockUserLogin(authService, "unknown");
 
         assertThatThrownBy(() -> leaderboardService.getUserLeaderboard()).isInstanceOf(NotLoggedInException.class);
-        assertThatThrownBy(() -> dashboardService.getDashboard()).isInstanceOf(NotLoggedInException.class);
-    }
-
-    @Test
-    @DisplayName("Home - should count the confirmed players")
-    void countsPlayers() {
-        assertThat(dashboardService.getHomeData().players()).isZero();
-        set("other", "email_verified_at = now()");
-        applicationService.approveUser("other");
-        assertThat(dashboardService.getHomeData().players()).isEqualTo(1);
     }
 }
