@@ -248,15 +248,51 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("issuing a code - should store it and answer false when the mail can't be sent")
-    void storesCodeWhenMailFails() {
+    @DisplayName("issuing a code - should store none and answer false when the mail can't be sent")
+    void storesNoCodeWhenMailFails() {
         when(verificationMailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
         when(verificationMailService.sendPasswordResetMail(any(), any())).thenReturn(false);
 
         assertThat(resend()).isFalse();
-        assertThat(isStored(mailedCode())).isTrue();
+        assertThat(isStored(mailedCode())).isFalse();
         assertThat(requestReset()).isFalse();
-        assertThat(isStored(mailedCode())).isTrue();
+        assertThat(isStored(mailedCode())).isFalse();
+        inRequest(
+                () -> signupService.create(
+                        new UserReq("newcomer", "secret-password", "new@example.com", "New", "Comer", null, null)
+                )
+        );
+        assertThat(isStored(mailedCode())).isFalse();
+        assertThat(jdbcTemplate.queryForObject("select count(*) from `beticon-user`", Integer.class)).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("issuing a code - should store none when building the mail fails")
+    void storesNoCodeWhenMailThrows() {
+        when(verificationMailService.sendEmailVerificationMail(any(), any()))
+                .thenThrow(new IllegalStateException("no mail"));
+        when(verificationMailService.sendPasswordResetMail(any(), any()))
+                .thenThrow(new IllegalStateException("no mail"));
+
+        assertThatThrownBy(this::resend).hasMessage("no mail");
+        assertThat(isStored(mailedCode())).isFalse();
+        assertThatThrownBy(this::requestReset).hasMessage("no mail");
+        assertThat(isStored(mailedCode())).isFalse();
+    }
+
+    @Test
+    @DisplayName("issuing a code - should keep the older code valid when the mail of the newer one can't be sent")
+    void keepsOlderCodeWhenMailFails() {
+        insertCode("email", "me", EMAIL, 10, 1);
+        insertCode("reset", "me", PASSWORD_RESET, 10, 1);
+        when(verificationMailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
+        when(verificationMailService.sendPasswordResetMail(any(), any())).thenReturn(false);
+
+        resend();
+        requestReset();
+
+        assertThat(confirm("email").id()).isEqualTo("me");
+        assertThat(reset("reset")).isTrue();
     }
 
     @Test

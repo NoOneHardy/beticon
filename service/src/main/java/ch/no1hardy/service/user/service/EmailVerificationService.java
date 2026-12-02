@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 
@@ -25,6 +26,7 @@ public class EmailVerificationService {
     private final AuthService authService;
     private final VerificationService verificationService;
     private final VerificationMailService mails;
+    private final TransactionTemplate transaction;
     private final int validMinutes;
     private final Logger logger = LoggerFactory.getLogger(EmailVerificationService.class);
 
@@ -34,6 +36,7 @@ public class EmailVerificationService {
             AuthService authService,
             VerificationService verificationService,
             VerificationMailService mails,
+            TransactionTemplate transaction,
             @Value("${beticon.verification.email.validity}") int validMinutes
     ) {
         this.repository = repository;
@@ -41,6 +44,7 @@ public class EmailVerificationService {
         this.authService = authService;
         this.verificationService = verificationService;
         this.mails = mails;
+        this.transaction = transaction;
         this.validMinutes = validMinutes;
     }
 
@@ -74,7 +78,13 @@ public class EmailVerificationService {
     }
 
     private boolean send(User user) {
-        String code = verificationService.issue(user.getId(), VerificationCodeType.EMAIL, validMinutes);
-        return mails.sendEmailVerificationMail(user, code);
+        return transaction.execute(status -> {
+            String code = verificationService.issue(user.getId(), VerificationCodeType.EMAIL, validMinutes);
+            boolean sent = mails.sendEmailVerificationMail(user, code);
+            if (!sent) {
+                status.setRollbackOnly();
+            }
+            return sent;
+        });
     }
 }

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class PasswordResetService {
@@ -18,6 +19,7 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final VerificationService verificationService;
     private final VerificationMailService mails;
+    private final TransactionTemplate transaction;
     private final int validMinutes;
 
     public PasswordResetService(
@@ -25,19 +27,27 @@ public class PasswordResetService {
             PasswordEncoder passwordEncoder,
             VerificationService verificationService,
             VerificationMailService mails,
+            TransactionTemplate transaction,
             @Value("${beticon.verification.password_reset.validity}") int validMinutes
     ) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.verificationService = verificationService;
         this.mails = mails;
+        this.transaction = transaction;
         this.validMinutes = validMinutes;
     }
 
     public boolean sendLink(String email) {
         User user = repository.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
-        String code = verificationService.issue(user.getId(), VerificationCodeType.PASSWORD_RESET, validMinutes);
-        return mails.sendPasswordResetMail(user, code);
+        return transaction.execute(status -> {
+            String code = verificationService.issue(user.getId(), VerificationCodeType.PASSWORD_RESET, validMinutes);
+            boolean sent = mails.sendPasswordResetMail(user, code);
+            if (!sent) {
+                status.setRollbackOnly();
+            }
+            return sent;
+        });
     }
 
     @Transactional
