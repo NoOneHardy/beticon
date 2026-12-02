@@ -1,4 +1,4 @@
-package ch.no1hardy.service.common;
+package ch.no1hardy.service.shared.helper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

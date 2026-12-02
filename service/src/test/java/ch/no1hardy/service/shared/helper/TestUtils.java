@@ -1,6 +1,4 @@
-package ch.no1hardy.service;
-
-import ch.no1hardy.service.common.DateHelper;
+package ch.no1hardy.service.shared.helper;
 
 import java.time.LocalDateTime;
 import java.util.function.Function;
@@ -32,29 +30,14 @@ public abstract class TestUtils {
         return checkTime(callBack, checkDate, true);
     }
 
-    /**
-     * Check if the given date is between the time before and after the callback execution.
-     *
-     * @param callBack       some code that modifies the checkDate
-     * @param checkDate      a supplier that provides the date to check
-     * @param expectedResult the expected result of the check
-     * @return the time before and after the callback execution
-     */
+    /** Check if the given date is between the time before and after the callback execution. */
     public static CheckTimeResult checkTime(
             Runnable callBack, Supplier<LocalDateTime> checkDate, boolean expectedResult
     ) {
         return checkTime(callBack, checkDate, expectedResult, 0);
     }
 
-    /**
-     * Check if the given date is between the time before and after the callback execution.
-     *
-     * @param callBack       some code that modifies the checkDate
-     * @param checkDate      a supplier that provides the date to check
-     * @param expectedResult the expected result of the check
-     * @param offsetMinutes  offset in minutes to adjust the check range
-     * @return the time before and after the callback execution
-     */
+    /** Check if the given date is between the time before and after the callback execution. */
     public static CheckTimeResult checkTime(
             Runnable callBack, Supplier<LocalDateTime> checkDate, boolean expectedResult, int offsetMinutes
     ) {

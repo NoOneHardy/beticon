@@ -1,5 +1,6 @@
 package ch.no1hardy.service.mapper;
 
+import ch.no1hardy.service.shared.mapping.EntityMapper;
 import ch.no1hardy.service.front.game.PreviousGameRes;
 import ch.no1hardy.service.front.team.ExtendedTeamRes;
 import ch.no1hardy.service.front.team.TeamReq;

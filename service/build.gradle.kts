@@ -14,6 +14,11 @@ configurations {
 }
 
 dependencies {
+  implementation(platform(libs.spring.modulith.bom))
+  testImplementation(platform(libs.spring.modulith.bom))
+  implementation(libs.spring.modulith.api)
+  testImplementation(libs.spring.modulith.starter.test)
+
   runtimeOnly(libs.mysql.connector)
   runtimeOnly(libs.flyway.mysql)
 

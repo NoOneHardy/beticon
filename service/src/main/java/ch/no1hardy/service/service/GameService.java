@@ -1,7 +1,7 @@
 package ch.no1hardy.service.service;
 
-import ch.no1hardy.service.common.DateHelper;
-import ch.no1hardy.service.common.ListHelper;
+import ch.no1hardy.service.shared.helper.DateHelper;
+import ch.no1hardy.service.shared.helper.ListHelper;
 import ch.no1hardy.service.exception.BetPlaceException;
 import ch.no1hardy.service.exception.KnockoutTieException;
 import ch.no1hardy.service.exception.NotFoundException;

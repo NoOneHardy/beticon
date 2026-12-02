@@ -1,7 +1,7 @@
 package ch.no1hardy.service.model;
 
-import ch.no1hardy.service.TestUtils;
-import ch.no1hardy.service.common.DateHelper;
+import ch.no1hardy.service.shared.helper.TestUtils;
+import ch.no1hardy.service.shared.helper.DateHelper;
 import ch.no1hardy.service.model.user.User;
 import ch.no1hardy.service.model.verification.VerificationCode;
 import ch.no1hardy.service.model.verification.VerificationCodeType;

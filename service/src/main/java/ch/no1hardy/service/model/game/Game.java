@@ -1,6 +1,6 @@
 package ch.no1hardy.service.model.game;
 
-import ch.no1hardy.service.model.BaseEntity;
+import ch.no1hardy.service.shared.persistence.BaseEntity;
 import ch.no1hardy.service.model.group.Group;
 import ch.no1hardy.service.model.team.Team;
 import jakarta.persistence.*;

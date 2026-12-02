@@ -7,6 +7,7 @@ node-gradle = "7.1.0"
 
 spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
+spring-modulith = "2.2.0"
 mapstruct = "1.6.3"
 lombok-mapstruct-binding = "0.2.0"
 jjwt = "0.13.0"
@@ -29,6 +30,10 @@ spring-boot-starter-test = {module = "org.springframework.boot:spring-boot-start
 spring-boot-webmvc-test = { module = "org.springframework.boot:spring-boot-webmvc-test" }
 spring-security-test = {module = "org.springframework.security:spring-security-test" }
 spring-boot-data-jpa-test = { module = "org.springframework.boot:spring-boot-data-jpa-test" }
+
+spring-modulith-bom = {module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
+spring-modulith-api = {module = "org.springframework.modulith:spring-modulith-api" }
+spring-modulith-starter-test = {module = "org.springframework.modulith:spring-modulith-starter-test" }
 
 mysql-connector = {module = "com.mysql:mysql-connector-j"}
 flyway-mysql = {module = "org.flywaydb:flyway-mysql"}
