@@ -26,8 +26,8 @@ public class LeaderboardService {
     public List<RankingRes> getLeaderboard() {
         List<UserInfo> users = userLookup.getConfirmedUsers();
         Map<String, PointsTotal> totals = pointsService.getTotalsByUserId(users.stream().map(UserInfo::id).toList());
-        List<Integer> current = calculateLeaderboard(totals.values(), PointsTotal::total);
-        List<Integer> previous = calculateLeaderboard(totals.values(), PointsTotal::lastReviewed);
+        List<Integer> current = pointsInRankingOrder(totals.values(), PointsTotal::total);
+        List<Integer> previous = pointsInRankingOrder(totals.values(), PointsTotal::lastReviewed);
 
         return users.stream()
                 .map(user -> {
@@ -59,10 +59,10 @@ public class LeaderboardService {
         RankingRes[] slimBoard = new RankingRes[3];
 
         for (int i = 0; i < leaderboard.size(); i++) {
-            RankingRes pos = leaderboard.get(i);
-            if (pos.id().equals(user.id())) {
+            RankingRes ranking = leaderboard.get(i);
+            if (ranking.id().equals(user.id())) {
                 slimBoard[0] = i == 0 ? null : leaderboard.get(i - 1);
-                slimBoard[1] = pos;
+                slimBoard[1] = ranking;
                 slimBoard[2] = i == (leaderboard.size() - 1) ? null : leaderboard.get(i + 1);
             }
         }
@@ -70,7 +70,7 @@ public class LeaderboardService {
         return Arrays.stream(slimBoard).toList();
     }
 
-    private List<Integer> calculateLeaderboard(
+    private List<Integer> pointsInRankingOrder(
             Collection<PointsTotal> totals, Function<PointsTotal, Integer> pointAccessorFn
     ) {
         return totals.stream()

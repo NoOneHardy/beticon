@@ -22,7 +22,7 @@ class RankingNotificationListener {
 
     // inside the transaction of the Result entry, so it must not throw: a failure here would undo the Result
     @EventListener
-    void notifyUsersRankingChange(PointsRescored event) {
+    void notifyRankingMovement(PointsRescored event) {
         try {
             notificationService.sendOrLogFailure(
                     leaderboardService.getLeaderboard().stream()
@@ -31,7 +31,7 @@ class RankingNotificationListener {
                             .toList()
             );
         } catch (RuntimeException e) {
-            log.error("Notifying the users about their ranking change failed", e);
+            log.error("Notifying the users about their Ranking movement failed", e);
         }
     }
 
