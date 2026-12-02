@@ -188,6 +188,15 @@ class UserControllerTest extends ApiTestBase {
             UserApplicationStatus.ACCEPTED
     );
 
+    private static final UserRes DELETED = new UserRes(
+            "user-2", "deleted-user-2", null, null, null, 0, 0, null, Role.USER, null, null,
+            UserApplicationStatus.PENDING
+    );
+
+    private static final String DELETED_JSON = """
+            { "id": "user-2", "username": "deleted-user-2" }
+            """;
+
     private static final String HARDY_JSON = """
             {
               "id": "user-1",
@@ -268,6 +277,7 @@ class UserControllerTest extends ApiTestBase {
     @DisplayName("GET /user - answers with the active users")
     void answersList() throws Exception {
         when(profileService.list()).thenReturn(List.of(HARDY));
+        when(profileService.listAll()).thenReturn(List.of(HARDY, DELETED));
 
         mockMvc.perform(get("/user"))
                 .andExpect(status().isOk())
@@ -276,13 +286,14 @@ class UserControllerTest extends ApiTestBase {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /user/all - answers with all users")
+    @DisplayName("GET /user/all - answers with all users, deleted ones included")
     void answersListAll() throws Exception {
-        when(profileService.listAll()).thenReturn(List.of(HARDY));
+        when(profileService.list()).thenReturn(List.of(HARDY));
+        when(profileService.listAll()).thenReturn(List.of(HARDY, DELETED));
 
         mockMvc.perform(get("/user/all"))
                 .andExpect(status().isOk())
-                .andExpect(content().json(data("[" + HARDY_JSON + "]")));
+                .andExpect(content().json(data("[" + HARDY_JSON + "," + DELETED_JSON + "]")));
     }
 
     @Test
