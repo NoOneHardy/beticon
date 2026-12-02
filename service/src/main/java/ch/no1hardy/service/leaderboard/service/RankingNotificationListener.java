@@ -1,23 +1,28 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.leaderboard.service;
 
-import ch.no1hardy.service.front.leaderboard.RankingRes;
+import ch.no1hardy.service.leaderboard.LeaderboardService;
+import ch.no1hardy.service.leaderboard.RankingRes;
 import ch.no1hardy.service.notification.NotificationMessage;
 import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.notification.NotificationType;
+import ch.no1hardy.service.scoring.PointsRescored;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Slf4j
-@Service
+@Component
 @AllArgsConstructor
-public class RankingNotificationService {
+class RankingNotificationListener {
     private final LeaderboardService leaderboardService;
     private final NotificationService notificationService;
 
-    public void notifyUsersRankingChange() {
+    // inside the transaction of the Result entry, so it must not throw: a failure here would undo the Result
+    @EventListener
+    void notifyUsersRankingChange(PointsRescored event) {
         try {
             notificationService.sendOrLogFailure(
                     leaderboardService.getLeaderboard().stream()

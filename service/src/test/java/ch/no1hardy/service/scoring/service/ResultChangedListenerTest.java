@@ -3,6 +3,7 @@ package ch.no1hardy.service.scoring.service;
 import ch.no1hardy.service.bet.BetInfo;
 import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.Scoreline;
+import ch.no1hardy.service.scoring.PointsRescored;
 import ch.no1hardy.service.scoring.PointsService;
 import ch.no1hardy.service.scoring.PointsTotal;
 import ch.no1hardy.service.scoring.ScoringModuleTestBase;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
@@ -20,11 +23,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordApplicationEvents
 class ResultChangedListenerTest extends ScoringModuleTestBase {
     @Autowired
     private ApplicationEventPublisher publisher;
@@ -32,6 +33,8 @@ class ResultChangedListenerTest extends ScoringModuleTestBase {
     private PointsService pointsService;
     @Autowired
     private TransactionTemplate transaction;
+    @Autowired
+    private ApplicationEvents events;
 
     private BetInfo exact;
     private BetInfo winner;
@@ -137,22 +140,23 @@ class ResultChangedListenerTest extends ScoringModuleTestBase {
     }
 
     @Test
-    @DisplayName("should notify about the ranking after an entered result, but not after a removed one")
-    void notifiesAboutRanking() {
+    @DisplayName("should announce the rescored points after an entered result, but not after a removed one")
+    void announcesRescoredPoints() {
         remove();
-        verify(rankingNotificationService, never()).notifyUsersRankingChange();
+        assertThat(events.stream(PointsRescored.class)).isEmpty();
 
         enter(2, 1);
-        verify(rankingNotificationService).notifyUsersRankingChange();
+        assertThat(events.stream(PointsRescored.class)).containsExactly(new PointsRescored("g1"));
     }
 
     @Test
     @DisplayName("should store nothing when the surrounding transaction fails")
     void storesNothingOnFailure() {
         storeTotal("idle", 6, 5);
-        doThrow(new IllegalStateException("failed")).when(rankingNotificationService).notifyUsersRankingChange();
-
-        assertThatThrownBy(() -> transaction.executeWithoutResult(status -> enter(2, 1))).hasMessage("failed");
+        assertThatThrownBy(() -> transaction.executeWithoutResult(status -> {
+            enter(2, 1);
+            throw new IllegalStateException("failed");
+        })).hasMessage("failed");
 
         assertThat(pointsOf(exact)).isNull();
         assertThat(totals()).isEqualTo(

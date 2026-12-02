@@ -1,12 +1,13 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.LoginHooks;
 import ch.no1hardy.service.user.service.ProfileService;
 import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.auth.SecurityHelper;
-import ch.no1hardy.service.front.leaderboard.RankingRes;
+import ch.no1hardy.service.leaderboard.RankingRes;
 import ch.no1hardy.service.user.web.UserRes;
 import ch.no1hardy.service.user.web.UserReq;
 import ch.no1hardy.service.notification.MailService;

@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.leaderboard;
+package ch.no1hardy.service.leaderboard;
 
 public record RankingRes(
         String id,

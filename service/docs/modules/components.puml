@@ -21,6 +21,7 @@ System_Boundary("ServiceApplication_boundary", "ServiceApplication", $tags="") {
     Component(ServiceApplication.ServiceApplication.Game, "Game", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Bet, "Bet", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Scoring, "Scoring", $techn="Module", $descr="", $tags="", $link="")
+    Component(ServiceApplication.ServiceApplication.Leaderboard, "Leaderboard", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Preferences, "Preferences", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
     Component(ServiceApplication.ServiceApplication.Auth, "Auth", $techn="Module", $descr="", $tags="", $link="")
@@ -57,6 +58,11 @@ Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApp
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.Bet, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Scoring, ServiceApplication.ServiceApplication.User, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Leaderboard, ServiceApplication.ServiceApplication.Scoring, "listens to", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Leaderboard, ServiceApplication.ServiceApplication.User, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Leaderboard, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Leaderboard, ServiceApplication.ServiceApplication.Scoring, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Leaderboard, ServiceApplication.ServiceApplication.Notification, "uses", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes
