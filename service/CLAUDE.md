@@ -9,7 +9,7 @@ Run from the repo root:
 ```bash
 ./gradlew :service:build
 ./gradlew :service:lint      # Spotless with the Eclipse formatter (config/eclipse-formatter.xml); fix with :service:spotlessApply
-./gradlew :service:test      # JUnit 5; @SpringBootTest + embedded H2 for integration tests, @WebMvcTest slice (controller/ApiTestBase) for API tests
+./gradlew :service:test      # JUnit 5; @ApplicationModuleTest + embedded H2 for module tests, @WebMvcTest slice (ApiTestBase) for API tests, @SpringBootTest for end-to-end tests and for tests not yet drained into a module
 ./gradlew :service:bootRun   # http://localhost:26001
 ```
 
@@ -18,6 +18,12 @@ Run from the repo root:
 `application.yml` reads its settings from environment variables: `DATABASE_HOST`/`DATABASE_USER`/`DATABASE_PW`, `SECRET_KEY` (JWT), `SMTP_*`, and the optional `BASE_URL` (frontend URL used in email links), `JOKER_DOUBLE`, `JOKER_TRIPLE`. `bootRun` loads `service/.env` (copy it from `.env.example`) into its environment through the root `build.gradle.kts`. That parser keeps everything after the `=`, so the inline `# …` comments from `.env.example` have to be deleted, or they end up in the values. The `local` profile (`--args='--spring.profiles.active=local'`) points email links at http://localhost:26000 and fixes the Joker limits.
 
 ## Where things live
+
+The service is becoming a set of Spring Modulith application modules: top-level packages under `ch.no1hardy.service`, one per Glossary concept (`game`, `bet`, …) plus a few technical ones (`shared`, `storage`, `envelope`). ADR 0002 explains the split, ADRs 0003, 0005 and 0006 how modules work together.
+
+- A module's root package holds only its interface: the service other modules call, plus the records, events and owned interfaces (ADR 0003) they need. Everything else sits in role sub-packages (`CODING_STANDARDS.md` "Layers"), which other modules see only through `@NamedInterface`. `shared` is the exception: it is open, so all its sub-packages are visible.
+- **Module map**: read `service/docs/modules/components.puml` to learn which modules exist and who depends on whom. `ModularityTest` verifies the boundaries and keeps the diagram current: when it is out of date, the test rewrites it and fails; commit the rewritten file, so reviewers see each new dependency.
+- The old layer packages (`LAYER_PACKAGES` in `ModularityTest`) are being drained: each module ticket moves one concept out of them and shortens that list. The top-level `storage` package is on that list too until its ticket makes it a module. Packages on the list are missing from the diagram and unchecked by `verify()`. New code goes into the module of its concept once that module exists.
 
 - Exceptions are mapped to `ApiError` in `GlobalExceptionHandler` (shared/error/); `ApiResponseAdvice` (config/) wraps successful responses in the `BaseResponse` envelope.
 - Authentication: `JwtAuthenticationFilter` validates tokens.
