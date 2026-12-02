@@ -10,7 +10,7 @@ import ch.no1hardy.service.user.web.UserRes;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @AllArgsConstructor
@@ -21,6 +21,7 @@ public class SignupService {
     private final UserValueChecks checks;
     private final PasswordEncoder passwordEncoder;
     private final UserService userService;
+    private final TransactionTemplate transaction;
 
     public CheckRes check(String username, String email) {
         return new CheckRes(
@@ -29,17 +30,19 @@ public class SignupService {
         );
     }
 
-    @Transactional
     public UserRes create(UserReq dto) {
+        UserRes response = transaction.execute(status -> store(dto));
+        userService.sendEmailVerificationMail(response.id());
+        return response;
+    }
+
+    private UserRes store(UserReq dto) {
         checks.checkAvailable(dto);
         checks.checkRequired(dto);
         checks.checkGivenValues(dto);
         User user = mapper.toEntity(dto);
         user.setPassword(passwordEncoder.encode(dto.password()));
         repository.save(user);
-        UserRes response = responses.toDto(user);
-
-        userService.sendEmailVerificationMail(user.getId());
-        return response;
+        return responses.toDto(user);
     }
 }

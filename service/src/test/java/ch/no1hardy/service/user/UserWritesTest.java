@@ -69,13 +69,13 @@ class UserWritesTest extends UserModuleTestBase {
     }
 
     @Test
-    @DisplayName("create(UserReq) - should store no user when no code can be issued")
-    void storesNoUserWithoutCode() {
+    @DisplayName("create(UserReq) - should keep the user when no code can be issued")
+    void keepsUserWithoutCode() {
         doThrow(new IllegalStateException("no code")).when(userService).sendEmailVerificationMail(anyString());
 
         assertThatThrownBy(() -> signupService.create(SIGNUP)).hasMessage("no code");
 
-        assertThat(countUsers()).isEqualTo(2);
+        assertThat(countUsers()).isEqualTo(3);
     }
 
     @Test
