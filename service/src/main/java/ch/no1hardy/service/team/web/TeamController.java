@@ -1,8 +1,7 @@
-package ch.no1hardy.service.controller;
+package ch.no1hardy.service.team.web;
 
-import ch.no1hardy.service.front.team.TeamReq;
-import ch.no1hardy.service.front.team.TeamRes;
-import ch.no1hardy.service.service.TeamService;
+import ch.no1hardy.service.team.TeamRes;
+import ch.no1hardy.service.team.TeamService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;

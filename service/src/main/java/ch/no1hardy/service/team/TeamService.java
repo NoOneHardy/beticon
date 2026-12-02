@@ -1,25 +1,28 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.team;
 
-import ch.no1hardy.service.exception.MissingRequestBodyException;
-import ch.no1hardy.service.exception.MissingRequestPropertyException;
-import ch.no1hardy.service.front.team.TeamReq;
-import ch.no1hardy.service.front.team.TeamRes;
-import ch.no1hardy.service.mapper.TeamMapperImpl;
-import ch.no1hardy.service.model.team.Team;
-import ch.no1hardy.service.model.team.TeamRepository;
+import ch.no1hardy.service.shared.error.MissingRequestBodyException;
+import ch.no1hardy.service.shared.error.MissingRequestPropertyException;
+import ch.no1hardy.service.team.web.TeamReq;
+import ch.no1hardy.service.team.mapping.TeamMapper;
+import ch.no1hardy.service.team.persistence.Team;
+import ch.no1hardy.service.team.persistence.TeamRepository;
 import ch.no1hardy.service.storage.StorageService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 public class TeamService {
     private final TeamRepository repository;
-    private final TeamMapperImpl mapper;
+    private final TeamMapper mapper;
     private final StorageService storageService;
 
     public List<TeamRes> list() {
@@ -30,6 +33,14 @@ public class TeamService {
                 .toList();
     }
 
+    /**
+     * Includes deleted Teams, because Games keep referring to them. Unknown ids are left out.
+     */
+    public Map<String, TeamRes> getTeamsById(Collection<String> ids) {
+        return repository.findAllById(ids).stream().collect(Collectors.toMap(Team::getId, mapper::toDto));
+    }
+
+    @Transactional
     public TeamRes create(TeamReq dto) {
         if (dto == null) throw new MissingRequestBodyException();
 

@@ -1,8 +1,8 @@
 package ch.no1hardy.service.front;
 
 import ch.no1hardy.service.front.game.PreviousGameRes;
-import ch.no1hardy.service.front.team.ExtendedTeamRes;
-import ch.no1hardy.service.front.team.TeamRes;
+import ch.no1hardy.service.front.game.ExtendedTeamRes;
+import ch.no1hardy.service.team.TeamRes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;

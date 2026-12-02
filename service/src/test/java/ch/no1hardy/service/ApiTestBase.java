@@ -14,7 +14,7 @@ import ch.no1hardy.service.auth.service.JwtService;
 import ch.no1hardy.service.service.LeaderboardService;
 import ch.no1hardy.service.service.NotificationService;
 import ch.no1hardy.service.service.PreferencesService;
-import ch.no1hardy.service.service.TeamService;
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;

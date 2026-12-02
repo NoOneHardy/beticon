@@ -1,4 +1,4 @@
-package ch.no1hardy.service.front.team;
+package ch.no1hardy.service.team.web;
 
 public record TeamReq(
         String name,

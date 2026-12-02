@@ -1,5 +1,6 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.notification.NotificationNotFoundException;
 import ch.no1hardy.service.exception.user.UsernameNotFoundException;
 import ch.no1hardy.service.front.leaderboard.RankingRes;
@@ -9,11 +10,13 @@ import ch.no1hardy.service.model.notification.Notification;
 import ch.no1hardy.service.model.notification.NotificationRepository;
 import ch.no1hardy.service.model.notification.NotificationType;
 import ch.no1hardy.service.model.user.User;
+import ch.no1hardy.service.team.TeamRes;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -23,6 +26,7 @@ public class NotificationService {
     private final NotificationRepository repository;
     private final LeaderboardService leaderboardService;
     private final PreferencesService preferencesService;
+    private final TeamService teamService;
 
     /**
      * Fetches a notification by its ID.
@@ -48,31 +52,19 @@ public class NotificationService {
         repository.save(notification);
     }
 
-    /**
-     * Notifies all users about a new game.
-     * This method iterates through all users and creates a notification for each user
-     * with the details of the new game.
-     *
-     * @param game the game for which the notification is created
-     */
     public void notifyUsersNewGame(@NotNull Game game) {
+        Map<String, TeamRes> teamsById = teamsOf(game);
         for (User user : userService.listRaw()) {
-            createNewGameNotification(user, game);
+            createNewGameNotification(user, game, teamsById);
         }
 
         globalDataService.updateGlobalData();
     }
 
-    /**
-     * Notifies all users about a new game result.
-     * This method iterates through all users and creates a notification for each user
-     * with the details of the new game result.
-     *
-     * @param game the game for which the result is available
-     */
     public void notifyUsersNewResult(@NotNull Game game) {
+        Map<String, TeamRes> teamsById = teamsOf(game);
         for (User user : userService.listRaw()) {
-            createNewResultNotification(user, game);
+            createNewResultNotification(user, game, teamsById);
         }
 
         globalDataService.updateGlobalData();
@@ -119,21 +111,18 @@ public class NotificationService {
         globalDataService.updateGlobalData();
     }
 
-    /**
-     * Creates a new game notification for a user.
-     * This method constructs a notification with the game details and saves it to the repository.
-     *
-     * @param user the user to notify
-     * @param game the game for which the notification is created
-     */
-    public void createNewGameNotification(@NotNull User user, @NotNull Game game) {
+    private Map<String, TeamRes> teamsOf(Game game) {
+        return teamService.getTeamsById(game.teamIds().toList());
+    }
+
+    private void createNewGameNotification(User user, Game game, Map<String, TeamRes> teamsById) {
         if (preferencesService.hasDisabledNotification(user, Channel.IN_APP, NotificationType.NEW_GAME)) return;
 
         String content = String.format(
                 "Am %s spielt %s gegen %s. Gib jetzt deinen Tipp ab.",
                 game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
-                game.getTeamGuest().getName(),
-                game.getTeamHome().getName()
+                teamsById.get(game.getTeamGuestId()).name(),
+                teamsById.get(game.getTeamHomeId()).name()
         );
 
         repository.save(
@@ -147,21 +136,14 @@ public class NotificationService {
         );
     }
 
-    /**
-     * Creates a new result notification for a user.
-     * This method constructs a notification with the game result details and saves it to the repository.
-     *
-     * @param user the user to notify
-     * @param game the game for which the result is available
-     */
-    public void createNewResultNotification(@NotNull User user, @NotNull Game game) {
+    private void createNewResultNotification(User user, Game game, Map<String, TeamRes> teamsById) {
         if (preferencesService.hasDisabledNotification(user, Channel.IN_APP, NotificationType.NEW_RESULT)) return;
 
         String content = String.format(
                 "Das Resultat vom %s - %s gegen %s - ist nun verfügbar.",
                 game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy")),
-                game.getTeamHome().getName(),
-                game.getTeamGuest().getName()
+                teamsById.get(game.getTeamHomeId()).name(),
+                teamsById.get(game.getTeamGuestId()).name()
         );
 
         repository.save(

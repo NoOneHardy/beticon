@@ -27,7 +27,7 @@ The old layer packages (`controller`, `service`, `front`, `mapper`, `model`, …
   - `domain`: value records and the rules of the concept
   - `config`: `@Configuration` classes
 - Ask the user before adding a folder that isn't listed here. `shared` is sorted by topic instead (`error`, `persistence`, `mapping`, `helper`, ADR 0002).
-- Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway saves nothing (ADR 0003).
+- Every write use case is `@Transactional` at its entry point into the module, so a write that fails halfway saves nothing (ADR 0003). A use case that writes nothing to the database, such as one that only stores a file, has none.
 - One controller per concept, in the module that owns it. Admin is a role, not a concept: an admin endpoint lives in the module that owns what it changes.
 - Business logic lives in service classes and `domain`, not controllers.
 - API contracts expose DTOs, mapped from entities with MapStruct.
@@ -99,6 +99,7 @@ The test tree mirrors the module structure. The old layer packages are being dra
   - Until the layer packages are gone, it sets `verifyAutomatically = false`: the automatic check doesn't know the ignore list of `ModularityTest`.
 - API tests extend the one shared `ApiTestBase` (`@WebMvcTest`, every module's services mocked), so they share one context. A mock a new API test needs is declared there. `ApiTestBase` lives in the root test package, the API tests in their module's `web`.
 - Test helpers follow the types they build: Game fixtures in `game`, Bet fixtures in `bet`, security helpers in `auth`, generic ones in `shared`. Fixtures refer to other modules by ID (ADR 0005).
+- A new test that crosses code not yet in a module goes into the layer package of that code, until a module ticket splits it.
 - Besides `ApiTestBase`, the root test package holds only app-wide tests: context loads, `ModularityTest`, and a few `@SpringBootTest` end-to-end tests for chains that cross modules.
 
 ## Frontend (Angular)

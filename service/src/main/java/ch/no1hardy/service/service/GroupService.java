@@ -1,9 +1,10 @@
 package ch.no1hardy.service.service;
 
+import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.exception.BetPlaceException;
 import ch.no1hardy.service.exception.KnockoutTieException;
-import ch.no1hardy.service.exception.MissingRequestBodyException;
-import ch.no1hardy.service.exception.MissingRequestPropertyException;
+import ch.no1hardy.service.shared.error.MissingRequestBodyException;
+import ch.no1hardy.service.shared.error.MissingRequestPropertyException;
 import ch.no1hardy.service.exception.NotFoundException;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.front.game.BetReq;
@@ -12,6 +13,7 @@ import ch.no1hardy.service.front.game.ScoreReq;
 import ch.no1hardy.service.front.group.CardGroupRes;
 import ch.no1hardy.service.front.group.GroupOptionRes;
 import ch.no1hardy.service.front.group.GroupReq;
+import ch.no1hardy.service.team.TeamRes;
 import ch.no1hardy.service.front.group.GroupRes;
 import ch.no1hardy.service.front.group.OverviewRes;
 import ch.no1hardy.service.mapper.GroupMapperImpl;
@@ -26,8 +28,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -36,6 +41,7 @@ public class GroupService {
     private final GroupMapperImpl mapper;
     private final GameService gameService;
     private final CurrentUserService currentUserService;
+    private final TeamService teamService;
 
     public GroupRes create(GroupReq dto) {
         if (dto == null) throw new MissingRequestBodyException();
@@ -173,10 +179,13 @@ public class GroupService {
     }
 
     public List<CardGroupRes> getCardGroups() {
-        return listRaw().stream()
-                .filter(group -> !group.getGames().isEmpty())
-                .map(group -> mapper.toCard(group, repository))
-                .toList();
+        List<Group> groups = listRaw().stream().filter(group -> !group.getGames().isEmpty()).toList();
+        Set<String> teamIds = groups.stream()
+                .flatMap(group -> group.getGames().stream())
+                .flatMap(Game::teamIds)
+                .collect(Collectors.toSet());
+        Map<String, TeamRes> teamsById = teamService.getTeamsById(teamIds);
+        return groups.stream().map(group -> mapper.toCard(group, teamsById)).toList();
     }
 
     public OverviewRes getOverview() {

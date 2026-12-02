@@ -1,12 +1,12 @@
-package ch.no1hardy.service.front.team;
+package ch.no1hardy.service.front.game;
 
-import ch.no1hardy.service.front.game.PreviousGameRes;
+import ch.no1hardy.service.team.TeamRes;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import java.util.List;
 
 /**
- * A Team with its previous Games. The Team's fields are serialized next to the previous Games, not nested.
+ * The Team's fields are serialized next to the previous Games, not nested.
  */
 public record ExtendedTeamRes(
         @JsonUnwrapped TeamRes team,

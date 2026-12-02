@@ -1,6 +1,6 @@
 package ch.no1hardy.service.config;
 
-import ch.no1hardy.service.controller.TeamController;
+import ch.no1hardy.service.team.web.TeamController;
 import ch.no1hardy.service.front.GlobalData;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
