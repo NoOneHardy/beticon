@@ -22,4 +22,8 @@ public class PointsService {
         }
         return totals;
     }
+
+    public int sumTotals(Collection<String> userIds) {
+        return getTotalsByUserId(userIds).values().stream().mapToInt(PointsTotal::total).sum();
+    }
 }
