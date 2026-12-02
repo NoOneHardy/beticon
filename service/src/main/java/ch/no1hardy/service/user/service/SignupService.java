@@ -1,6 +1,5 @@
 package ch.no1hardy.service.user.service;
 
-import ch.no1hardy.service.service.UserService;
 import ch.no1hardy.service.user.mapping.UserMapper;
 import ch.no1hardy.service.user.persistence.User;
 import ch.no1hardy.service.user.persistence.UserRepository;
@@ -20,7 +19,7 @@ public class SignupService {
     private final UserResponseBuilder responses;
     private final UserValueChecks checks;
     private final PasswordEncoder passwordEncoder;
-    private final UserService userService;
+    private final EmailVerificationService emailVerificationService;
     private final TransactionTemplate transaction;
 
     public CheckRes check(String username, String email) {
@@ -32,7 +31,7 @@ public class SignupService {
 
     public UserRes create(UserReq dto) {
         UserRes response = transaction.execute(status -> store(dto));
-        userService.sendEmailVerificationMail(response.id());
+        emailVerificationService.send(response.id());
         return response;
     }
 

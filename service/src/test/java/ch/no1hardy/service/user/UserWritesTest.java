@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
@@ -71,7 +72,7 @@ class UserWritesTest extends UserModuleTestBase {
     @Test
     @DisplayName("create(UserReq) - should keep the user when no code can be issued")
     void keepsUserWithoutCode() {
-        doThrow(new IllegalStateException("no code")).when(userService).sendEmailVerificationMail(anyString());
+        doThrow(new IllegalStateException("no code")).when(verificationService).issue(anyString(), any(), anyInt());
 
         assertThatThrownBy(() -> signupService.create(SIGNUP)).hasMessage("no code");
 
@@ -98,6 +99,6 @@ class UserWritesTest extends UserModuleTestBase {
 
         assertThatThrownBy(() -> signupService.create(SIGNUP)).hasMessage("no points");
 
-        verifyNoInteractions(userService);
+        verifyNoInteractions(verificationService, mailService);
     }
 }

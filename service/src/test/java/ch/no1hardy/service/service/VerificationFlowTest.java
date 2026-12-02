@@ -7,8 +7,11 @@ import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.verification.VerificationException;
 import ch.no1hardy.service.user.web.UserReq;
 import ch.no1hardy.service.user.web.UserRes;
-import ch.no1hardy.service.front.verification.ResetPasswordReq;
-import ch.no1hardy.service.front.verification.VerifyEmailReq;
+import ch.no1hardy.service.user.service.EmailVerificationService;
+import ch.no1hardy.service.user.service.PasswordResetService;
+import ch.no1hardy.service.user.service.VerificationMailService;
+import ch.no1hardy.service.user.web.ResetPasswordReq;
+import ch.no1hardy.service.user.web.VerifyEmailReq;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
@@ -49,7 +52,9 @@ class VerificationFlowTest {
     private static final int PASSWORD_RESET = 1;
 
     @Autowired
-    private UserService userService;
+    private EmailVerificationService emailVerificationService;
+    @Autowired
+    private PasswordResetService passwordResetService;
     @Autowired
     private SignupService signupService;
     @Autowired
@@ -131,19 +136,19 @@ class VerificationFlowTest {
     }
 
     private boolean resend() {
-        return inRequest(() -> userService.sendEmailVerificationMail());
+        return inRequest(() -> emailVerificationService.resend());
     }
 
     private boolean requestReset() {
-        return inRequest(() -> userService.sendPasswordResetMail("me@example.com"));
+        return inRequest(() -> passwordResetService.sendLink("me@example.com"));
     }
 
     private UserRes confirm(String code) {
-        return inRequest(() -> userService.verifyEmail(new VerifyEmailReq(code)));
+        return inRequest(() -> emailVerificationService.confirm(new VerifyEmailReq(code)));
     }
 
     private boolean reset(String code) {
-        return inRequest(() -> userService.resetPassword(new ResetPasswordReq(code, "new-password")));
+        return inRequest(() -> passwordResetService.reset(new ResetPasswordReq(code, "new-password")));
     }
 
     private void assertInvalidVerificationCode(Runnable flow) {

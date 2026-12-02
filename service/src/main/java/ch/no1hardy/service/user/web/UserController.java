@@ -1,5 +1,7 @@
 package ch.no1hardy.service.user.web;
 
+import ch.no1hardy.service.user.service.EmailVerificationService;
+import ch.no1hardy.service.user.service.PasswordResetService;
 import ch.no1hardy.service.user.service.ProfileService;
 import ch.no1hardy.service.user.service.SignupService;
 import lombok.AllArgsConstructor;
@@ -16,6 +18,8 @@ import java.util.List;
 public class UserController {
     private final ProfileService profileService;
     private final SignupService signupService;
+    private final EmailVerificationService emailVerificationService;
+    private final PasswordResetService passwordResetService;
     private final Logger logger = LoggerFactory.getLogger(UserController.class);
 
     @GetMapping("/user")
@@ -86,5 +90,29 @@ public class UserController {
     public UserRes delete(@PathVariable String id) {
         logger.info("DELETE /user/{}", id);
         return profileService.delete(id);
+    }
+
+    @PostMapping("/user/confirm")
+    public UserRes confirmEmail(@RequestBody VerifyEmailReq req) {
+        logger.info("POST /user/confirm");
+        return emailVerificationService.confirm(req);
+    }
+
+    @PutMapping("/user/resend-verification")
+    public boolean resendVerificationEmail() {
+        logger.info("PUT /user/resend-verification");
+        return emailVerificationService.resend();
+    }
+
+    @PutMapping("/user/password-reset/request-link")
+    public boolean requestPasswordResetLink(@RequestParam String email) {
+        logger.info("PUT /user/password-reset/request-link");
+        return passwordResetService.sendLink(email);
+    }
+
+    @PutMapping("/user/password-reset")
+    public boolean resetPassword(@RequestBody ResetPasswordReq req) {
+        logger.info("PUT /user/password-reset");
+        return passwordResetService.reset(req);
     }
 }

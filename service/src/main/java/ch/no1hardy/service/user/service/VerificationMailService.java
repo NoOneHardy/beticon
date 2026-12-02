@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service.user.service;
 
 import ch.no1hardy.service.user.persistence.User;
 import ch.no1hardy.service.notification.MailService;

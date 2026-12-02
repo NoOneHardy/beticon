@@ -21,7 +21,8 @@ import ch.no1hardy.service.notification.NotificationService;
 import ch.no1hardy.service.scoring.service.RescoringService;
 import ch.no1hardy.service.team.TeamService;
 import ch.no1hardy.service.notification.service.NotificationPreferenceService;
-import ch.no1hardy.service.service.UserService;
+import ch.no1hardy.service.user.service.EmailVerificationService;
+import ch.no1hardy.service.user.service.PasswordResetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -58,7 +59,10 @@ public abstract class ApiTestBase {
     protected ObjectMapper objectMapper;
 
     @MockitoBean
-    protected UserService userService;
+    protected EmailVerificationService emailVerificationService;
+
+    @MockitoBean
+    protected PasswordResetService passwordResetService;
 
     @MockitoBean
     protected ProfileService profileService;
