@@ -1,6 +1,5 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
-import ch.no1hardy.service.user.service.ApplicationService;
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.auth.SecurityHelper;
@@ -10,6 +9,8 @@ import ch.no1hardy.service.user.web.UserRes;
 import ch.no1hardy.service.notification.MailService;
 import ch.no1hardy.service.user.service.SignupService;
 import ch.no1hardy.service.user.service.ApplicationService;
+import ch.no1hardy.service.service.DashboardService;
+import ch.no1hardy.service.service.LeaderboardService;
 import ch.no1hardy.service.storage.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -94,6 +95,8 @@ class UserFlowTest {
     @Test
     @DisplayName("create(UserReq) - should mail the new user a stored code")
     void mailsCode() {
+        when(mailService.sendMail(any(), any(), any())).thenReturn(true);
+
         UserRes created = signupService.create(signup("newcomer", "new@example.com"));
 
         assertThat(

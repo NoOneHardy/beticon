@@ -6,6 +6,7 @@ import ch.no1hardy.service.user.domain.UserValidationException;
 import ch.no1hardy.service.user.web.CheckRes;
 import ch.no1hardy.service.user.web.UserReq;
 import ch.no1hardy.service.user.web.UserRes;
+import ch.no1hardy.service.verification.VerificationCodeType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,7 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 class SignupServiceTest extends UserModuleTestBase {
@@ -60,7 +65,7 @@ class SignupServiceTest extends UserModuleTestBase {
                 .withMessage(message);
 
         assertThat(countUsers()).isEqualTo(2);
-        verifyNoInteractions(userService);
+        verifyNoInteractions(verificationService, mailService);
     }
 
     @Test
@@ -112,11 +117,15 @@ class SignupServiceTest extends UserModuleTestBase {
     }
 
     @Test
-    @DisplayName("create(UserReq) - should have the verification mail sent")
+    @DisplayName("create(UserReq) - should mail the new user a code that confirms the email")
     void sendsVerificationMail() {
+        when(verificationService.issue(anyString(), eq(VerificationCodeType.EMAIL), eq(5))).thenReturn("email-code");
+
         UserRes created = signupService.create(signup("newcomer", "new@example.com"));
 
-        verify(userService).sendEmailVerificationMail(created.id());
+        verify(verificationService).issue(created.id(), VerificationCodeType.EMAIL, 5);
+        verify(mailService)
+                .sendMail(eq("new@example.com"), eq("Bestätige deine Emailadresse"), contains("code=email-code"));
     }
 
     @ParameterizedTest

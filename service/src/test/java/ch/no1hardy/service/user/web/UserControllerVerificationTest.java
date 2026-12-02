@@ -1,13 +1,9 @@
-package ch.no1hardy.service.controller;
-
-import ch.no1hardy.service.user.web.UserRes;
+package ch.no1hardy.service.user.web;
 
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.auth.NotLoggedInException;
 import ch.no1hardy.service.user.domain.UserNotFoundException;
 import ch.no1hardy.service.verification.VerificationException;
-import ch.no1hardy.service.front.verification.ResetPasswordReq;
-import ch.no1hardy.service.front.verification.VerifyEmailReq;
 import ch.no1hardy.service.user.domain.Role;
 import ch.no1hardy.service.user.domain.UserApplicationStatus;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class VerificationControllerTest extends ApiTestBase {
+class UserControllerVerificationTest extends ApiTestBase {
     @Test
     @DisplayName("POST /user/confirm - parses the email verification request")
     void parsesVerifyEmailRequest() throws Exception {
@@ -41,7 +37,7 @@ class VerificationControllerTest extends ApiTestBase {
         )
                 .andExpect(status().isOk());
 
-        verify(userService).verifyEmail(new VerifyEmailReq("verify-code"));
+        verify(emailVerificationService).confirm(new VerifyEmailReq("verify-code"));
     }
 
     @Test
@@ -56,14 +52,14 @@ class VerificationControllerTest extends ApiTestBase {
         )
                 .andExpect(status().isOk());
 
-        verify(userService).resetPassword(new ResetPasswordReq("reset-code", "new-password"));
+        verify(passwordResetService).reset(new ResetPasswordReq("reset-code", "new-password"));
     }
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     @DisplayName("PUT /user/resend-verification - answers whether the mail was sent")
     void answersWhetherVerificationMailWasSent(boolean sent) throws Exception {
-        when(userService.sendEmailVerificationMail()).thenReturn(sent);
+        when(emailVerificationService.resendToLoggedInUser()).thenReturn(sent);
 
         mockMvc.perform(put("/user/resend-verification"))
                 .andExpect(status().isOk())
@@ -73,7 +69,7 @@ class VerificationControllerTest extends ApiTestBase {
     @Test
     @DisplayName("PUT /user/resend-verification - answers with an error when nobody is logged in")
     void rejectsResendWithoutLogin() throws Exception {
-        when(userService.sendEmailVerificationMail()).thenThrow(new NotLoggedInException());
+        when(emailVerificationService.resendToLoggedInUser()).thenThrow(new NotLoggedInException());
 
         mockMvc.perform(put("/user/resend-verification"))
                 .andExpect(status().isUnauthorized());
@@ -83,7 +79,7 @@ class VerificationControllerTest extends ApiTestBase {
     @ValueSource(booleans = {true, false})
     @DisplayName("PUT /user/password-reset/request-link - answers whether the mail was sent")
     void answersWhetherPasswordResetMailWasSent(boolean sent) throws Exception {
-        when(userService.sendPasswordResetMail("silas@test.ch")).thenReturn(sent);
+        when(passwordResetService.sendLink("silas@test.ch")).thenReturn(sent);
 
         mockMvc.perform(put("/user/password-reset/request-link").param("email", "silas@test.ch"))
                 .andExpect(status().isOk())
@@ -93,7 +89,7 @@ class VerificationControllerTest extends ApiTestBase {
     @Test
     @DisplayName("PUT /user/password-reset/request-link - answers with an error for an unknown email")
     void rejectsPasswordResetLinkForUnknownEmail() throws Exception {
-        when(userService.sendPasswordResetMail("silas@test.ch"))
+        when(passwordResetService.sendLink("silas@test.ch"))
                 .thenThrow(new UserNotFoundException("silas@test.ch"));
 
         mockMvc.perform(put("/user/password-reset/request-link").param("email", "silas@test.ch"))
@@ -112,7 +108,7 @@ class VerificationControllerTest extends ApiTestBase {
     @Test
     @DisplayName("POST /user/confirm - answers with the user")
     void answersConfirmationWithUser() throws Exception {
-        when(userService.verifyEmail(new VerifyEmailReq("verify-code"))).thenReturn(
+        when(emailVerificationService.confirm(new VerifyEmailReq("verify-code"))).thenReturn(
                 new UserRes(
                         "user-1", "no1hardy", "hardy@example.com", "Hardy", "Tester", 12, 7, "/cdn/avatar.png",
                         Role.USER, null, LocalDateTime.of(2026, 5, 31, 8, 15, 45), UserApplicationStatus.PENDING
@@ -144,7 +140,7 @@ class VerificationControllerTest extends ApiTestBase {
     @Test
     @DisplayName("PUT /user/password-reset - answers with true")
     void answersPasswordResetWithTrue() throws Exception {
-        when(userService.resetPassword(new ResetPasswordReq("reset-code", "new-password"))).thenReturn(true);
+        when(passwordResetService.reset(new ResetPasswordReq("reset-code", "new-password"))).thenReturn(true);
 
         mockMvc.perform(resetRequest())
                 .andExpect(status().isOk())
@@ -154,7 +150,7 @@ class VerificationControllerTest extends ApiTestBase {
     @Test
     @DisplayName("POST /user/confirm - answers with status 500 and both messages for an invalid code")
     void answersInvalidConfirmationCode() throws Exception {
-        when(userService.verifyEmail(any(VerifyEmailReq.class))).thenThrow(
+        when(emailVerificationService.confirm(any(VerifyEmailReq.class))).thenThrow(
                 new VerificationException("Invalid verification code", "Ungültiger Verifizierungscode")
         );
 
@@ -168,7 +164,7 @@ class VerificationControllerTest extends ApiTestBase {
     @Test
     @DisplayName("PUT /user/password-reset - answers with status 500 and both messages for an invalid code")
     void answersInvalidPasswordResetCode() throws Exception {
-        when(userService.resetPassword(any())).thenThrow(
+        when(passwordResetService.reset(any())).thenThrow(
                 new VerificationException("Invalid password reset code", "Ungültiger Passwort-Zurücksetzungs-Code")
         );
 

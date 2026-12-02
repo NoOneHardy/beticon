@@ -1,4 +1,4 @@
-package ch.no1hardy.service.service;
+package ch.no1hardy.service;
 
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.LoginHooks;
@@ -7,8 +7,11 @@ import ch.no1hardy.service.auth.SecurityHelper;
 import ch.no1hardy.service.verification.VerificationException;
 import ch.no1hardy.service.user.web.UserReq;
 import ch.no1hardy.service.user.web.UserRes;
-import ch.no1hardy.service.front.verification.ResetPasswordReq;
-import ch.no1hardy.service.front.verification.VerifyEmailReq;
+import ch.no1hardy.service.user.service.EmailVerificationService;
+import ch.no1hardy.service.user.service.PasswordResetService;
+import ch.no1hardy.service.user.service.VerificationMailService;
+import ch.no1hardy.service.user.web.ResetPasswordReq;
+import ch.no1hardy.service.user.web.VerifyEmailReq;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
@@ -49,7 +52,9 @@ class VerificationFlowTest {
     private static final int PASSWORD_RESET = 1;
 
     @Autowired
-    private UserService userService;
+    private EmailVerificationService emailVerificationService;
+    @Autowired
+    private PasswordResetService passwordResetService;
     @Autowired
     private SignupService signupService;
     @Autowired
@@ -131,19 +136,19 @@ class VerificationFlowTest {
     }
 
     private boolean resend() {
-        return inRequest(() -> userService.sendEmailVerificationMail());
+        return inRequest(() -> emailVerificationService.resendToLoggedInUser());
     }
 
     private boolean requestReset() {
-        return inRequest(() -> userService.sendPasswordResetMail("me@example.com"));
+        return inRequest(() -> passwordResetService.sendLink("me@example.com"));
     }
 
     private UserRes confirm(String code) {
-        return inRequest(() -> userService.verifyEmail(new VerifyEmailReq(code)));
+        return inRequest(() -> emailVerificationService.confirm(new VerifyEmailReq(code)));
     }
 
     private boolean reset(String code) {
-        return inRequest(() -> userService.resetPassword(new ResetPasswordReq(code, "new-password")));
+        return inRequest(() -> passwordResetService.reset(new ResetPasswordReq(code, "new-password")));
     }
 
     private void assertInvalidVerificationCode(Runnable flow) {
@@ -184,7 +189,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendEmailVerificationMail() - should mail the logged-in user a code that confirms the email")
+    @DisplayName("resendToLoggedInUser() - should mail the logged-in user a code that confirms the email")
     void confirmsEmailAfterResend() {
         assertThat(resend()).isTrue();
 
@@ -193,7 +198,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendPasswordResetMail(String) - should mail a code that resets the password")
+    @DisplayName("sendLink(String) - should mail a code that resets the password")
     void resetsPassword() {
         assertThat(requestReset()).isTrue();
 
@@ -204,7 +209,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendEmailVerificationMail() - should issue an email code valid for the configured minutes")
+    @DisplayName("resendToLoggedInUser() - should issue an email code valid for the configured minutes")
     void storesEmailCode() {
         resend();
 
@@ -212,7 +217,7 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("sendPasswordResetMail(String) - should issue a reset code valid for the configured minutes")
+    @DisplayName("sendLink(String) - should issue a reset code valid for the configured minutes")
     void storesPasswordResetCode() {
         requestReset();
 
@@ -243,19 +248,76 @@ class VerificationFlowTest {
     }
 
     @Test
-    @DisplayName("issuing a code - should store it and answer false when the mail can't be sent")
-    void storesCodeWhenMailFails() {
+    @DisplayName("issuing a code - should store none and answer false when the mail can't be sent")
+    void storesNoCodeWhenMailFails() {
         when(verificationMailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
         when(verificationMailService.sendPasswordResetMail(any(), any())).thenReturn(false);
 
         assertThat(resend()).isFalse();
-        assertThat(isStored(mailedCode())).isTrue();
+        assertThat(isStored(mailedCode())).isFalse();
         assertThat(requestReset()).isFalse();
-        assertThat(isStored(mailedCode())).isTrue();
+        assertThat(isStored(mailedCode())).isFalse();
+        inRequest(
+                () -> signupService.create(
+                        new UserReq("newcomer", "secret-password", "new@example.com", "New", "Comer", null, null)
+                )
+        );
+        assertThat(isStored(mailedCode())).isFalse();
+        assertThat(jdbcTemplate.queryForObject("select count(*) from `beticon-user`", Integer.class)).isEqualTo(3);
     }
 
     @Test
-    @DisplayName("sendEmailVerificationMail() - should issue no code when the email is already verified")
+    @DisplayName("issuing a code - should store none when building the mail fails")
+    void storesNoCodeWhenMailThrows() {
+        when(verificationMailService.sendEmailVerificationMail(any(), any()))
+                .thenThrow(new IllegalStateException("no mail"));
+        when(verificationMailService.sendPasswordResetMail(any(), any()))
+                .thenThrow(new IllegalStateException("no mail"));
+
+        assertThatThrownBy(this::resend).hasMessage("no mail");
+        assertThat(isStored(mailedCode())).isFalse();
+        assertThatThrownBy(this::requestReset).hasMessage("no mail");
+        assertThat(isStored(mailedCode())).isFalse();
+    }
+
+    @Test
+    @DisplayName("create(UserReq) - should keep the new user but store no code when building the mail fails")
+    void keepsSignupWithoutCodeWhenMailThrows() {
+        when(verificationMailService.sendEmailVerificationMail(any(), any()))
+                .thenThrow(new IllegalStateException("no mail"));
+
+        assertThatThrownBy(
+                () -> inRequest(
+                        () -> signupService.create(
+                                new UserReq(
+                                        "newcomer", "secret-password", "new@example.com", "New", "Comer", null, null
+                                )
+                        )
+                )
+        ).hasMessage("no mail");
+
+        assertThat(isStored(mailedCode())).isFalse();
+        assertThat(jdbcTemplate.queryForList("select username from `beticon-user`", String.class))
+                .containsExactlyInAnyOrder("me", "other", "newcomer");
+    }
+
+    @Test
+    @DisplayName("issuing a code - should keep the older code valid when the mail of the newer one can't be sent")
+    void keepsOlderCodeWhenMailFails() {
+        insertCode("email", "me", EMAIL, 10, 1);
+        insertCode("reset", "me", PASSWORD_RESET, 10, 1);
+        when(verificationMailService.sendEmailVerificationMail(any(), any())).thenReturn(false);
+        when(verificationMailService.sendPasswordResetMail(any(), any())).thenReturn(false);
+
+        resend();
+        requestReset();
+
+        assertThat(confirm("email").id()).isEqualTo("me");
+        assertThat(reset("reset")).isTrue();
+    }
+
+    @Test
+    @DisplayName("resendToLoggedInUser() - should issue no code when the email is already verified")
     void issuesNothingForVerifiedEmail() {
         jdbcTemplate.update("update `beticon-user` set email_verified_at = now() where id = 'me'");
 

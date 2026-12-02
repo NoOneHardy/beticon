@@ -2,8 +2,8 @@ package ch.no1hardy.service.user;
 
 import ch.no1hardy.service.auth.AuthService;
 import ch.no1hardy.service.auth.SecurityHelper;
+import ch.no1hardy.service.notification.MailService;
 import ch.no1hardy.service.notification.NotificationService;
-import ch.no1hardy.service.service.UserService;
 import ch.no1hardy.service.storage.StorageService;
 import ch.no1hardy.service.verification.VerificationService;
 import org.junit.jupiter.api.AfterEach;
@@ -53,7 +53,7 @@ public abstract class UserModuleTestBase {
     @MockitoBean
     protected UserPointsLookup pointsLookup;
     @MockitoBean
-    protected UserService userService;
+    protected MailService mailService;
 
     @BeforeEach
     void insertUsers() {
