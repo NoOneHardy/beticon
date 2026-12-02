@@ -24,6 +24,14 @@ public class GameNotifications {
     private final UserLookup userLookup;
 
     public void notifyUsersNewGame(Game game) {
+        try {
+            notificationService.sendOrLogFailure(List.of(newGameMessage(game)));
+        } catch (RuntimeException e) {
+            log.error("Notifying the users about the new Game {} failed", game.getId(), e);
+        }
+    }
+
+    private NotificationMessage newGameMessage(Game game) {
         Map<String, TeamRes> teamsById = teamsOf(game);
         String content = String.format(
                 "Am %s spielt %s gegen %s. Gib jetzt deinen Tipp ab.",
@@ -31,7 +39,7 @@ public class GameNotifications {
                 teamsById.get(game.getTeamGuestId()).name(),
                 teamsById.get(game.getTeamHomeId()).name()
         );
-        notificationService.send(List.of(message(game, NotificationType.NEW_GAME, "Neues Spiel!", content)));
+        return message(game, NotificationType.NEW_GAME, "Neues Spiel!", content);
     }
 
     public void notifyUsersNewResult(Game game) {
