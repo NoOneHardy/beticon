@@ -1,7 +1,6 @@
 package ch.no1hardy.service.service;
 
 import ch.no1hardy.service.model.user.User;
-import ch.no1hardy.service.model.verification.VerificationCode;
 import jakarta.mail.*;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeBodyPart;
@@ -93,9 +92,9 @@ public class MailService {
         return "<a href=\"" + url + "\">" + text + "</a>";
     }
 
-    public boolean sendEmailVerificationMail(User user, VerificationCode code) {
+    public boolean sendEmailVerificationMail(User user, String code) {
         String subject = "Bestätige deine Emailadresse";
-        String link = hostName + "/verify-email?code=" + code.getCode();
+        String link = hostName + "/verify-email?code=" + code;
 
         String body = addParagraph("Hallo <b>" + user.getUsername() + "</b>,") +
                 addParagraph(
@@ -112,9 +111,9 @@ public class MailService {
         return sendMail(user.getEmail(), subject, body);
     }
 
-    public boolean sendPasswordResetMail(User user, VerificationCode code) {
+    public boolean sendPasswordResetMail(User user, String code) {
         String subject = "Password zurücksetzen";
-        String link = hostName + "/password-reset?code=" + code.getCode();
+        String link = hostName + "/password-reset?code=" + code;
 
         String body = addParagraph("Hallo <b>" + user.getUsername() + "</b>,") +
                 addParagraph(
