@@ -93,7 +93,7 @@ class UserControllerTest extends ApiTestBase {
     }
 
     @Test
-    @DisplayName("PUT /user/me - should reject the request when no user is authenticated")
+    @DisplayName("PUT /user/me - should reject the request when no user is authenticated, with 403 (#554)")
     void shouldRejectWhenNotAuthenticated() throws Exception {
         UserReq dto = new UserReq("No1HardyUpdated", null, null, null, null, null, null);
 
@@ -102,7 +102,7 @@ class UserControllerTest extends ApiTestBase {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto))
         )
-                .andExpect(status().is4xxClientError());
+                .andExpect(status().isForbidden());
 
         Mockito.verify(profileService, Mockito.never()).update(any(UserReq.class));
     }
@@ -256,9 +256,9 @@ class UserControllerTest extends ApiTestBase {
 
     @ParameterizedTest
     @MethodSource("adminRequests")
-    @DisplayName("admin endpoints - reject a request without a login")
+    @DisplayName("admin endpoints - reject a request without a login, with 403 (#554)")
     void rejectsAnonymousOnAdminEndpoints(MockHttpServletRequestBuilder request) throws Exception {
-        mockMvc.perform(request).andExpect(status().is4xxClientError());
+        mockMvc.perform(request).andExpect(status().isForbidden());
 
         verifyNoInteractions(profileService, signupService);
     }
@@ -403,9 +403,9 @@ class UserControllerTest extends ApiTestBase {
     }
 
     @Test
-    @DisplayName("PUT /me/avatar - rejects an upload without a login")
+    @DisplayName("PUT /me/avatar - rejects an upload without a login, with 403 (#554)")
     void rejectsAnonymousAvatarUpload() throws Exception {
-        mockMvc.perform(avatarUpload()).andExpect(status().is4xxClientError());
+        mockMvc.perform(avatarUpload()).andExpect(status().isForbidden());
 
         verifyNoInteractions(profileService, signupService);
     }

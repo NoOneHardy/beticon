@@ -95,9 +95,9 @@ class ApplicationControllerTest extends ApiTestBase {
 
     @ParameterizedTest
     @ValueSource(strings = {"confirm", "deny"})
-    @DisplayName("GET /admin/user/{id}/... - rejects a request without a login")
+    @DisplayName("GET /admin/user/{id}/... - rejects a request without a login, with 403 (#554)")
     void rejectsAnonymous(String action) throws Exception {
-        mockMvc.perform(get("/admin/user/user-1/" + action)).andExpect(status().is4xxClientError());
+        mockMvc.perform(get("/admin/user/user-1/" + action)).andExpect(status().isForbidden());
 
         verifyNoInteractions(applicationService);
     }
