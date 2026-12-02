@@ -1,6 +1,5 @@
 package ch.no1hardy.service;
 
-import com.tngtech.archunit.core.domain.JavaClass;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.modulith.docs.Documenter;
@@ -10,24 +9,13 @@ import org.springframework.modulith.docs.Documenter.DiagramOptions.ElementsWitho
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 class ModularityTest {
-    /**
-     * The old layer packages, which are being drained into modules. Each module ticket removes the packages it
-     * empties, until the list and this mechanism are deleted.
-     */
-    private static final List<String> LAYER_PACKAGES = List.of();
-
     private static final Path COMMITTED_DIAGRAM = Path.of("docs/modules/components.puml");
 
-    private static final ApplicationModules MODULES = ApplicationModules.of(
-            ServiceApplication.class, JavaClass.Predicates.resideInAnyPackage(
-                    LAYER_PACKAGES.stream().map(name -> "ch.no1hardy.service." + name + "..").toArray(String[]::new)
-            )
-    );
+    private static final ApplicationModules MODULES = ApplicationModules.of(ServiceApplication.class);
 
     @Test
     void modulesRespectTheirBoundaries() {
