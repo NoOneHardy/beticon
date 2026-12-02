@@ -25,7 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest
-class ApplicationFlowTest {
+class ApplicationNotificationFlowTest {
     @Autowired
     private NotificationService notificationService;
     @Autowired
