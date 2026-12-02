@@ -14,6 +14,7 @@ import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.leaderboard.RankingRes;
 import ch.no1hardy.service.scoring.PointsBreakdownService;
 import ch.no1hardy.service.scoring.PointsService;
+import ch.no1hardy.service.scoring.PointsTotal;
 import ch.no1hardy.service.scoring.ScoringTally;
 import ch.no1hardy.service.user.UserInfo;
 import ch.no1hardy.service.user.UserLookup;
@@ -58,7 +59,7 @@ public class DashboardService {
         else isConfirmed = null;
 
         return new UserSummary(
-                pointsService.sumTotals(List.of(user.id())),
+                sumTotals(List.of(user.id())),
                 userLeaderboard.size() == 3 ? userLeaderboard.get(1).ranking() : null,
                 groupService.getOverallPercentage(user.id()),
                 isConfirmed
@@ -74,7 +75,11 @@ public class DashboardService {
     private GlobalStatistics getGlobalStatistics() {
         List<String> userIds = userLookup.getActiveUserIds();
         ScoringTally tally = pointsBreakdownService.tallyActiveBetsOf(userIds);
-        return new GlobalStatistics(pointsService.sumTotals(userIds), tally.exactBets(), tally.wastedJokers());
+        return new GlobalStatistics(sumTotals(userIds), tally.exactBets(), tally.wastedJokers());
+    }
+
+    private int sumTotals(List<String> userIds) {
+        return pointsService.getTotalsByUserId(userIds).values().stream().mapToInt(PointsTotal::total).sum();
     }
 
     private UserInfo getLoggedInUser() {
@@ -84,7 +89,7 @@ public class DashboardService {
     }
 
     public HomeRes getHomeData() {
-        int players = userLookup.countConfirmedUsers();
+        int players = userLookup.getConfirmedUsers().size();
         return new HomeRes(players * participationFee, players, gameService.countActiveGames());
     }
 }

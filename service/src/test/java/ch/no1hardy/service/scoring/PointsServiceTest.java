@@ -22,15 +22,4 @@ class PointsServiceTest extends ScoringModuleTestBase {
         assertThat(service.getTotalsByUserId(List.of("me", "idle")))
                 .isEqualTo(Map.of("me", new PointsTotal(12, 7), "idle", new PointsTotal(0, 0)));
     }
-
-    @Test
-    @DisplayName("sumTotals() - should add up the users' totals, 0 for users without stored points")
-    void sumsTotals() {
-        storeTotal("me", 12, 7);
-        storeTotal("other", 3, null);
-
-        assertThat(service.sumTotals(List.of("me", "other", "idle"))).isEqualTo(15);
-        assertThat(service.sumTotals(List.of("me"))).isEqualTo(12);
-        assertThat(service.sumTotals(List.of())).isZero();
-    }
 }

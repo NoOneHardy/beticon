@@ -16,6 +16,7 @@ import ch.no1hardy.service.leaderboard.LeaderboardService;
 import ch.no1hardy.service.leaderboard.RankingRes;
 import ch.no1hardy.service.scoring.PointsBreakdownService;
 import ch.no1hardy.service.scoring.PointsService;
+import ch.no1hardy.service.scoring.PointsTotal;
 import ch.no1hardy.service.scoring.ScoringTally;
 import ch.no1hardy.service.user.UserInfo;
 import ch.no1hardy.service.user.UserLookup;
@@ -28,6 +29,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -86,12 +88,13 @@ class DashboardServiceTest {
     void composesDashboard() {
         UserInfo me = logIn(true, false);
         when(leaderboardService.getUserLeaderboard(me)).thenReturn(Arrays.asList(ABOVE, MINE, null));
-        when(pointsService.sumTotals(List.of("me"))).thenReturn(30);
+        when(pointsService.getTotalsByUserId(List.of("me"))).thenReturn(Map.of("me", new PointsTotal(30, 20)));
         when(groupService.getOverallPercentage("me")).thenReturn(62.5);
         when(betService.countGoalsOfActiveBets(List.of("me"))).thenReturn(7);
         when(pointsBreakdownService.tallyActiveBetsOf(List.of("me"))).thenReturn(new ScoringTally(1, 2));
         when(userLookup.getActiveUserIds()).thenReturn(List.of("me", "other"));
-        when(pointsService.sumTotals(List.of("me", "other"))).thenReturn(70);
+        when(pointsService.getTotalsByUserId(List.of("me", "other")))
+                .thenReturn(Map.of("me", new PointsTotal(30, 20), "other", new PointsTotal(40, 40)));
         when(pointsBreakdownService.tallyActiveBetsOf(List.of("me", "other"))).thenReturn(new ScoringTally(4, 3));
         when(gameService.getUpcomingGames()).thenReturn(List.of(UPCOMING));
         when(gameService.getRecentResults()).thenReturn(List.of(RECENT));
@@ -143,7 +146,8 @@ class DashboardServiceTest {
     @Test
     @DisplayName("getHomeData() - should give the Jackpot as the participation fee times the confirmed players")
     void composesHomeData() {
-        when(userLookup.countConfirmedUsers()).thenReturn(3);
+        UserInfo player = new UserInfo("p", "p", Optional.empty(), true, true, false);
+        when(userLookup.getConfirmedUsers()).thenReturn(List.of(player, player, player));
         when(gameService.countActiveGames()).thenReturn(12);
 
         assertThat(service.getHomeData()).isEqualTo(new HomeRes(30, 3, 12));

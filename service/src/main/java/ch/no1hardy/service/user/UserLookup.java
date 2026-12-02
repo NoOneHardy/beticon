@@ -29,10 +29,6 @@ public class UserLookup {
         return getAllUsers().stream().filter(UserInfo::isConfirmed).toList();
     }
 
-    public int countConfirmedUsers() {
-        return getConfirmedUsers().size();
-    }
-
     private static UserInfo toInfo(User user) {
         return new UserInfo(
                 user.getId(),
