@@ -1,10 +1,10 @@
 import { LightTeam } from '../team/light-team'
-import {Score} from './score'
+import {PreviousResult} from './previous-result'
 
 export interface PreviousGame {
   id: string
   teamHome: LightTeam
   teamGuest: LightTeam
-  result: Score
+  result: PreviousResult
   group: string
 }
