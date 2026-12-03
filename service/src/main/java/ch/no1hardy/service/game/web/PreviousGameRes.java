@@ -6,7 +6,7 @@ public record PreviousGameRes(
         String id,
         TeamRes teamHome,
         TeamRes teamGuest,
-        ScoreRes result,
+        PreviousResultRes result,
         String group
 ) {
 }

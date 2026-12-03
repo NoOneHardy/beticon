@@ -70,17 +70,12 @@ public abstract class GameMapper {
     @Mapping(target = "group", source = "group.name")
     @Mapping(target = "teamHome", source = "teamHomeId", qualifiedByName = "toTeam")
     @Mapping(target = "teamGuest", source = "teamGuestId", qualifiedByName = "toTeam")
-    @Mapping(target = "result", qualifiedByName = "toPreviousResult")
     protected abstract PreviousGameRes toPreviousGameDto(Game game, @Context GameResponseContext data);
 
     @Named("toTeam")
     protected TeamRes toTeam(String teamId, @Context GameResponseContext data) {
         return data.teams().team(teamId);
     }
-
-    @Named("toPreviousResult")
-    @Mapping(target = "gameId", ignore = true)
-    protected abstract ScoreRes toPreviousResult(Score entity);
 
     @Named("nullIfZero")
     protected Integer nullIfZero(int value) {

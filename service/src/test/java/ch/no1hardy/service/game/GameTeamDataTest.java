@@ -104,11 +104,11 @@ class GameTeamDataTest extends GameModuleTestBase {
         String fra = "\"id\": \"fra\", \"name\": \"Frankreich\", \"shortName\": \"FRA\", \"flag\": \"fra.png\"";
         String g1 = """
                 {"id": "g1", "teamHome": {%s}, "teamGuest": {%s}, "group": "Gruppe a",
-                 "result": {"id": "result-g1", "gameId": null, "scoreTeamHome": 1, "scoreTeamGuest": 2}}
+                 "result": {"id": "result-g1", "scoreTeamHome": 1, "scoreTeamGuest": 2}}
                 """.formatted(fra, sui);
         String g2 = """
                 {"id": "g2", "teamHome": {%s}, "teamGuest": {%s}, "group": "Gruppe a",
-                 "result": {"id": "result-g2", "gameId": null, "scoreTeamHome": 3, "scoreTeamGuest": 0}}
+                 "result": {"id": "result-g2", "scoreTeamHome": 3, "scoreTeamGuest": 0}}
                 """.formatted(sui, ger);
         assertJson(games, """
                 [{
