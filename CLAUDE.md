@@ -16,7 +16,7 @@ Subproject specifics live in `frontend/CLAUDE.md` and `service/CLAUDE.md`; the r
 - **PR titles** are plain descriptive text prefixed with the emoji of the branch type e.g. `✨ Implement the API gateway skeleton` — no issue reference requirement. `feat` ✨, `fix` 🐛, `docs` 📝, `refactor` ♻️, `chore` 🔧.
 - PRs are merged with a merge commit (squash is off) whose subject is `<PR title> (#<pr>)`.
 - **Feature branches always target `develop`**; `main` or `release` is reserved for releases.
-- When creating a PR, always link the issues referenced in the PR commits.
+- When creating a PR, link every issue its commits reference with `Closes #<n>` at the top of the body, closed issues included: a closing keyword is what links it under the PR's Development, `Refs` does not.
 
 ## Local Development
 
