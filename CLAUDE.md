@@ -11,7 +11,7 @@ Subproject specifics live in `frontend/CLAUDE.md` and `service/CLAUDE.md`; the r
 
 ## Branches & PRs
 
-- Work branches are named `<type>/<issue>-<slug>`, where `<type>` mirrors the conventional commit types.
+- Work branches are named `<type>/<issue>-<slug>`, where `<type>` mirrors the conventional commit types. The type names what the change does, not the issue's label: a change to the JSON contract is never `refactor` (`CODING_STANDARDS.md` "Refactors stay refactors").
 - This rules also apply to auto-generated Claude Code branches.
 - **PR titles** are plain descriptive text prefixed with the emoji of the branch type e.g. `✨ Implement the API gateway skeleton` — no issue reference requirement. `feat` ✨, `fix` 🐛, `docs` 📝, `refactor` ♻️, `chore` 🔧.
 - PRs are merged with a merge commit (squash is off) whose subject is `<PR title> (#<pr>)`.
