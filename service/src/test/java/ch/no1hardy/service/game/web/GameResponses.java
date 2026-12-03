@@ -19,7 +19,7 @@ public abstract class GameResponses {
                   "id": "game-0",
                   "teamHome": {"id": "sui", "name": "Schweiz", "shortName": "SUI", "flag": "sui.png"},
                   "teamGuest": {"id": "ger", "name": "Deutschland", "shortName": "GER", "flag": "ger.png"},
-                  "result": {"id": "result-0", "gameId": null, "scoreTeamHome": 3, "scoreTeamGuest": 0},
+                  "result": {"id": "result-0", "scoreTeamHome": 3, "scoreTeamGuest": 0},
                   "group": "Gruppe A"
                 }]
               },
@@ -42,7 +42,7 @@ public abstract class GameResponses {
     public static BetGameRes game() {
         TeamRes sui = new TeamRes("sui", "Schweiz", "SUI", "sui.png");
         TeamRes ger = new TeamRes("ger", "Deutschland", "GER", "ger.png");
-        ScoreRes previousResult = new ScoreRes("result-0", null, 3, 0);
+        PreviousResultRes previousResult = new PreviousResultRes("result-0", 3, 0);
         PointsBreakdownRes points = new PointsBreakdownRes(5, null, null, null, 2, 10);
         return new BetGameRes(
                 "game-1",
