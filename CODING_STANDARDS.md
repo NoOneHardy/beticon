@@ -82,6 +82,12 @@ Rules reviewers (human or agent) check changes against.
 - Table names are snake_case. A name that is a reserved word in MySQL takes the `beticon_` prefix (`beticon_user`, not `user`).
 - `beticon-user` and `beticon-group` predate this rule; they are renamed by a schema migration of their own, not inside another change.
 
+### Constraint and index names
+
+- A migration names every key after its table and columns, joined by `_`: `fk_<table>_<column>` for a foreign key and the index backing it, `uk_<table>_<column>` for a unique key. Never leave a name to the database or to Hibernate.
+- Create the backing index of a foreign key with `CREATE INDEX` before adding the key, unless the primary key is exactly the key's columns, and a unique key with `CREATE UNIQUE INDEX`; otherwise H2 picks the index name itself.
+- `SchemaNamesTest` checks every name on the migrated schema.
+
 ### Refactors stay refactors
 
 - A refactor does not change behaviour beyond what the refactor itself forces. If it has to, the change is named in the PR and covered by a test.
