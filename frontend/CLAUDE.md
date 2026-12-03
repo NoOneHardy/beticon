@@ -4,13 +4,13 @@ Angular 22 standalone-component app, managed with pnpm. Material 22, NgRx 22, da
 
 ## Commands
 
-Run from `frontend/` (or via `./gradlew :frontend:<task>` from the repo root):
+Check a change with the Gradle tasks from the repo root, as CI does. They run the pnpm pinned in `gradle/libs.versions.toml`; the `pnpm` on the PATH can be a newer major that verifies the lockfile against the npm registry before every script, which has taken over ten minutes.
 
 ```bash
-pnpm start        # dev server on http://localhost:4200
-pnpm build        # production build (Gradle: :frontend:build)
-pnpm lint         # lint (Gradle: :frontend:lint); pnpm lint:fix to auto-fix
-pnpm test-ci      # single Vitest run (Gradle: :frontend:test); pnpm test for watch mode
+./gradlew :frontend:lint      # ng lint; pnpm lint:fix in frontend/ to auto-fix
+./gradlew :frontend:test      # single Vitest run; pnpm test in frontend/ for watch mode
+./gradlew :frontend:ngBuild   # production build
+pnpm start                    # dev server on http://localhost:4200, run in frontend/
 ```
 
 Tests use Vitest + jsdom via the Angular `unit-test` builder. Coverage is not configured. Spec files (`.spec.ts`) live next to the code.
