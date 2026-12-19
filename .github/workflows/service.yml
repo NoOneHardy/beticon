@@ -55,9 +55,60 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: 'Testing'
         run: ./gradlew :service:test
+  mysql-start:
+    name: 'Service MySQL start'
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.3.0
+        env:
+          MYSQL_DATABASE: beticon
+          MYSQL_USER: beticon
+          MYSQL_PASSWORD: beticon
+          MYSQL_RANDOM_ROOT_PASSWORD: 'true'
+        ports:
+          - '3306:3306'
+        options: >-
+          --health-cmd "mysql -h127.0.0.1 -ubeticon -pbeticon -e 'select 1' beticon"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - name: 'Install Java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'oracle'
+          java-version: '25'
+      - name: 'Checkout'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            service
+            gradle
+      - name: 'Set up gradle'
+        uses: gradle/actions/setup-gradle@v4
+      - name: 'Migrate an empty database and start the service'
+        timeout-minutes: 10
+        env:
+          DATABASE_HOST: '127.0.0.1:3306'
+          DATABASE_USER: beticon
+          DATABASE_PW: beticon
+          SMTP_HOST: localhost
+          SMTP_PORT: '25'
+          SMTP_USER: unused
+          SMTP_PW: unused
+        run: |
+          export SECRET_KEY="$(openssl rand -hex 64)"
+          ./gradlew :service:bootRun > boot.log 2>&1 &
+          gradle=$!
+          until grep -q 'Started ServiceApplication' boot.log; do
+            kill -0 "$gradle" 2>/dev/null || { cat boot.log; exit 1; }
+            sleep 1
+          done
+          grep -E 'Migrating schema|Started ServiceApplication' boot.log
   build:
     name: 'Service build'
-    needs: [ lint, test ]
+    needs: [ lint, test, mysql-start ]
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'

@@ -13,7 +13,7 @@ Run from the repo root:
 ./gradlew :service:bootRun   # http://localhost:26001
 ```
 
-A change to an entity mapping is done once `bootRun` starts against MySQL: `ddl-auto: validate` checks the entities there, while the tests only check them on H2. It needs the MySQL container (`docker compose up -d mysql`). Stop it after the `Started ServiceApplication` line. It also applies the branch's migrations to the dev database, so prove a new migration on a throwaway container first.
+The tests check migrations and entity mappings on H2 only. The CI job `Service MySQL start` checks them on an empty MySQL; a change to either is done once that job is green. `bootRun` applies the branch's migrations to the dev database.
 
 ## Reading code
 
