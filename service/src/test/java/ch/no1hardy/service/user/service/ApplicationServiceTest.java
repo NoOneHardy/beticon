@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -88,7 +89,7 @@ class ApplicationServiceTest extends UserModuleTestBase {
                                 new NotificationMessage(
                                         List.of("other"), NotificationType.APPROVAL, "Anfrage genehmigt",
                                         "Dein Account wurde freigeschaltet. Du bist nun auch in der Rangliste.",
-                                        "/leaderboard"
+                                        "/leaderboard", Optional.empty()
                                 )
                         ),
                         List.of(
@@ -96,7 +97,7 @@ class ApplicationServiceTest extends UserModuleTestBase {
                                         List.of("other"), NotificationType.REJECTION, "Anfrage abgelehnt",
                                         "Dein Account wurde abgelehnt. Sollte dies ein Fehler sein, kontaktiere bitte" +
                                                 " einen Admin oder lies dir die Teilnahmebedingungen erneut durch.",
-                                        "/leaderboard"
+                                        "/leaderboard", Optional.empty()
                                 )
                         )
                 );

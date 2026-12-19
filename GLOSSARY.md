@@ -28,6 +28,18 @@ _Avoid_: Tip, prediction
 The actual score of a Game at the end of play, including extra time. For a knockout Game that ends level, the winner of the penalty shoot-out is credited with one extra goal, so a knockout Result is never a tie.
 _Avoid_: Score (in code, `Score` is the entity holding a Result), outcome
 
+**Result correction**:
+Replacing a Result within 5 minutes of its first entry, to fix a mistake. It is treated as if the mistaken Result had never been entered.
+_Avoid_: Result modification (that is a later change)
+
+**Result modification**:
+Replacing a Result more than 5 minutes after its first entry. Players are told that the Result was updated.
+_Avoid_: Result correction (that is an early change), Result update
+
+**Result removal**:
+Taking a Result away from a Game, at any time, so that the Game has no Result again. A Result entered afterwards is a first entry.
+_Avoid_: Result deletion, undo
+
 **Scoreline**:
 The home and guest goals of one Game, as predicted by a Bet or recorded as a Result. Scoring compares the Bet's Scoreline with the Result's.
 _Avoid_: Score (that means the Result entity in code), goals pair
@@ -80,7 +92,7 @@ A player's place on the Leaderboard. Players with the same total Points share a 
 _Avoid_: Position, rank (as a noun for the list)
 
 **Ranking movement**:
-How many places a player's Ranking changed with the latest change to a Result.
+How many places a player's Ranking changed with the latest change to a Result. After a Result correction, it compares with the Rankings without that Game's Result.
 _Avoid_: Ranking change, delta
 
 ### Running a tournament

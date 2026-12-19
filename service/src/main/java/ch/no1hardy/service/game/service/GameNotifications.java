@@ -1,5 +1,7 @@
 package ch.no1hardy.service.game.service;
 
+import ch.no1hardy.service.game.ResultChange;
+import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.notification.NotificationMessage;
 import ch.no1hardy.service.notification.NotificationService;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -39,26 +42,39 @@ public class GameNotifications {
                 teamsById.get(game.getTeamGuestId()).name(),
                 teamsById.get(game.getTeamHomeId()).name()
         );
-        return message(game, NotificationType.NEW_GAME, "Neues Spiel!", content);
+        return message(game, NotificationType.NEW_GAME, "Neues Spiel!", content, Optional.empty());
     }
 
-    public void notifyUsersNewResult(Game game) {
+    public void notifyUsersOfResult(Game game, ResultChanged changed) {
+        if (changed.change() == ResultChange.CORRECTION) notificationService.withdrawOrLogFailure(changed.resultId());
         try {
-            notificationService.sendOrLogFailure(List.of(newResultMessage(game)));
+            notificationService.sendOrLogFailure(List.of(resultMessage(game, changed)));
         } catch (RuntimeException e) {
-            log.error("Notifying the users about the new Result of Game {} failed", game.getId(), e);
+            log.error(
+                    "Notifying the users about the {} of the Result of Game {} failed", changed.change(), game.getId(),
+                    e
+            );
         }
     }
 
-    private NotificationMessage newResultMessage(Game game) {
+    private NotificationMessage resultMessage(Game game, ResultChanged changed) {
         Map<String, TeamRes> teamsById = teamsOf(game);
+        ResultWording wording = switch (changed.change()) {
+            case FIRST_ENTRY, CORRECTION -> new ResultWording("Resultat verfügbar", "ist nun verfügbar");
+            case MODIFICATION -> new ResultWording("Resultat aktualisiert", "wurde aktualisiert");
+            case REMOVAL -> new ResultWording("Resultat entfernt", "wurde entfernt");
+        };
         String content = String.format(
-                "Das Resultat vom %s - %s gegen %s - ist nun verfügbar.",
+                "Das Resultat vom %s - %s gegen %s - %s.",
                 dateOf(game),
                 teamsById.get(game.getTeamHomeId()).name(),
-                teamsById.get(game.getTeamGuestId()).name()
+                teamsById.get(game.getTeamGuestId()).name(),
+                wording.ending()
         );
-        return message(game, NotificationType.NEW_RESULT, "Resultat verfügbar", content);
+        return message(game, NotificationType.NEW_RESULT, wording.title(), content, Optional.of(changed.resultId()));
+    }
+
+    private record ResultWording(String title, String ending) {
     }
 
     private Map<String, TeamRes> teamsOf(Game game) {
@@ -69,10 +85,12 @@ public class GameNotifications {
         return game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy"));
     }
 
-    private NotificationMessage message(Game game, NotificationType type, String title, String content) {
+    private NotificationMessage message(
+            Game game, NotificationType type, String title, String content, Optional<String> reference
+    ) {
         return new NotificationMessage(
                 userLookup.getActiveUserIds(), type, title, content,
-                "/bets/" + game.getGroup().getId() + "/" + game.getId()
+                "/bets/" + game.getGroup().getId() + "/" + game.getId(), reference
         );
     }
 }

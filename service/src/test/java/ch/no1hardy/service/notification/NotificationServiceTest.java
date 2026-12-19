@@ -1,15 +1,18 @@
 package ch.no1hardy.service.notification;
 
 import ch.no1hardy.service.notification.domain.NotificationNotFoundException;
+import ch.no1hardy.service.notification.persistence.NotificationRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static ch.no1hardy.service.notification.NotificationType.APPROVAL;
 import static ch.no1hardy.service.notification.NotificationType.NEW_GAME;
@@ -21,6 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 class NotificationServiceTest extends NotificationModuleTestBase {
@@ -31,8 +35,17 @@ class NotificationServiceTest extends NotificationModuleTestBase {
     @Autowired
     private TransactionTemplate transaction;
 
+    @MockitoSpyBean
+    private NotificationRepository repository;
+
     private static NotificationMessage message(NotificationType type, String title, String... recipients) {
-        return new NotificationMessage(List.of(recipients), type, title, "Content", "/route");
+        return new NotificationMessage(List.of(recipients), type, title, "Content", "/route", Optional.empty());
+    }
+
+    private static NotificationMessage referring(String reference, String title, String... recipients) {
+        return new NotificationMessage(
+                List.of(recipients), NEW_GAME, title, "Content", "/route", Optional.of(reference)
+        );
     }
 
     private void insertNotification(String id, String user, Boolean isRead, LocalDateTime createdAt) {
@@ -161,6 +174,63 @@ class NotificationServiceTest extends NotificationModuleTestBase {
         assertThatCode(() -> transaction.executeWithoutResult(status -> service.sendOrLogFailure(messages)))
                 .doesNotThrowAnyException();
         assertThat(stored()).hasSize(1);
+    }
+
+    private List<String> storedTitles() {
+        return jdbcTemplate.queryForList("select title from notification order by title", String.class);
+    }
+
+    @Test
+    @DisplayName("withdrawOrLogFailure() - should delete the read and unread notifications with the reference only")
+    void withdrawsByReference() {
+        service.send(
+                List.of(
+                        referring("r1", "a", "me", "other"), referring("r2", "b", "me"), message(NEW_GAME, "c", "me")
+                )
+        );
+        jdbcTemplate.update("update notification set is_read = true where user_id = 'me'");
+
+        service.withdrawOrLogFailure("r1");
+
+        assertThat(storedTitles()).containsExactly("b", "c");
+    }
+
+    @Test
+    @DisplayName("withdrawOrLogFailure() - should delete after the commit, before what is sent after it")
+    void withdrawsAfterCommit() {
+        service.send(List.of(referring("r1", "old", "me")));
+
+        transaction.executeWithoutResult(status -> {
+            service.withdrawOrLogFailure("r1");
+            service.send(List.of(referring("r1", "new", "me")));
+            assertThat(storedTitles()).containsExactly("old");
+        });
+
+        assertThat(storedTitles()).containsExactly("new");
+    }
+
+    @Test
+    @DisplayName("withdrawOrLogFailure() - should keep the notifications when the transaction is rolled back")
+    void keepsOnRollback() {
+        service.send(List.of(referring("r1", "a", "me")));
+
+        transaction.executeWithoutResult(status -> {
+            service.withdrawOrLogFailure("r1");
+            status.setRollbackOnly();
+        });
+
+        assertThat(storedTitles()).containsExactly("a");
+    }
+
+    @Test
+    @DisplayName("withdrawOrLogFailure() - should not fail the caller when deleting fails")
+    void logsFailedWithdrawal() {
+        doThrow(new IllegalStateException("deleting failed")).when(repository).deleteByReference("r1");
+
+        assertThatCode(() -> transaction.executeWithoutResult(status -> service.withdrawOrLogFailure("r1")))
+                .doesNotThrowAnyException();
+
+        verify(repository).deleteByReference("r1");
     }
 
     @Test

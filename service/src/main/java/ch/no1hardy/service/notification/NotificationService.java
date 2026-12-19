@@ -39,6 +39,16 @@ public class NotificationService {
         });
     }
 
+    public void withdrawOrLogFailure(String reference) {
+        afterCommit.run(() -> {
+            try {
+                delivery.deleteByReference(reference);
+            } catch (RuntimeException e) {
+                log.error("Withdrawing the notifications with reference {} failed", reference, e);
+            }
+        });
+    }
+
     public List<NotificationRes> getLatestUnread(String userId) {
         return mapper.toDto(repository.findLatestUnread(userId, LATEST));
     }

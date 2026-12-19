@@ -22,6 +22,11 @@ public class NotificationDelivery {
         repository.saveAll(messages.stream().flatMap(this::toNotifications).toList());
     }
 
+    @Transactional
+    public void deleteByReference(String reference) {
+        repository.deleteByReference(reference);
+    }
+
     private Stream<Notification> toNotifications(NotificationMessage message) {
         return message.recipientIds().stream()
                 .filter(userId -> !preferenceService.hasDisabled(userId, Channel.IN_APP, message.type()))
@@ -32,6 +37,7 @@ public class NotificationDelivery {
                                 .content(message.content())
                                 .route(message.route())
                                 .userId(userId)
+                                .reference(message.reference().orElse(null))
                                 .build()
                 );
     }

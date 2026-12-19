@@ -33,6 +33,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -42,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.doCallRealMethod;
+import static org.mockito.Mockito.doAnswer;
 
 @SpringBootTest
 public class ResultToPointsFlowTest {
@@ -329,8 +330,12 @@ public class ResultToPointsFlowTest {
         enterResult(2, 1);
         Integer reviewedBefore = lastReviewed(exactUser);
 
-        doCallRealMethod().doThrow(new IllegalStateException("last step failed")).when(rescoringService)
-                .rescoreGame(game.getId());
+        List<String> notificationsBefore = notificationIds();
+
+        doAnswer(call -> {
+            call.callRealMethod();
+            throw new IllegalStateException("last step failed");
+        }).when(rescoringService).rescoreCorrectedGame(game.getId());
 
         assertThrows(IllegalStateException.class, () -> enterResult(1, 0));
 
@@ -344,6 +349,7 @@ public class ResultToPointsFlowTest {
         assertEquals(10, total(winnerUser));
         assertEquals(0, total(missUser));
         assertEquals(reviewedBefore, lastReviewed(exactUser));
+        assertThat(notificationIds()).containsExactlyInAnyOrderElementsOf(notificationsBefore);
     }
 
     private List<String> rankingNotificationsOf(User user) {
@@ -368,10 +374,17 @@ public class ResultToPointsFlowTest {
                 .containsExactly("Schade, du bist in der Rangliste um 2 Plätze abgestiegen.");
     }
 
+    private void enterResultAgo(Duration age, int home, int guest) {
+        enterResult(home, guest);
+        jdbcTemplate.update(
+                "update score set created_at = ? where game_id = ?", LocalDateTime.now().minus(age), game.getId()
+        );
+    }
+
     @Test
-    @DisplayName("uploadResult() - should measure the movement of a correction from the Rankings without any Result (#512)")
+    @DisplayName("uploadResult() - should measure the movement of a Result correction from the Rankings without the Result")
     void shouldNotifyCorrectionMovementFromNoResult() {
-        enterResult(2, 1);
+        enterResultAgo(Duration.ofSeconds(290), 2, 1);
         clearNotifications();
 
         enterResult(1, 0);
@@ -384,8 +397,63 @@ public class ResultToPointsFlowTest {
     }
 
     @Test
-    @DisplayName("uploadResult() - should not notify about the Ranking movement of a removed Result (#512)")
-    void shouldNotNotifyRankingMovementOnRemoval() {
+    @DisplayName("uploadResult() - should measure the movement of a Result modification from the Rankings under the old Result")
+    void shouldNotifyModificationMovementFromOldResult() {
+        scoreExactUserOnOtherGame();
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
+        clearNotifications();
+
+        enterResult(1, 0);
+
+        assertEquals(20, lastReviewed(exactUser));
+        assertEquals(15, total(exactUser));
+        assertEquals(10, lastReviewed(winnerUser));
+        assertEquals(20, total(winnerUser));
+        assertThat(rankingNotificationsOf(exactUser))
+                .containsExactly("Schade, du bist in der Rangliste um 1 Platz abgestiegen.");
+        assertThat(rankingNotificationsOf(winnerUser))
+                .containsExactly("Gratuliere, du bist in der Rangliste um 1 Platz aufgestiegen.");
+        assertThat(rankingNotificationsOf(missUser)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should keep the 5 minutes running from the first entry when a Result is replaced")
+    void shouldNotRestartTheCorrectionWindow() {
+        enterResultAgo(Duration.ofSeconds(290), 2, 1);
+        LocalDateTime createdAt = resultCreatedAt();
+
+        enterResult(1, 0);
+        assertEquals(createdAt, resultCreatedAt());
+
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
+        createdAt = resultCreatedAt();
+        enterResult(1, 0);
+        assertEquals(createdAt, resultCreatedAt());
+    }
+
+    private LocalDateTime resultCreatedAt() {
+        return jdbcTemplate.queryForObject(
+                "select created_at from score where game_id = ?", LocalDateTime.class, game.getId()
+        );
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should show only the corrected Game's effect when another Result was entered in between")
+    void shouldMeasureCorrectionWithTheResultEnteredInBetween() {
+        enterResult(2, 1);
+        scoreExactUserOnOtherGame();
+
+        enterResult(1, 0);
+
+        assertEquals(10, lastReviewed(exactUser));
+        assertEquals(15, total(exactUser));
+        assertEquals(0, lastReviewed(winnerUser));
+        assertEquals(20, total(winnerUser));
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should measure the movement of a removal from the Rankings under the removed Result")
+    void shouldNotifyRankingMovementOnRemoval() {
         enterResult(2, 1);
         clearNotifications();
 
@@ -393,7 +461,97 @@ public class ResultToPointsFlowTest {
 
         assertThat(rankingNotificationsOf(exactUser)).isEmpty();
         assertThat(rankingNotificationsOf(winnerUser)).isEmpty();
-        assertThat(rankingNotificationsOf(missUser)).isEmpty();
+        assertThat(rankingNotificationsOf(missUser))
+                .containsExactly("Gratuliere, du bist in der Rangliste um 2 Plätze aufgestiegen.");
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should treat a Result entered after a removal as a first entry")
+    void shouldTreatReentryAsFirstEntry() {
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
+        enterResult(null, null);
+        clearNotifications();
+
+        enterResult(1, 0);
+        assertThat(rankingNotificationsOf(missUser))
+                .containsExactly("Schade, du bist in der Rangliste um 2 Plätze abgestiegen.");
+
+        enterResult(2, 1);
+        assertEquals(0, lastReviewed(winnerUser));
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should change nothing when the same Result is sent again")
+    void shouldIgnoreUnchangedResult() {
+        enterResultAgo(Duration.ofSeconds(301), 2, 0);
+        clearNotifications();
+        LocalDateTime createdAt = resultCreatedAt();
+
+        enterResult(2, 0);
+        enterResult(2, null);
+
+        assertEquals(createdAt, resultCreatedAt());
+        assertEquals(0, lastReviewed(exactUser));
+        assertEquals(0, jdbcTemplate.queryForObject("select count(*) from notification", Integer.class));
+    }
+
+    private List<String> notificationIds() {
+        return jdbcTemplate.queryForList("select id from notification", String.class);
+    }
+
+    private int resultNotificationsOf(User user) {
+        return jdbcTemplate.queryForObject(
+                "select count(*) from notification where user_id = ? and type = 'NEW_RESULT'", Integer.class,
+                user.getId()
+        );
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should replace the mistaken Result's notifications on every correction, read or not")
+    void shouldWithdrawNotificationsOfTheMistakenResult() {
+        enterResult(0, 0);
+        jdbcTemplate.update("update notification set is_read = true where user_id = ?", missUser.getId());
+        List<String> mistaken = notificationIds();
+
+        enterResult(2, 1);
+        List<String> secondMistake = notificationIds();
+        assertThat(secondMistake).isNotEmpty().doesNotContainAnyElementsOf(mistaken);
+
+        enterResult(1, 0);
+        assertThat(notificationIds()).isNotEmpty().doesNotContainAnyElementsOf(secondMistake);
+        assertEquals(1, resultNotificationsOf(missUser));
+        assertThat(rankingNotificationsOf(missUser))
+                .containsExactly("Schade, du bist in der Rangliste um 2 Plätze abgestiegen.");
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should keep the notifications of other Games and of a removed Result on a correction")
+    void shouldKeepOtherNotificationsOnCorrection() {
+        scoreExactUserOnOtherGame();
+        enterResult(0, 0);
+        enterResult(null, null);
+        List<String> kept = notificationIds();
+        enterResult(2, 1);
+
+        enterResult(1, 0);
+
+        assertThat(notificationIds()).containsAll(kept);
+        assertEquals(4, resultNotificationsOf(missUser));
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should keep the earlier notifications on a modification and a removal")
+    void shouldKeepNotificationsOnModificationAndRemoval() {
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
+        List<String> ofEntry = notificationIds();
+
+        enterResult(1, 0);
+        List<String> ofModification = notificationIds();
+        assertThat(ofModification).containsAll(ofEntry);
+
+        enterResult(null, null);
+        assertThat(notificationIds()).containsAll(ofModification);
+        assertEquals(3, resultNotificationsOf(missUser));
     }
 
     @Test

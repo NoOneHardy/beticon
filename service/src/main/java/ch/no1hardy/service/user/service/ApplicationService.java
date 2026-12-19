@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -53,7 +54,11 @@ public class ApplicationService {
 
     private void notifyUser(User user, NotificationType type, String title, String content) {
         notificationService.send(
-                List.of(new NotificationMessage(List.of(user.getId()), type, title, content, "/leaderboard"))
+                List.of(
+                        new NotificationMessage(
+                                List.of(user.getId()), type, title, content, "/leaderboard", Optional.empty()
+                        )
+                )
         );
     }
 }

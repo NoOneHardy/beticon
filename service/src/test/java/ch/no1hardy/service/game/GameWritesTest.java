@@ -11,6 +11,7 @@ import ch.no1hardy.service.notification.NotificationMessage;
 import ch.no1hardy.service.notification.NotificationType;
 import ch.no1hardy.service.shared.error.NotFoundException;
 import ch.no1hardy.service.team.TeamRes;
+import org.mockito.InOrder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,7 +37,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -142,19 +144,23 @@ class GameWritesTest extends GameModuleTestBase {
     void storesResult() {
         gameService.uploadResult("g1", result("g1", 2, null));
         assertThat(storedResults()).containsExactly("g1 2:0");
-        assertThat(listener.events).containsExactly(new ResultChanged("g1", Optional.of(new Scoreline(2, 0))));
+        String resultId = jdbcTemplate.queryForObject("select id from score", String.class);
+        assertThat(listener.events).containsExactly(new ResultChanged("g1", resultId, ResultChange.FIRST_ENTRY));
 
         listener.events.clear();
         gameService.uploadResult("g1", result("g1", 1, 3));
         assertThat(storedResults()).containsExactly("g1 1:3");
-        assertThat(listener.events).containsExactly(
-                new ResultChanged("g1", Optional.empty()), new ResultChanged("g1", Optional.of(new Scoreline(1, 3)))
-        );
+        assertThat(listener.events).containsExactly(new ResultChanged("g1", resultId, ResultChange.CORRECTION));
+
+        listener.events.clear();
+        jdbcTemplate.update("update score set created_at = ?", LocalDateTime.now().minusMinutes(6));
+        gameService.uploadResult("g1", result("g1", 1, 2));
+        assertThat(listener.events).containsExactly(new ResultChanged("g1", resultId, ResultChange.MODIFICATION));
 
         listener.events.clear();
         gameService.uploadResult("g1", result("g1", null, null));
         assertThat(count("score")).isZero();
-        assertThat(listener.events).containsExactly(new ResultChanged("g1", Optional.empty()));
+        assertThat(listener.events).containsExactly(new ResultChanged("g1", resultId, ResultChange.REMOVAL));
     }
 
     @ParameterizedTest
@@ -246,7 +252,7 @@ class GameWritesTest extends GameModuleTestBase {
                         new NotificationMessage(
                                 List.of("me", "other"), NotificationType.NEW_GAME, "Neues Spiel!",
                                 "Am 11.6.26 spielt Deutschland gegen Schweiz. Gib jetzt deinen Tipp ab.",
-                                "/bets/a/" + res.id()
+                                "/bets/a/" + res.id(), Optional.empty()
                         )
                 )
         );
@@ -255,21 +261,26 @@ class GameWritesTest extends GameModuleTestBase {
     @Test
     @DisplayName("uploadResult() - should notify about an entered and a corrected result before announcing it")
     void notifiesResult() {
-        NotificationMessage message = new NotificationMessage(
-                List.of("me", "other"), NotificationType.NEW_RESULT, "Resultat verfügbar",
-                "Das Resultat vom 11.6.26 - Schweiz gegen Deutschland - ist nun verfügbar.", "/bets/a/g1"
-        );
         doAnswer(call -> {
-            assertThat(listener.events).noneMatch(event -> event.result().isPresent());
+            assertThat(listener.events).isEmpty();
             return null;
         }).when(notificationService).sendOrLogFailure(any());
 
         gameService.uploadResult("g1", result("g1", 2, 1));
+        String resultId = jdbcTemplate.queryForObject("select id from score", String.class);
+        NotificationMessage message = new NotificationMessage(
+                List.of("me", "other"), NotificationType.NEW_RESULT, "Resultat verfügbar",
+                "Das Resultat vom 11.6.26 - Schweiz gegen Deutschland - ist nun verfügbar.", "/bets/a/g1",
+                Optional.of(resultId)
+        );
         verify(notificationService).sendOrLogFailure(List.of(message));
+        verify(notificationService, never()).withdrawOrLogFailure(any());
 
         listener.events.clear();
         gameService.uploadResult("g1", result("g1", 3, 1));
-        verify(notificationService, times(2)).sendOrLogFailure(List.of(message));
+        InOrder inOrder = inOrder(notificationService);
+        inOrder.verify(notificationService).withdrawOrLogFailure(resultId);
+        inOrder.verify(notificationService).sendOrLogFailure(List.of(message));
     }
 
     @Test
@@ -373,9 +384,42 @@ class GameWritesTest extends GameModuleTestBase {
         groupService.updateResults("a", List.of(result("g1", 2, 1), result("g2", 3, 1)));
         groupService.updateResults("a", List.of(result("g1", 2, 0), result("g2", 3, 1)));
 
-        assertThat(listener.events).containsExactly(
-                new ResultChanged("g2", Optional.empty()), new ResultChanged("g2", Optional.of(new Scoreline(3, 1))),
-                new ResultChanged("g1", Optional.empty()), new ResultChanged("g1", Optional.of(new Scoreline(2, 0)))
-        );
+        assertThat(listener.events).extracting(ResultChanged::gameId).containsExactly("g2", "g1");
+    }
+
+    @Test
+    @DisplayName("updateResults() - should treat a result entered over a deleted one as a first entry")
+    void treatsEntryOverDeletedResultAsFirstEntry() {
+        groupService.updateResults("a", List.of(result("g1", 2, 1)));
+        jdbcTemplate.update("update score set deleted_at = now()");
+        listener.events.clear();
+
+        groupService.updateResults("a", List.of(result("g1", 2, 1)));
+
+        String resultId = jdbcTemplate.queryForObject("select id from score where deleted_at is null", String.class);
+        assertThat(listener.events).containsExactly(new ResultChanged("g1", resultId, ResultChange.FIRST_ENTRY));
+    }
+
+    @Test
+    @DisplayName("updateResults() - should answer with the change date of a corrected result")
+    void answersWithChangeDateOfCorrection() {
+        groupService.updateResults("a", List.of(result("g1", 2, 1)));
+        LocalDateTime longAgo = LocalDateTime.of(2026, 6, 11, 20, 0);
+        jdbcTemplate.update("update score set updated_at = ?", longAgo);
+
+        GroupRes group = groupService.updateResults("a", List.of(result("g1", 3, 1)));
+
+        assertThat(group.lastSavedAtResult()).isAfter(longAgo);
+    }
+
+    @Test
+    @DisplayName("updateResults() - should accept an unchanged tie in a group that became a knockout group later")
+    void acceptsUnchangedKnockoutTie() {
+        groupService.updateResults("a", List.of(result("g1", 1, 1)));
+        jdbcTemplate.update("update `beticon-group` set is_knockout = true where id = 'a'");
+
+        groupService.updateResults("a", List.of(result("g1", 1, 1), result("g2", 2, 1)));
+
+        assertThat(storedResults()).containsExactly("g1 1:1", "g2 2:1");
     }
 }

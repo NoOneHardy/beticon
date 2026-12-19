@@ -21,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -81,15 +79,7 @@ public class GroupService {
         Group group = find(id);
 
         for (ResultReq result : results) {
-            Optional<Game> gameOptional = group.getGames().stream()
-                    .filter(g -> g.isActive() && g.getId().equals(result.game())).findFirst();
-            if (gameOptional.isEmpty()) continue;
-
-            Game game = gameOptional.get();
-            if (game.getResult() != null && game.getResult().isActive()) {
-                if (Objects.equals(game.getResult().getScoreTeamGuest(), result.scoreTeamGuest())
-                        && Objects.equals(game.getResult().getScoreTeamHome(), result.scoreTeamHome())) continue;
-            }
+            if (group.getGames().stream().noneMatch(g -> g.isActive() && g.getId().equals(result.game()))) continue;
 
             try {
                 gameService.uploadResult(result.game(), result);

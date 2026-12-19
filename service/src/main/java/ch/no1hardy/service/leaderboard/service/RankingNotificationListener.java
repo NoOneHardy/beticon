@@ -12,6 +12,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Component
@@ -27,7 +28,7 @@ class RankingNotificationListener {
             notificationService.sendOrLogFailure(
                     leaderboardService.getLeaderboard().stream()
                             .filter(ranking -> movement(ranking) != 0)
-                            .map(this::message)
+                            .map(ranking -> message(ranking, event.resultId()))
                             .toList()
             );
         } catch (RuntimeException e) {
@@ -39,7 +40,7 @@ class RankingNotificationListener {
         return ranking.prevRanking() - ranking.ranking();
     }
 
-    private NotificationMessage message(RankingRes ranking) {
+    private NotificationMessage message(RankingRes ranking, String resultId) {
         int movement = movement(ranking);
         boolean isUp = movement > 0;
         String content = String.format(
@@ -51,7 +52,7 @@ class RankingNotificationListener {
         );
         return new NotificationMessage(
                 List.of(ranking.id()), NotificationType.RANKING_UPDATE, isUp ? "Aufstieg!" : "Abstieg!", content,
-                "/leaderboard"
+                "/leaderboard", Optional.of(resultId)
         );
     }
 }
