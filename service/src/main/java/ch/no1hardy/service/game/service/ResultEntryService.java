@@ -40,9 +40,8 @@ public class ResultEntryService {
         Optional<Scoreline> scoreline = Scoreline.of(dto.scoreTeamHome(), dto.scoreTeamGuest());
         if (!blank && scoreline.isEmpty()) return responses.toDto(game);
 
-        Optional<Scoreline> current = Optional.ofNullable(game.getResult())
-                .filter(Score::isActive)
-                .map(Score::getScoreline);
+        if (game.getResult() != null && !game.getResult().isActive()) discardDeletedResult(game);
+        Optional<Scoreline> current = Optional.ofNullable(game.getResult()).map(Score::getScoreline);
         if (scoreline.equals(current)) return responses.toDto(game);
 
         if (game.isKnockout() && scoreline.map(Scoreline::isTie).orElse(false)) {
@@ -62,11 +61,17 @@ public class ResultEntryService {
         return responses.toDto(game);
     }
 
+    private void discardDeletedResult(Game game) {
+        scoreRepository.delete(game.getResult());
+        game.setResult(null);
+        // it must be gone before the new one is inserted (one Result per Game)
+        entityManager.flush();
+    }
+
     private ResultChanged store(Game game, Scoreline scoreline) {
         Score existing = game.getResult();
         if (existing != null) {
             existing.setScoreline(scoreline);
-            existing.setDeletedAt(null);
             return new ResultChanged(game.getId(), existing.getId(), kindOfReplacement(existing));
         }
 

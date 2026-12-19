@@ -388,14 +388,16 @@ class GameWritesTest extends GameModuleTestBase {
     }
 
     @Test
-    @DisplayName("updateResults() - should make a deleted result active again when it is entered unchanged")
-    void reactivatesDeletedResult() {
+    @DisplayName("updateResults() - should treat a result entered over a deleted one as a first entry")
+    void treatsEntryOverDeletedResultAsFirstEntry() {
         groupService.updateResults("a", List.of(result("g1", 2, 1)));
         jdbcTemplate.update("update score set deleted_at = now()");
+        listener.events.clear();
 
         groupService.updateResults("a", List.of(result("g1", 2, 1)));
 
-        assertThat(jdbcTemplate.queryForList("select id from score where deleted_at is null")).hasSize(1);
+        String resultId = jdbcTemplate.queryForObject("select id from score where deleted_at is null", String.class);
+        assertThat(listener.events).containsExactly(new ResultChanged("g1", resultId, ResultChange.FIRST_ENTRY));
     }
 
     @Test
