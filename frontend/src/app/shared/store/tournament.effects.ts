@@ -13,6 +13,7 @@ import {
   loadGroup,
   overviewGroupsLoaded,
   resetSaving,
+  resetTournamentLoading,
   resultsSaved,
   saveBets,
   saveResults
@@ -37,18 +38,20 @@ export class TournamentEffects {
   getOverviewGroups = createEffect(() => this.actions$.pipe(
     ofType(getOverviewGroups),
     exhaustMap(() => {
-      return this.groupService.getGroups().pipe(map(res => {
-        return overviewGroupsLoaded({overview: res})
-      }))
+      return this.groupService.getGroups().pipe(
+        map(res => overviewGroupsLoaded({overview: res})),
+        catchError(() => of(resetTournamentLoading()))
+      )
     })
   ))
 
   selectGroup = createEffect(() => this.actions$.pipe(
     ofType(loadGroup),
     exhaustMap(action => {
-      return this.groupService.getGroup(action.groupId).pipe(map(group => {
-        return groupLoaded({group})
-      }))
+      return this.groupService.getGroup(action.groupId).pipe(
+        map(group => groupLoaded({group})),
+        catchError(() => of(resetTournamentLoading()))
+      )
     })
   ))
 
@@ -106,7 +109,8 @@ export class TournamentEffects {
     ofType(getLeaderboard),
     exhaustMap(() => {
       return this.leaderboardService.getLeaderboard().pipe(
-        map(leaderboard => leaderboardLoaded({leaderboard}))
+        map(leaderboard => leaderboardLoaded({leaderboard})),
+        catchError(() => of(resetTournamentLoading()))
       )
     })
   ))
@@ -115,7 +119,8 @@ export class TournamentEffects {
     ofType(loadDashboardData),
     exhaustMap(() => {
       return this.dashboardService.loadDashboardData().pipe(
-        map(data => dashboardDataLoaded({data}))
+        map(data => dashboardDataLoaded({data})),
+        catchError(() => of(resetTournamentLoading()))
       )
     })
   ))

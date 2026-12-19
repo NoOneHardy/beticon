@@ -1,6 +1,6 @@
 import {User} from '../../model/user/user'
 import {createFeature, createReducer, on} from '@ngrx/store'
-import {applicationReviewed, confirmUser, denyUser, loadUsers, usersLoaded} from './admin.actions'
+import {applicationReviewed, confirmUser, denyUser, loadUsers, resetAdminLoading, usersLoaded} from './admin.actions'
 
 export interface AdminState {
   users: User[]
@@ -25,6 +25,12 @@ export const adminFeature = createFeature({
           isAdminLoading: true
         }
       }),
+    on(resetAdminLoading, (state): AdminState => {
+      return {
+        ...state,
+        isAdminLoading: false
+      }
+    }),
     on(usersLoaded, (state, action): AdminState => {
       return {
         ...state,

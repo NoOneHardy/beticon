@@ -95,9 +95,10 @@ export class UserEffects {
   logout = createEffect(() => this.actions$.pipe(
     ofType(logout),
     exhaustMap(() => {
-      return this.userService.logout().pipe(map(() => {
-        return loggedOut({showMessage: true})
-      }))
+      return this.userService.logout().pipe(
+        map(() => loggedOut({showMessage: true})),
+        catchError(() => of(resetUserLoading()))
+      )
     })
   ))
 
@@ -183,14 +184,16 @@ export class UserEffects {
   fetchNotificationPreferences = createEffect(() => this.actions$.pipe(
     ofType(fetchNotificationPreferences),
     exhaustMap(() => this.userService.fetchNotificationPreferences().pipe(
-      map(preferences => notificationPreferencesFetched({preferences}))
+      map(preferences => notificationPreferencesFetched({preferences})),
+      catchError(() => of(resetUserLoading()))
     ))
   ))
 
   updateNotificationPreferences = createEffect(() => this.actions$.pipe(
     ofType(updateNotificationPreferences),
     exhaustMap((action) => this.userService.updateNotificationPreferences(action.preferences).pipe(
-      map(preferences => notificationPreferencesFetched({preferences}))
+      map(preferences => notificationPreferencesFetched({preferences})),
+      catchError(() => of(resetUserLoading()))
     ))
   ))
 
@@ -228,7 +231,8 @@ export class UserEffects {
   sendEmailVerificationLink = createEffect(() => this.actions$.pipe(
     ofType(sendEmailVerificationLink),
     exhaustMap(() => this.userService.sendEmailVerificationLink().pipe(
-      map(isSent => emailVerificationLinkSent({isSent}))
+      map(isSent => emailVerificationLinkSent({isSent})),
+      catchError(() => of(emailVerificationLinkSent({isSent: false})))
     ))
   ))
 

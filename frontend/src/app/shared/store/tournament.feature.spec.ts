@@ -7,6 +7,7 @@ import {
   groupLoaded,
   loadGroup,
   overviewGroupsLoaded,
+  resetTournamentLoading,
   resultsSaved,
   revokeRemainingDoubleJoker,
   revokeRemainingTripleJoker,
@@ -100,6 +101,14 @@ describe('TournamentFeature', () => {
     expect(state.isTournamentLoading).toBe(true)
     state = store.reducer(state, groupLoaded({group: mockGroup}))
     expect(state.isTournamentLoading).toBe(false)
+  })
+
+  it('should stop loading without showing the previous group when loading another one fails', () => {
+    let state = store.reducer(initialState, groupLoaded({group: mockGroup}))
+    state = store.reducer(state, loadGroup({groupId: 'group-2'}))
+    state = store.reducer(state, resetTournamentLoading())
+    expect(state.isTournamentLoading).toBe(false)
+    expect(state.activeGroup).toBeNull()
   })
 
   it('should reset active group when loading overview groups', () => {

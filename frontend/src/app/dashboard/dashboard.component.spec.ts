@@ -22,4 +22,10 @@ describe('DashboardComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+
+  it('should not claim that the user is unconfirmed when the dashboard data could not be loaded', () => {
+    const element = fixture.nativeElement as HTMLElement
+    expect(element.textContent).toContain('Deine Position')
+    expect(element.textContent).not.toContain('noch nicht bestätigt')
+  })
 })
