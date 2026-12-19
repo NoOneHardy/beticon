@@ -246,7 +246,7 @@ class GameWritesTest extends GameModuleTestBase {
                         new NotificationMessage(
                                 List.of("me", "other"), NotificationType.NEW_GAME, "Neues Spiel!",
                                 "Am 11.6.26 spielt Deutschland gegen Schweiz. Gib jetzt deinen Tipp ab.",
-                                "/bets/a/" + res.id()
+                                "/bets/a/" + res.id(), Optional.empty()
                         )
                 )
         );
@@ -257,7 +257,8 @@ class GameWritesTest extends GameModuleTestBase {
     void notifiesResult() {
         NotificationMessage message = new NotificationMessage(
                 List.of("me", "other"), NotificationType.NEW_RESULT, "Resultat verfügbar",
-                "Das Resultat vom 11.6.26 - Schweiz gegen Deutschland - ist nun verfügbar.", "/bets/a/g1"
+                "Das Resultat vom 11.6.26 - Schweiz gegen Deutschland - ist nun verfügbar.", "/bets/a/g1",
+                Optional.empty()
         );
         doAnswer(call -> {
             assertThat(listener.events).noneMatch(event -> event.result().isPresent());

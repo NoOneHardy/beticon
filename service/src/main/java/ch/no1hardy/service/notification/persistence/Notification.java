@@ -31,4 +31,5 @@ public class Notification extends BaseEntity {
     private Boolean isRead = false;
 
     private String userId;
+    private String reference;
 }

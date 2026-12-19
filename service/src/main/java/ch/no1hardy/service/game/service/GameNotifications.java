@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -72,7 +73,7 @@ public class GameNotifications {
     private NotificationMessage message(Game game, NotificationType type, String title, String content) {
         return new NotificationMessage(
                 userLookup.getActiveUserIds(), type, title, content,
-                "/bets/" + game.getGroup().getId() + "/" + game.getId()
+                "/bets/" + game.getGroup().getId() + "/" + game.getId(), Optional.empty()
         );
     }
 }

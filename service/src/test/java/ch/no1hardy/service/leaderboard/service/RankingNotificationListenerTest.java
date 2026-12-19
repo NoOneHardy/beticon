@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -24,7 +25,9 @@ class RankingNotificationListenerTest extends LeaderboardModuleTestBase {
     private ApplicationEventPublisher publisher;
 
     private static NotificationMessage message(String id, String title, String content) {
-        return new NotificationMessage(List.of(id), NotificationType.RANKING_UPDATE, title, content, "/leaderboard");
+        return new NotificationMessage(
+                List.of(id), NotificationType.RANKING_UPDATE, title, content, "/leaderboard", Optional.empty()
+        );
     }
 
     @Test

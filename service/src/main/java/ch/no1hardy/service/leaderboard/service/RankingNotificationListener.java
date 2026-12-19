@@ -12,6 +12,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Component
@@ -51,7 +52,7 @@ class RankingNotificationListener {
         );
         return new NotificationMessage(
                 List.of(ranking.id()), NotificationType.RANKING_UPDATE, isUp ? "Aufstieg!" : "Abstieg!", content,
-                "/leaderboard"
+                "/leaderboard", Optional.empty()
         );
     }
 }
