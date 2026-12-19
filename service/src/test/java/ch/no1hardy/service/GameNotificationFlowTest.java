@@ -87,6 +87,16 @@ class GameNotificationFlowTest {
         jdbcTemplate.update("delete from `beticon-user`");
     }
 
+    private void openNewSession() {
+        EntityManagerHolder holder = (EntityManagerHolder) TransactionSynchronizationManager
+                .unbindResource(entityManagerFactory);
+        holder.getEntityManager().close();
+        TransactionSynchronizationManager
+                .bindResource(
+                        entityManagerFactory, new EntityManagerHolder(entityManagerFactory.createEntityManager())
+                );
+    }
+
     private void insertUser(String id) {
         jdbcTemplate.update(
                 "insert into `beticon-user` (id, created_at, updated_at, email, firstname, lastname, password," +
@@ -141,21 +151,52 @@ class GameNotificationFlowTest {
     }
 
     @Test
-    @DisplayName("uploadResult() - should notify about an entered and a corrected result, but not about a removed one")
-    void notifiesNewResult() {
+    @DisplayName("uploadResult() - should tell an entered, a modified and a removed result apart, and skip invalid goals")
+    void notifiesResultChanges() {
         insertGame("g1");
-        String expected = "NEW_RESULT /bets/a/g1: " +
-                "Das Resultat vom 11.6.26 - Schweiz gegen Frankreich - ist nun verfügbar.";
+        String result = "NEW_RESULT /bets/a/g1: Das Resultat vom 11.6.26 - Schweiz gegen Frankreich - ";
 
         gameService.uploadResult("g1", new ResultReq("g1", 2, 1));
-        assertThat(notificationsOf("me")).containsExactly(expected);
+        assertThat(notificationsOf("me")).containsExactly(result + "ist nun verfügbar.");
 
+        jdbcTemplate.update("update score set created_at = ?", LocalDateTime.now().minusMinutes(6));
+        openNewSession();
         gameService.uploadResult("g1", new ResultReq("g1", 2, 0));
-        assertThat(notificationsOf("me")).containsExactly(expected, expected);
+        gameService.uploadResult("g1", new ResultReq("g1", -1, 0));
+        assertThat(notificationsOf("me"))
+                .containsExactly(result + "ist nun verfügbar.", result + "wurde aktualisiert.");
 
         gameService.uploadResult("g1", new ResultReq("g1", null, null));
-        gameService.uploadResult("g1", new ResultReq("g1", -1, 0));
-        assertThat(notificationsOf("me")).containsExactly(expected, expected);
+        assertThat(notificationsOf("me")).containsExactly(
+                result + "ist nun verfügbar.", result + "wurde aktualisiert.", result + "wurde entfernt."
+        );
+        assertThat(jdbcTemplate.queryForList("select title from notification order by created_at", String.class))
+                .containsExactly("Resultat verfügbar", "Resultat aktualisiert", "Resultat entfernt");
+    }
+
+    @Test
+    @DisplayName("uploadResult() - should tell nobody who opted out about a modified and a removed result")
+    void respectsOptOutOnResultChanges() {
+        insertUser("other");
+        insertGame("g1");
+        insertBet("other", "g1", 2, 1);
+        gameService.uploadResult("g1", new ResultReq("g1", 2, 1));
+        jdbcTemplate.update("delete from notification");
+        jdbcTemplate.update("delete from preference");
+        for (String type : List.of("NEW_RESULT", "RANKING_UPDATE")) {
+            jdbcTemplate.update(
+                    "insert into preference (user_id, preference_key, preference_value) values ('me', ?, 'false')",
+                    "notifications.IN_APP." + type
+            );
+        }
+        jdbcTemplate.update("update score set created_at = ?", LocalDateTime.now().minusMinutes(6));
+        openNewSession();
+
+        gameService.uploadResult("g1", new ResultReq("g1", 0, 3));
+        gameService.uploadResult("g1", new ResultReq("g1", null, null));
+
+        assertThat(notificationsOf("me")).isEmpty();
+        assertThat(notificationsOf("other")).hasSize(2);
     }
 
     @Test
@@ -240,8 +281,8 @@ class GameNotificationFlowTest {
     }
 
     @Test
-    @DisplayName("uploadResult() - should not notify about the ranking change of a removed result")
-    void keepsRemovedResultQuiet() {
+    @DisplayName("uploadResult() - should notify about a removed result before the change of the ranking")
+    void notifiesRankingChangeOfRemovedResult() {
         insertUser("other");
         insertGame("g1");
         insertBet("other", "g1", 2, 1);
@@ -250,8 +291,12 @@ class GameNotificationFlowTest {
 
         gameService.uploadResult("g1", new ResultReq("g1", null, null));
 
-        assertThat(notificationsOf("me")).isEmpty();
-        assertThat(notificationsOf("other")).isEmpty();
+        assertThat(notificationsOf("me")).satisfiesExactly(
+                result -> assertThat(result).endsWith("wurde entfernt."),
+                ranking -> assertThat(ranking)
+                        .endsWith("Gratuliere, du bist in der Rangliste um 1 Platz aufgestiegen.")
+        );
+        assertThat(notificationsOf("other")).singleElement().asString().endsWith("wurde entfernt.");
     }
 
     @Test

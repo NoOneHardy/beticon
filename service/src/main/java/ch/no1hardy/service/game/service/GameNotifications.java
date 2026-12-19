@@ -1,5 +1,7 @@
 package ch.no1hardy.service.game.service;
 
+import ch.no1hardy.service.game.ResultChange;
+import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.persistence.Game;
 import ch.no1hardy.service.notification.NotificationMessage;
 import ch.no1hardy.service.notification.NotificationService;
@@ -40,26 +42,40 @@ public class GameNotifications {
                 teamsById.get(game.getTeamGuestId()).name(),
                 teamsById.get(game.getTeamHomeId()).name()
         );
-        return message(game, NotificationType.NEW_GAME, "Neues Spiel!", content);
+        return message(game, NotificationType.NEW_GAME, "Neues Spiel!", content, Optional.empty());
     }
 
-    public void notifyUsersNewResult(Game game) {
+    public void notifyUsersOfResult(Game game, ResultChanged changed) {
+        if (changed.change() == ResultChange.CORRECTION) notificationService.withdrawOrLogFailure(changed.resultId());
         try {
-            notificationService.sendOrLogFailure(List.of(newResultMessage(game)));
+            notificationService.sendOrLogFailure(List.of(resultMessage(game, changed)));
         } catch (RuntimeException e) {
-            log.error("Notifying the users about the new Result of Game {} failed", game.getId(), e);
+            log.error(
+                    "Notifying the users about the {} of the Result of Game {} failed", changed.change(), game.getId(),
+                    e
+            );
         }
     }
 
-    private NotificationMessage newResultMessage(Game game) {
+    private NotificationMessage resultMessage(Game game, ResultChanged changed) {
         Map<String, TeamRes> teamsById = teamsOf(game);
         String content = String.format(
-                "Das Resultat vom %s - %s gegen %s - ist nun verfügbar.",
+                "Das Resultat vom %s - %s gegen %s - %s.",
                 dateOf(game),
                 teamsById.get(game.getTeamHomeId()).name(),
-                teamsById.get(game.getTeamGuestId()).name()
+                teamsById.get(game.getTeamGuestId()).name(),
+                switch (changed.change()) {
+                    case FIRST_ENTRY, CORRECTION -> "ist nun verfügbar";
+                    case MODIFICATION -> "wurde aktualisiert";
+                    case REMOVAL -> "wurde entfernt";
+                }
         );
-        return message(game, NotificationType.NEW_RESULT, "Resultat verfügbar", content);
+        String title = switch (changed.change()) {
+            case FIRST_ENTRY, CORRECTION -> "Resultat verfügbar";
+            case MODIFICATION -> "Resultat aktualisiert";
+            case REMOVAL -> "Resultat entfernt";
+        };
+        return message(game, NotificationType.NEW_RESULT, title, content, Optional.of(changed.resultId()));
     }
 
     private Map<String, TeamRes> teamsOf(Game game) {
@@ -70,10 +86,12 @@ public class GameNotifications {
         return game.getTimestamp().format(DateTimeFormatter.ofPattern("d.M.yy"));
     }
 
-    private NotificationMessage message(Game game, NotificationType type, String title, String content) {
+    private NotificationMessage message(
+            Game game, NotificationType type, String title, String content, Optional<String> reference
+    ) {
         return new NotificationMessage(
                 userLookup.getActiveUserIds(), type, title, content,
-                "/bets/" + game.getGroup().getId() + "/" + game.getId(), Optional.empty()
+                "/bets/" + game.getGroup().getId() + "/" + game.getId(), reference
         );
     }
 }

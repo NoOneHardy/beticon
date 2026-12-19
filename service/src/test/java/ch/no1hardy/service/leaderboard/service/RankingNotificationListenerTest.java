@@ -26,7 +26,7 @@ class RankingNotificationListenerTest extends LeaderboardModuleTestBase {
 
     private static NotificationMessage message(String id, String title, String content) {
         return new NotificationMessage(
-                List.of(id), NotificationType.RANKING_UPDATE, title, content, "/leaderboard", Optional.empty()
+                List.of(id), NotificationType.RANKING_UPDATE, title, content, "/leaderboard", Optional.of("r1")
         );
     }
 
@@ -43,7 +43,7 @@ class RankingNotificationListenerTest extends LeaderboardModuleTestBase {
                 )
         );
 
-        publisher.publishEvent(new PointsRescored("g1"));
+        publisher.publishEvent(new PointsRescored("g1", "r1"));
 
         verify(notificationService).sendOrLogFailure(
                 List.of(
@@ -61,7 +61,7 @@ class RankingNotificationListenerTest extends LeaderboardModuleTestBase {
         when(userLookup.getConfirmedUsers()).thenReturn(List.of());
         when(pointsService.getTotalsByUserId(any())).thenThrow(new IllegalStateException("ranking failed"));
 
-        assertDoesNotThrow(() -> publisher.publishEvent(new PointsRescored("g1")));
+        assertDoesNotThrow(() -> publisher.publishEvent(new PointsRescored("g1", "r1")));
 
         verifyNoInteractions(notificationService);
     }

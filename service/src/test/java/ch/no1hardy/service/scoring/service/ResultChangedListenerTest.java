@@ -1,6 +1,7 @@
 package ch.no1hardy.service.scoring.service;
 
 import ch.no1hardy.service.bet.BetInfo;
+import ch.no1hardy.service.game.ResultChange;
 import ch.no1hardy.service.game.ResultChanged;
 import ch.no1hardy.service.game.Scoreline;
 import ch.no1hardy.service.scoring.PointsRescored;
@@ -18,7 +19,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -48,13 +48,17 @@ class ResultChangedListenerTest extends ScoringModuleTestBase {
     }
 
     private void enter(int home, int guest) {
+        change(ResultChange.FIRST_ENTRY, home, guest);
+    }
+
+    private void change(ResultChange change, int home, int guest) {
         when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of("g1", new Scoreline(home, guest)));
-        publisher.publishEvent(new ResultChanged("g1", Optional.of(new Scoreline(home, guest))));
+        publisher.publishEvent(new ResultChanged("g1", "r1", change));
     }
 
     private void remove() {
         when(gameLookup.getResultsByGameId(any())).thenReturn(Map.of());
-        publisher.publishEvent(new ResultChanged("g1", Optional.empty()));
+        publisher.publishEvent(new ResultChanged("g1", "r1", ResultChange.REMOVAL));
     }
 
     private Map<String, PointsTotal> totals() {
@@ -99,18 +103,25 @@ class ResultChangedListenerTest extends ScoringModuleTestBase {
     }
 
     @Test
-    @DisplayName("should rescore both events of a correction within one transaction")
+    @DisplayName("should remember the totals without the points of the game on a correction")
     void rescoresCorrection() {
         enter(2, 1);
-        transaction.executeWithoutResult(status -> {
-            remove();
-            enter(1, 0);
-        });
+        change(ResultChange.CORRECTION, 1, 0);
 
         assertThat(pointsOf(exact)).isEqualTo(5);
         assertThat(pointsOf(winner)).isEqualTo(20);
         assertThat(totals().get("me")).isEqualTo(new PointsTotal(5, 0));
         assertThat(totals().get("other")).isEqualTo(new PointsTotal(20, 0));
+    }
+
+    @Test
+    @DisplayName("should remember the totals under the old result on a modification")
+    void rescoresModification() {
+        enter(2, 1);
+        change(ResultChange.MODIFICATION, 1, 0);
+
+        assertThat(totals().get("me")).isEqualTo(new PointsTotal(5, 10));
+        assertThat(totals().get("other")).isEqualTo(new PointsTotal(20, 10));
     }
 
     @Test
@@ -140,13 +151,14 @@ class ResultChangedListenerTest extends ScoringModuleTestBase {
     }
 
     @Test
-    @DisplayName("should announce the rescored points after an entered result, but not after a removed one")
+    @DisplayName("should announce the rescored points after an entered and a removed result")
     void announcesRescoredPoints() {
-        remove();
-        assertThat(events.stream(PointsRescored.class)).isEmpty();
-
         enter(2, 1);
-        assertThat(events.stream(PointsRescored.class)).containsExactly(new PointsRescored("g1"));
+        assertThat(events.stream(PointsRescored.class)).containsExactly(new PointsRescored("g1", "r1"));
+
+        remove();
+        assertThat(events.stream(PointsRescored.class))
+                .containsExactly(new PointsRescored("g1", "r1"), new PointsRescored("g1", "r1"));
     }
 
     @Test

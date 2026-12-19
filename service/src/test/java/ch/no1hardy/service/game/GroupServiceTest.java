@@ -6,7 +6,6 @@ import ch.no1hardy.service.game.web.ResultReq;
 import ch.no1hardy.service.game.web.CardGroupRes;
 import ch.no1hardy.service.game.web.GroupOptionRes;
 import ch.no1hardy.service.game.persistence.Game;
-import ch.no1hardy.service.game.persistence.Score;
 import ch.no1hardy.service.game.persistence.Group;
 import ch.no1hardy.service.game.persistence.GroupRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +21,6 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 public class GroupServiceTest extends GameModuleTestBase {
@@ -212,53 +210,6 @@ public class GroupServiceTest extends GameModuleTestBase {
     }
 
     @Test
-    @DisplayName("updateResults() - should skip upload when active result scores are identical")
-    void updateResults_shouldSkipWhenActiveResultHasIdenticalScores() {
-        Game game = activeGame("game-1");
-        game.setResult(activeScore(2, 1));
-
-        Group group = groupWith("group-1", List.of(game));
-        when(repository.findById("group-1")).thenReturn(Optional.of(group));
-
-        service.updateResults("group-1", List.of(resultReq("game-1", 2, 1)));
-
-        verify(gameService, never()).uploadResult(any(), any());
-    }
-
-    @Test
-    @DisplayName("updateResults() - should upload result when active result scores differ")
-    void updateResults_shouldUploadWhenActiveResultScoresDiffer() {
-        Game game = activeGame("game-1");
-        game.setResult(activeScore(2, 1));
-
-        Group group = groupWith("group-1", List.of(game));
-        when(repository.findById("group-1")).thenReturn(Optional.of(group));
-        ResultReq result = resultReq("game-1", 3, 0);
-
-        service.updateResults("group-1", List.of(result));
-
-        verify(gameService, times(1)).uploadResult("game-1", result);
-    }
-
-    @Test
-    @DisplayName("updateResults() - should upload result when existing result is inactive")
-    void updateResults_shouldUploadWhenExistingResultIsInactive() {
-        Score inactiveScore = activeScore(2, 1);
-        inactiveScore.delete();
-
-        Game game = activeGame("game-1");
-        game.setResult(inactiveScore);
-
-        Group group = groupWith("group-1", List.of(game));
-        when(repository.findById("group-1")).thenReturn(Optional.of(group));
-        ResultReq result = resultReq("game-1", 2, 1);
-
-        service.updateResults("group-1", List.of(result));
-
-        verify(gameService, times(1)).uploadResult("game-1", result);
-    }
-
-    @Test
     @DisplayName("updateResults() - should rethrow KnockoutTieException with German display message")
     void updateResults_shouldRethrowKnockoutTieExceptionWithGermanMessage() {
         Group group = groupWith("group-1", List.of(activeGame("game-1")));
@@ -280,7 +231,6 @@ public class GroupServiceTest extends GameModuleTestBase {
     void updateResults_shouldProcessMultipleResultsIndependently() {
         Game game1 = activeGame("game-1");
         Game game2 = activeGame("game-2");
-        game2.setResult(activeScore(1, 0));
 
         Group group = groupWith("group-1", List.of(game1, game2));
         when(repository.findById("group-1")).thenReturn(Optional.of(group));
@@ -294,7 +244,7 @@ public class GroupServiceTest extends GameModuleTestBase {
         GroupRes actual = service.updateResults("group-1", List.of(result1, result2));
 
         verify(gameService, times(1)).uploadResult("game-1", result1);
-        verify(gameService, never()).uploadResult(eq("game-2"), any());
+        verify(gameService, times(1)).uploadResult("game-2", result2);
         assertEquals(expected, actual);
     }
 
@@ -302,12 +252,6 @@ public class GroupServiceTest extends GameModuleTestBase {
         Game game = new Game();
         game.setId(id);
         return game;
-    }
-
-    private Score activeScore(int home, int guest) {
-        Score score = new Score();
-        score.setScoreline(new Scoreline(home, guest));
-        return score;
     }
 
     private ResultReq resultReq(String gameId, int home, int guest) {

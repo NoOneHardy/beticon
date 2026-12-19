@@ -41,8 +41,15 @@ public class RescoringService {
         snapshotTotals();
         List<BetInfo> bets = betService.getBetsOfGame(gameId);
         storePoints(bets);
-        Set<String> userIds = bets.stream().map(BetInfo::userId).collect(Collectors.toSet());
-        recomputeTotals(userIds, betService.getBetsOfUsers(userIds));
+        recomputeTotalsOfBettors(bets);
+    }
+
+    @Transactional
+    public void rescoreCorrectedGame(String gameId) {
+        List<BetInfo> bets = betService.getBetsOfGame(gameId);
+        clearPoints(bets);
+        recomputeTotalsOfBettors(bets);
+        rescoreGame(gameId);
     }
 
     @Transactional
@@ -97,6 +104,17 @@ public class RescoringService {
                     .setPoints(breakdowns.get(bet.id()).total());
         }
         betPointsRepository.saveAll(stored.values());
+    }
+
+    private void clearPoints(Collection<BetInfo> bets) {
+        List<BetPointsEntry> entries = betPointsRepository.findAllById(bets.stream().map(BetInfo::id).toList());
+        entries.forEach(entry -> entry.setPoints(null));
+        betPointsRepository.saveAll(entries);
+    }
+
+    private void recomputeTotalsOfBettors(Collection<BetInfo> bets) {
+        Set<String> userIds = bets.stream().map(BetInfo::userId).collect(Collectors.toSet());
+        recomputeTotals(userIds, betService.getBetsOfUsers(userIds));
     }
 
     private void recomputeTotals(Set<String> userIds, List<BetInfo> betsOfUsers) {
