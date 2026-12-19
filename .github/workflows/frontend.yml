@@ -3,6 +3,7 @@ on:
   push:
 jobs:
   lint:
+    name: 'Frontend lint'
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
@@ -16,6 +17,7 @@ jobs:
       - name: 'Linting'
         run: ./gradlew :frontend:lint
   test:
+    name: 'Frontend test'
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
@@ -29,6 +31,7 @@ jobs:
       - name: 'Testing'
         run: ./gradlew :frontend:test
   build:
+    name: 'Frontend build'
     needs: [ lint, test ]
     runs-on: ubuntu-latest
     permissions:

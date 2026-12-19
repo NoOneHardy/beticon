@@ -3,6 +3,7 @@ on:
   push:
 jobs:
   lint:
+    name: 'Service lint'
     runs-on: ubuntu-latest
     steps:
       - name: 'Install Java'
@@ -21,6 +22,7 @@ jobs:
       - name: 'Linting'
         run: ./gradlew :service:lint
   test:
+    name: 'Service test'
     runs-on: ubuntu-latest
     steps:
       - name: 'Install Java'
@@ -54,6 +56,7 @@ jobs:
       - name: 'Testing'
         run: ./gradlew :service:test
   build:
+    name: 'Service build'
     needs: [ lint, test ]
     runs-on: ubuntu-latest
     steps:

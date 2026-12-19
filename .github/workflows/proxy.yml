@@ -3,6 +3,7 @@ on:
   push:
 jobs:
   build:
+    name: 'Proxy build'
     runs-on: ubuntu-latest
     permissions:
       contents: read
