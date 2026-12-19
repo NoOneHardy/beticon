@@ -5,7 +5,7 @@ import {Action} from '@ngrx/store'
 import {of, throwError} from 'rxjs'
 import {SnackbarService} from '../../shared/services/snackbar/snackbar.service'
 import {UserService} from '../user.service'
-import {markedNotificationAsRead, markNotificationAsRead} from './user.actions'
+import {markNotificationAsRead, resetUserLoading} from './user.actions'
 import {UserEffects} from './user.effects'
 
 describe('UserEffects', () => {
@@ -25,6 +25,6 @@ describe('UserEffects', () => {
       error: () => undefined
     })
 
-    expect(emitted).toEqual([markedNotificationAsRead()])
+    expect(emitted).toEqual([resetUserLoading()])
   })
 })

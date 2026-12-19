@@ -127,7 +127,7 @@ export class UserEffects {
     exhaustMap((action) => {
       return this.userService.markNotificationAsRead(action.id).pipe(
         map(() => markedNotificationAsRead()),
-        catchError(() => of(markedNotificationAsRead()))
+        catchError(() => of(resetUserLoading()))
       )
     })
   ))
