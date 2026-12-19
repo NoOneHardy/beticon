@@ -59,23 +59,22 @@ public class GameNotifications {
 
     private NotificationMessage resultMessage(Game game, ResultChanged changed) {
         Map<String, TeamRes> teamsById = teamsOf(game);
+        ResultWording wording = switch (changed.change()) {
+            case FIRST_ENTRY, CORRECTION -> new ResultWording("Resultat verfügbar", "ist nun verfügbar");
+            case MODIFICATION -> new ResultWording("Resultat aktualisiert", "wurde aktualisiert");
+            case REMOVAL -> new ResultWording("Resultat entfernt", "wurde entfernt");
+        };
         String content = String.format(
                 "Das Resultat vom %s - %s gegen %s - %s.",
                 dateOf(game),
                 teamsById.get(game.getTeamHomeId()).name(),
                 teamsById.get(game.getTeamGuestId()).name(),
-                switch (changed.change()) {
-                    case FIRST_ENTRY, CORRECTION -> "ist nun verfügbar";
-                    case MODIFICATION -> "wurde aktualisiert";
-                    case REMOVAL -> "wurde entfernt";
-                }
+                wording.ending()
         );
-        String title = switch (changed.change()) {
-            case FIRST_ENTRY, CORRECTION -> "Resultat verfügbar";
-            case MODIFICATION -> "Resultat aktualisiert";
-            case REMOVAL -> "Resultat entfernt";
-        };
-        return message(game, NotificationType.NEW_RESULT, title, content, Optional.of(changed.resultId()));
+        return message(game, NotificationType.NEW_RESULT, wording.title(), content, Optional.of(changed.resultId()));
+    }
+
+    private record ResultWording(String title, String ending) {
     }
 
     private Map<String, TeamRes> teamsOf(Game game) {

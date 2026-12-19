@@ -151,12 +151,14 @@ class GameNotificationFlowTest {
     }
 
     @Test
-    @DisplayName("uploadResult() - should tell an entered, a modified and a removed result apart, and skip invalid goals")
+    @DisplayName("uploadResult() - should tell an entered, a modified and a removed result apart, but not a corrected one, and skip invalid goals")
     void notifiesResultChanges() {
         insertGame("g1");
         String result = "NEW_RESULT /bets/a/g1: Das Resultat vom 11.6.26 - Schweiz gegen Frankreich - ";
 
         gameService.uploadResult("g1", new ResultReq("g1", 2, 1));
+        assertThat(notificationsOf("me")).containsExactly(result + "ist nun verfügbar.");
+        gameService.uploadResult("g1", new ResultReq("g1", 3, 1));
         assertThat(notificationsOf("me")).containsExactly(result + "ist nun verfügbar.");
 
         jdbcTemplate.update("update score set created_at = ?", LocalDateTime.now().minusMinutes(6));
@@ -175,7 +177,7 @@ class GameNotificationFlowTest {
     }
 
     @Test
-    @DisplayName("uploadResult() - should tell nobody who opted out about a modified and a removed result")
+    @DisplayName("uploadResult() - should tell nobody who opted out about a corrected, a modified and a removed result")
     void respectsOptOutOnResultChanges() {
         insertUser("other");
         insertGame("g1");
@@ -189,6 +191,7 @@ class GameNotificationFlowTest {
                     "notifications.IN_APP." + type
             );
         }
+        gameService.uploadResult("g1", new ResultReq("g1", 2, 0));
         jdbcTemplate.update("update score set created_at = ?", LocalDateTime.now().minusMinutes(6));
         openNewSession();
 
@@ -196,7 +199,7 @@ class GameNotificationFlowTest {
         gameService.uploadResult("g1", new ResultReq("g1", null, null));
 
         assertThat(notificationsOf("me")).isEmpty();
-        assertThat(notificationsOf("other")).hasSize(2);
+        assertThat(notificationsOf("other")).hasSize(3);
     }
 
     @Test

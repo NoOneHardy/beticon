@@ -384,7 +384,7 @@ public class ResultToPointsFlowTest {
     @Test
     @DisplayName("uploadResult() - should measure the movement of a Result correction from the Rankings without the Result")
     void shouldNotifyCorrectionMovementFromNoResult() {
-        enterResultAgo(Duration.ofMinutes(4), 2, 1);
+        enterResultAgo(Duration.ofSeconds(290), 2, 1);
         clearNotifications();
 
         enterResult(1, 0);
@@ -400,13 +400,15 @@ public class ResultToPointsFlowTest {
     @DisplayName("uploadResult() - should measure the movement of a Result modification from the Rankings under the old Result")
     void shouldNotifyModificationMovementFromOldResult() {
         scoreExactUserOnOtherGame();
-        enterResultAgo(Duration.ofMinutes(6), 2, 1); // exact bettor 20, winner bettor 10, miss bettor 0
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
         clearNotifications();
 
-        enterResult(1, 0); // exact bettor 15, winner bettor 20, miss bettor 2
+        enterResult(1, 0);
 
         assertEquals(20, lastReviewed(exactUser));
+        assertEquals(15, total(exactUser));
         assertEquals(10, lastReviewed(winnerUser));
+        assertEquals(20, total(winnerUser));
         assertThat(rankingNotificationsOf(exactUser))
                 .containsExactly("Schade, du bist in der Rangliste um 1 Platz abgestiegen.");
         assertThat(rankingNotificationsOf(winnerUser))
@@ -417,13 +419,13 @@ public class ResultToPointsFlowTest {
     @Test
     @DisplayName("uploadResult() - should keep the 5 minutes running from the first entry when a Result is replaced")
     void shouldNotRestartTheCorrectionWindow() {
-        enterResultAgo(Duration.ofMinutes(4), 2, 1);
+        enterResultAgo(Duration.ofSeconds(290), 2, 1);
         LocalDateTime createdAt = resultCreatedAt();
 
         enterResult(1, 0);
         assertEquals(createdAt, resultCreatedAt());
 
-        enterResultAgo(Duration.ofMinutes(6), 2, 1);
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
         createdAt = resultCreatedAt();
         enterResult(1, 0);
         assertEquals(createdAt, resultCreatedAt());
@@ -466,7 +468,7 @@ public class ResultToPointsFlowTest {
     @Test
     @DisplayName("uploadResult() - should treat a Result entered after a removal as a first entry")
     void shouldTreatReentryAsFirstEntry() {
-        enterResultAgo(Duration.ofMinutes(6), 2, 1);
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
         enterResult(null, null);
         clearNotifications();
 
@@ -481,7 +483,7 @@ public class ResultToPointsFlowTest {
     @Test
     @DisplayName("uploadResult() - should change nothing when the same Result is sent again")
     void shouldIgnoreUnchangedResult() {
-        enterResultAgo(Duration.ofMinutes(6), 2, 0);
+        enterResultAgo(Duration.ofSeconds(301), 2, 0);
         clearNotifications();
         LocalDateTime createdAt = resultCreatedAt();
 
@@ -540,7 +542,7 @@ public class ResultToPointsFlowTest {
     @Test
     @DisplayName("uploadResult() - should keep the earlier notifications on a modification and a removal")
     void shouldKeepNotificationsOnModificationAndRemoval() {
-        enterResultAgo(Duration.ofMinutes(6), 2, 1);
+        enterResultAgo(Duration.ofSeconds(301), 2, 1);
         List<String> ofEntry = notificationIds();
 
         enterResult(1, 0);

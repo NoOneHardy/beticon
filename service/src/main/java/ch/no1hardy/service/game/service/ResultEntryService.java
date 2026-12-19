@@ -67,7 +67,7 @@ public class ResultEntryService {
         if (existing != null) {
             existing.setScoreline(scoreline);
             existing.setDeletedAt(null);
-            return new ResultChanged(game.getId(), existing.getId(), replacementOf(existing));
+            return new ResultChanged(game.getId(), existing.getId(), kindOfReplacement(existing));
         }
 
         Score result = new Score();
@@ -77,7 +77,7 @@ public class ResultEntryService {
         return new ResultChanged(game.getId(), game.getResult().getId(), ResultChange.FIRST_ENTRY);
     }
 
-    private ResultChange replacementOf(Score existing) {
+    private ResultChange kindOfReplacement(Score existing) {
         LocalDateTime correctableUntil = existing.getCreatedAt().plus(CORRECTION_WINDOW);
         return LocalDateTime.now().isAfter(correctableUntil) ? ResultChange.MODIFICATION : ResultChange.CORRECTION;
     }
