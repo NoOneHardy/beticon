@@ -102,6 +102,18 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ['**/*.effects.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.name=/^(exhaust|switch|concat|merge)Map$/]:not(:has(CallExpression[callee.name="catchError"]))',
+          message: 'Handle a failed request with catchError inside the mapping operator, so that the loading state ends.',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [
       ...angular.configs.templateRecommended,

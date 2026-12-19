@@ -3,7 +3,7 @@ import * as feature from './admin.feature'
 import {AdminState} from './admin.feature'
 import {User} from '../../model/user/user'
 import {mockUser1} from '../../model/mock/user.mock'
-import {applicationReviewed, confirmUser, denyUser, loadUsers, usersLoaded} from './admin.actions'
+import {applicationReviewed, confirmUser, denyUser, loadUsers, resetAdminLoading, usersLoaded} from './admin.actions'
 import {UserApplicationStatus} from '../../model/user/user-application-status'
 
 describe('AdminFeature', () => {
@@ -47,6 +47,11 @@ describe('AdminFeature', () => {
     let state = initialState
     state = store.reducer(state, confirmUser({id: 'user-id'}))
     expect(state.isAdminLoading).toBe(true)
+  })
+
+  it('should set isAdminLoading to false when a request fails', () => {
+    const state = store.reducer(store.reducer(initialState, confirmUser({id: 'user-id'})), resetAdminLoading())
+    expect(state.isAdminLoading).toBe(false)
   })
 
   it('should update users when user has been confirmed or denied', () => {

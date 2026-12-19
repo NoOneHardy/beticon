@@ -15,6 +15,7 @@ export const groupLoaded = createAction('[Tournament] Group Selected', props<{ g
 export const saveBets = createAction('[Tournament] Save Bets', props<{ groupId: string, bets: BetForm[] }>())
 export const betsSaved = createAction('[Tournament] Bets Saved', props<{ group: Group }>())
 export const resetSaving = createAction('[Tournament] Reset Saving')
+export const resetTournamentLoading = createAction('[Tournament] Reset Loading')
 
 export const grantRemainingDoubleJoker = createAction('[Joker] Grant double joker')
 export const revokeRemainingDoubleJoker = createAction('[Joker] Revoke double joker')

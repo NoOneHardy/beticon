@@ -40,7 +40,7 @@
     <h3>Deine Position</h3>
     @if (isLoading()) {
       <bet-spinner/>
-    } @else {
+    } @else if (dashboardData()) {
       <div class="leaderboard">
         @for (position of leaderboardPreview(); track position) {
           <bet-position

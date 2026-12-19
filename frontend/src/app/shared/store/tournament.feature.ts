@@ -13,6 +13,7 @@ import {
   loadGroup,
   overviewGroupsLoaded,
   resetSaving,
+  resetTournamentLoading,
   resultsSaved,
   revokeRemainingDoubleJoker,
   revokeRemainingTripleJoker,
@@ -73,6 +74,18 @@ export const tournamentFeature = createFeature({
       return {
         ...state,
         isTournamentSaving: false
+      }
+    }),
+    on(resetTournamentLoading, (state): TournamentState => {
+      return {
+        ...state,
+        isTournamentLoading: false
+      }
+    }),
+    on(loadGroup, (state): TournamentState => {
+      return {
+        ...state,
+        activeGroup: null
       }
     }),
     on(betsSaved, resultsSaved, (state, action): TournamentState => {
