@@ -60,7 +60,7 @@ jobs:
             type=ref,event=branch
             type=sha
       - name: 'Build image (push on develop)'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: frontend/Dockerfile
