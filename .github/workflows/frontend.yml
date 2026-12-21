@@ -53,7 +53,7 @@ jobs:
           password: ${{ secrets.DOCKER_REGISTRY_TOKEN }}
       - name: 'Collect image metadata'
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: docker.no1hardy.ch/${{ github.repository }}/frontend
           tags: |
