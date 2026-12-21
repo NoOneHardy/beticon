@@ -1,0 +1,85 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: '⬆️ '
+    labels: []
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+    # Angular majors need the `ng update` migrations, and its companions follow them.
+    ignore:
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-eslint/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'angular-eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@ngrx/*'
+        update-types: ['version-update:semver-major']
+      # Each Angular major supports a fixed range of TypeScript minors.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: '⬆️ '
+    labels: []
+    groups:
+      gradle:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      gradle-security:
+        applies-to: security-updates
+        patterns: ['*']
+    ignore:
+      - dependency-name: 'org.springframework.boot*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'org.springframework.modulith*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker
+    directories: [/frontend, /proxy, /service]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: '⬆️ '
+    labels: []
+    groups:
+      docker:
+        patterns: ['*']
+        update-types: [minor, patch]
+    # Node and Java majors move together with the versions in gradle/libs.versions.toml.
+    ignore:
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eclipse-temurin'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: '⬆️ '
+    labels: []
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ['*']

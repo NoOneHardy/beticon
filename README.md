@@ -128,7 +128,7 @@ beticon/
 
 <br>
 
-You'll need **Java 25**, **Node 22** with **pnpm**, and **Docker**.
+You'll need **Java 25**, **Node 24** with **pnpm**, and **Docker**.
 
 1. **Start MySQL, the CDN and the proxy.** Create `mysql/.env` with `MYSQL_USER` and `MYSQL_PASSWORD`, and `proxy/.env` with:
 
