@@ -9,7 +9,7 @@ RUN pnpm ci
 
 RUN pnpm run build
 
-FROM nginx:1.30.7-alpine AS final
+FROM nginx:1.31.0-alpine AS final
 
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
