@@ -15,10 +15,13 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class StorageService {
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "webp");
+
     private final Logger logger = LoggerFactory.getLogger(StorageService.class);
     private final Path root;
 
@@ -42,8 +45,12 @@ public class StorageService {
                     "File upload empty.", "Fehler beim Speichern der Datei.", HttpStatus.BAD_REQUEST
             );
 
-            Path subDir = StorageUtils.initDirectory(root, subDirectory);
             String fileName = StorageUtils.renameFile(file, name);
+            if (!ALLOWED_EXTENSIONS.contains(StorageUtils.getFileExtension(fileName))) throw new StorageException(
+                    "File type not allowed.", "Dieser Dateityp ist nicht erlaubt.", HttpStatus.BAD_REQUEST
+            );
+
+            Path subDir = StorageUtils.initDirectory(root, subDirectory);
             Path dest = StorageUtils.resolvePath(subDir, fileName);
 
             if (!dest.getParent().equals(subDir)) throw new StorageException(

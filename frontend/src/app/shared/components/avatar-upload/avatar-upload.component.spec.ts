@@ -43,4 +43,10 @@ describe('AvatarUploadComponent', () => {
 
     expect(component.url).toBe('/assets/home.jpg')
   })
+
+  it('should only offer the image types the service accepts', () => {
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')
+
+    expect(input?.accept).toBe('.png,.jpg,.jpeg,.gif,.webp')
+  })
 })
