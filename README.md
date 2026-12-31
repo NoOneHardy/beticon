@@ -190,9 +190,9 @@ Beticon is maintained by real developers. AI agents ([Claude Code](https://claud
 
 Contributions are welcome! Browse the [issues](https://github.com/NoOneHardy/beticon/issues): they're the roadmap. Want to run Beticon for your group and something's missing? Open an issue.
 
-- 🌿 **Branches**: `<type>/<issue>-<slug>`, e.g. `feat/123-joker-history`, where `<type>` is a conventional commit type
+- 🌿 **Branches**: `<type>/<issue>-<slug>`, e.g. `feature/123-joker-history`, where `<type>` is `feature`, `bug` or `task` and matches the issue type
 - ✍️ **Commits**: [gitmoji](https://gitmoji.dev) prefix, short lowercase subject, issue reference, e.g. `✨ add joker history to the dashboard (#123)`
-- 🔀 **Pull requests**: target `develop`, with a title prefixed by the branch type's emoji, e.g. `✨ Joker history on the dashboard`
+- 🔀 **Pull requests**: target `develop`, with a title prefixed by a [gitmoji](https://gitmoji.dev), e.g. `✨ Joker history on the dashboard`
 - 📏 **Before you code**: read [`CODING_STANDARDS.md`](CODING_STANDARDS.md), the [`GLOSSARY.md`](GLOSSARY.md) and the decisions in [`docs/adr/`](docs/adr)
 
 ## 📄 License
