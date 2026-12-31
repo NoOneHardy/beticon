@@ -35,6 +35,7 @@ Applies to every issue created or edited through this tracker. For manual issue 
 3. If none fits, apply none; don't stretch a label to fit.
 4. Skip status-style labels (`wontfix`, `duplicate`, ...) unless explicitly asked.
 5. This rule also covers the `wayfinder:*` labels below: apply them only if they already exist, otherwise note it and proceed without.
+6. The triage labels in `docs/agents/triage-labels.md` are the exception to rule 4: `/triage` applies and removes them.
 
 ## Issue type
 

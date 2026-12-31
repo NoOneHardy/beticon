@@ -45,6 +45,10 @@ Dependabot (`.github/dependabot.yml`) opens weekly update PRs, merged by hand. I
 
 Issues live in GitHub Issues for `NoOneHardy/beticon` (via the `gh` CLI). Creating, starting or finishing an issue → follow `docs/agents/issue-tracker.md` (title, labels, board fields, closing).
 
+### Triage labels
+
+The five canonical triage roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
