@@ -11,12 +11,12 @@ Subproject specifics live in `frontend/CLAUDE.md` and `service/CLAUDE.md`; the r
 
 ## Branches & PRs
 
-- Work branches are named `<type>/<issue>-<slug>`, where `<type>` mirrors the conventional commit types. The type names what the change does, not the issue's label: a change to the JSON contract is never `refactor` (`CODING_STANDARDS.md` "Refactors stay refactors").
+- Work branches are named `<type>/<issue number>-<few word description>`, where `<type>` is `feature`, `bug` or `task` and matches the GitHub issue type (`docs/agents/workflow.md` "Types").
 - This rules also apply to auto-generated Claude Code branches. Dependabot branches keep their generated names.
-- **PR titles** are plain descriptive text prefixed with the emoji of the branch type e.g. `✨ Implement the API gateway skeleton` — no issue reference requirement. `feat` ✨, `fix` 🐛, `docs` 📝, `refactor` ♻️, `chore` 🔧. Dependabot PRs use ⬆️.
+- **PR titles** start with a gitmoji, followed by a description of a few words, e.g. `✨ Implement the API gateway skeleton`, without an issue or PR number. Dependabot PRs use ⬆️.
 - PRs are merged with a merge commit (squash is off) whose subject is `<PR title> (#<pr>)`.
 - **Feature branches always target `develop`**; `main` or `release` is reserved for releases.
-- When creating a PR, link every issue its commits reference with `Closes #<n>` at the top of the body, closed issues included: a closing keyword is what links it under the PR's Development, `Refs` does not.
+- The PR body holds `Closes #<n>` for the issue it resolves: a closing keyword is what links it under the PR's Development, `Refs` does not.
 
 ## Local Development
 
@@ -38,6 +38,15 @@ Dependabot (`.github/dependabot.yml`) opens weekly update PRs, merged by hand. I
 
 - To find where something lives or how modules connect, start with `graphify query "<question>"` (`graphify path "<A>" "<B>"` for one relationship, `graphify explain "<concept>"` for one concept). Files you already know you need are read directly.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+
+## Workflow
+
+Before starting an implementation, read `docs/agents/workflow.md` and follow it through to the cleanup after the merge. In short:
+
+- Work on a new branch in a new worktree, named `<type>/<issue number>-<few word description>`. The type is `feature`, `bug` or `task` and matches the GitHub issue type.
+- Commit with the `commit` skill, rebase onto `develop` before every push, and open the PR against `develop`.
+- Merge only when the user explicitly approves that PR.
+- After the merge, remove the worktree and the local and remote branch, update `develop` in the main worktree, and finish the issue as in `docs/agents/issue-tracker.md` **Work finished**.
 
 ## Agent skills
 
