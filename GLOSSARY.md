@@ -10,6 +10,10 @@ A betting game for football tournaments. Users predict the score of each Game an
 The encounter of two Teams, one home and one guest, at a set time. It has at most one Result.
 _Avoid_: Match, fixture, encounter
 
+**Game in play**:
+A Game that has kicked off and has no Result yet. Its Bets can no longer be changed.
+_Avoid_: Live game, running game
+
 **Team**:
 A side that plays Games in the tournament, such as a national team.
 _Avoid_: Nation, country
@@ -23,6 +27,10 @@ _Avoid_: Stage, round (until the rename settles the term)
 **Bet**:
 A user's prediction of the final score of one Game, optionally carrying a Joker.
 _Avoid_: Tip, prediction
+
+**Open Game**:
+For one user, a Game that has not kicked off and on which that user has no Bet yet.
+_Avoid_: Open Bet (no Bet exists yet), missing Bet
 
 **Result**:
 The actual score of a Game at the end of play, including extra time. For a knockout Game that ends level, the winner of the penalty shoot-out is credited with one extra goal, so a knockout Result is never a tie.
@@ -108,3 +116,7 @@ _Avoid_: Pot, prize money
 **Application**:
 A new user's request to take part in the tournament, which the Host approves or denies. A user can only play once their Application is approved.
 _Avoid_: Registration (that is signup), approval request
+
+**Tournament phase**:
+Where the tournament stands in time: Before, Running or Finished. It is Before until the first Game kicks off, Finished once every Game has a Result and the last Group has its Games, and Running in between, including a gap in which the next Games are not set yet. The Host creates all Groups before the first Game, so the last Group is known from the start.
+_Avoid_: Stage (see Group), status, state
