@@ -47,6 +47,10 @@ public class GameResponseBuilder {
         }
     }
 
+    public int countWithoutBet(List<Game> games) {
+        return games.size() - loadBets(games).size();
+    }
+
     public GroupRes toDto(Group group) {
         return groupMapper.toDto(
                 group, betLookup.getJokerQuota(authService.getLoggedInUserId()), loadData(group.getGames())

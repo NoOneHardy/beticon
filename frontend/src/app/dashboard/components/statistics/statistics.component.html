@@ -1,24 +1,14 @@
-<div class="header">
-  <h3>Statistik</h3>
-  <div class="toggle">
-    <button type="button" (click)="showGlobalStats.set(false)">
-      <span [class.gradient-text]="!showGlobalStats()" class="material-symbols-rounded">person</span>
-    </button>
-    <button type="button" (click)="showGlobalStats.set(true)">
-      <span [class.gradient-text]="showGlobalStats()" class="material-symbols-rounded">globe</span>
-    </button>
+@let mine = statistics().mine;
+@let average = statistics().average;
+<section class="block" aria-labelledby="statistics-heading">
+  <div class="block-head">
+    <h2 id="statistics-heading">Statistik</h2>
+    <span class="supporting">Ø aller Spieler</span>
   </div>
-</div>
-
-@if (isLoading()) {
-  <bet-spinner/>
-} @else {
-  <div class="stats">
-    @for (stat of stats(); track stat) {
-      <div class="stat">
-        <span>{{ stat.key }}</span>
-        <p class="gradient-text">{{ stat.value | shortNumber }}</p>
-      </div>
-    }
-  </div>
-}
+  <dl class="panel figures">
+    <div><dt>Exakte Tipps</dt> <dd><b>{{ mine.exactBets }}</b> <span>Ø {{ average.exactBets | number:'1.0-1' }}</span></dd></div>
+    <div><dt>Punkte pro Tipp</dt> <dd><b>{{ mine.pointsPerBet | number:'1.0-1' }}</b> <span>Ø {{ average.pointsPerBet | number:'1.0-1' }}</span></dd></div>
+    <div><dt>Verschenkte Joker</dt> <dd><b>{{ mine.wastedJokers }}</b> <span>Ø {{ average.wastedJokers | number:'1.0-1' }}</span></dd></div>
+    <div><dt>Tendenz richtig</dt> <dd><b>{{ mine.correctWinnerRate | number:'1.0-0' }} %</b> <span>Ø {{ average.correctWinnerRate | number:'1.0-0' }} %</span></dd></div>
+  </dl>
+</section>

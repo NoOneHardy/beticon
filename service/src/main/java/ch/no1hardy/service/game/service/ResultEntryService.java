@@ -16,15 +16,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class ResultEntryService {
-    private static final Duration CORRECTION_WINDOW = Duration.ofMinutes(5);
-
     private final GameRepository repository;
     private final ScoreRepository scoreRepository;
     private final GameNotifications notifications;
@@ -83,8 +80,7 @@ public class ResultEntryService {
     }
 
     private ResultChange kindOfReplacement(Score existing) {
-        LocalDateTime correctableUntil = existing.getCreatedAt().plus(CORRECTION_WINDOW);
-        return LocalDateTime.now().isAfter(correctableUntil) ? ResultChange.MODIFICATION : ResultChange.CORRECTION;
+        return existing.isCorrectableAt(LocalDateTime.now()) ? ResultChange.CORRECTION : ResultChange.MODIFICATION;
     }
 
     private ResultChanged remove(Game game) {

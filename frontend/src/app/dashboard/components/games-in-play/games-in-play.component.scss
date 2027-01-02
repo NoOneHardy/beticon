@@ -1,0 +1,31 @@
+@use '../../game-row';
+
+@include game-row.base;
+
+li + li {
+  border-top: 1px solid var(--design-line);
+}
+
+.team {
+  min-height: 36px;
+}
+
+.status {
+  .material-symbols-rounded {
+    font-size: 16px;
+  }
+
+  b {
+    color: var(--design-text);
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .status {
+    grid-column: 4 / 6;
+    justify-self: center;
+    color: var(--design-text-secondary);
+    white-space: nowrap;
+  }
+}

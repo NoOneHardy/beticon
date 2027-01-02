@@ -1,81 +1,107 @@
-<div class="dashboard">
-  <div class="greeting">
-    <h1>{{ greeting() }}</h1>
-  </div>
-  <div class="summary">
-    @if (dashboardData()?.userSummary; as summary) {
-      @if (summary.ranking; as ranking) {
-        <div class="summary-item">
-          <h2 class="gradient-text">{{ ranking }}.</h2>
-          <span>Rang</span>
-        </div>
-      }
-      <div class="summary-item">
-        <h2 class="gradient-text">{{ summary.points }}</h2>
-        <span>Punkte</span>
-      </div>
-      <div class="summary-item">
-        <h2 class="gradient-text">{{ summary.percentage | number:'1.0-0' }}%</h2>
-        <span>Ausgefüllt</span>
-      </div>
-      <div class="summary-item">
-        @switch (summary.isConfirmed) {
-          @case (true) {
-            <i class="material-symbols-rounded confirmed gradient-text">check_circle</i>
-            <span>Bestätigt</span>
+@if (data(); as data) {
+  <main class="page">
+    <h1 #greetingElement class="greeting" tabindex="-1">{{ greeting() }}</h1>
+
+    @if (hasLoadFailed()) {
+      <p class="stale" role="status">
+        <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+        <span class="text">Stand von {{ loadedTime() }} Uhr. Aktualisieren ist fehlgeschlagen.</span>
+        <button type="button" class="button-quiet" (click)="retry()">Erneut versuchen</button>
+      </p>
+    }
+    @if (hostDuties(); as counts) {
+      <bet-host-strip [counts]="counts"/>
+    }
+    @if (data.application.status !== 'APPROVED') {
+      <bet-application-notice [data]="data" [username]="username()"/>
+    }
+
+    <div class="zones">
+      <div class="main">
+        @if (data.phase === 'FINISHED') {
+          @if (data.standing.isRanked) {
+            <bet-final-ranking [standing]="data.standing" [jackpot]="data.jackpot"/>
           }
-          @case (false) {
-            <i class="material-symbols-rounded denied gradient-text">do_not_disturb_on</i>
-            <span>Abgelehnt</span>
+          <bet-jackpot [isWon]="true" [jackpot]="data.jackpot"/>
+        } @else {
+          @if (data.before; as before) {
+            @if (before.firstKickoff; as firstKickoff) {
+              <bet-countdown [firstKickoff]="firstKickoff" [numbers]="before" [now]="now()"/>
+            }
           }
-          @case (null) {
-            <i class="material-symbols-rounded pending gradient-text">schedule</i>
-            <span>Angefragt</span>
+          @if (gamesInPlay().length > 0) {
+            <bet-games-in-play [games]="gamesInPlay()"/>
+          }
+          <bet-next-games [title]="data.phase === 'BEFORE' ? 'Die ersten Spiele' : 'Nächste Spiele'"
+                          [games]="nextGames()" [openGames]="openGames()"
+                          [furtherOpenGames]="data.nextGames.furtherOpenGames" [savings]="savings()"
+                          [lockedIds]="lockedIds()" [now]="now()" (busyChange)="onBusyChange($event)">
+            @if (!isTwoZone()) {
+              <bet-joker-display [jokers]="data.jokers"/>
+            }
+          </bet-next-games>
+        }
+
+        @if (!isTwoZone()) {
+          <ng-container [ngTemplateOutlet]="side"/>
+        }
+
+        @if (data.phase === 'RUNNING') {
+          @if (hasResults()) {
+            <bet-latest-results [results]="data.latestResults" [now]="now()"/>
+            <bet-statistics [statistics]="data.statistics"/>
+          }
+          @if (!isTwoZone()) {
+            <ng-container [ngTemplateOutlet]="jackpotLine"/>
           }
         }
       </div>
-    }
-  </div>
-  <div class="leaderboard-preview">
-    <h3>Deine Position</h3>
-    @if (isLoading()) {
-      <bet-spinner/>
-    } @else if (dashboardData()) {
-      <div class="leaderboard">
-        @for (position of leaderboardPreview(); track position) {
-          <bet-position
-            [ranking]="position"
-            [class.-current]="position.id === user()?.id"
-            [highlight]="position.id === user()?.id"/>
-        } @empty {
-          <p>Du wurdest noch nicht bestätigt.</p>
-          <p>Kontaktiere einen Administrator um in das Ranking aufgenommen zu werden.</p>
+
+      @if (isTwoZone()) {
+        <aside>
+          <ng-container [ngTemplateOutlet]="side"/>
+          @if (data.phase !== 'FINISHED') {
+            <bet-joker-display [jokers]="data.jokers"/>
+          }
+          @if (data.phase === 'RUNNING') {
+            <ng-container [ngTemplateOutlet]="jackpotLine"/>
+          }
+        </aside>
+      }
+    </div>
+
+    <ng-template #side>
+      @switch (data.phase) {
+        @case ('BEFORE') {
+          <bet-jackpot [jackpot]="data.jackpot"/>
         }
-      </div>
-    }
-  </div>
-
-  <div class="upcoming">
-    <h3>Nächste Spiele</h3>
-    @if (isLoading()) {
-      <bet-spinner/>
-    } @else {
-      @if (dashboardData(); as data) {
-        <bet-upcoming-games [games]="data.upcomingGames"/>
+        @case ('RUNNING') {
+          <bet-standing [standing]="data.standing" [leaderboard]="data.leaderboard" [hasResults]="hasResults()"/>
+        }
+        @case ('FINISHED') {
+          @if (data.finished; as numbers) {
+            <bet-tournament-numbers [numbers]="numbers" [statistics]="data.statistics.mine"/>
+          }
+        }
       }
-    }
-  </div>
+    </ng-template>
 
-  <div class="recent">
-    <h3>Kürzlich gespielt</h3>
-    @if (isLoading()) {
-      <bet-spinner/>
-    } @else {
-      @if (dashboardData(); as data) {
-        <bet-recent-results [games]="data.recentResults"/>
-      }
-    }
-  </div>
-
-  <bet-statistics [globalStats]="dashboardData()?.globalStats" [personalStats]="dashboardData()?.stats"/>
-</div>
+    <ng-template #jackpotLine>
+      <p class="jackpot-line">
+        <span class="material-symbols-rounded" aria-hidden="true">savings</span>
+        <span>Jackpot <b>{{ data.jackpot.amount | francs }}</b> · {{ data.jackpot.players }} Teilnehmer</span>
+      </p>
+    </ng-template>
+  </main>
+} @else if (hasLoadFailed() && !isLoading()) {
+  <main class="page">
+    <section class="load-failure" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">error</span>
+      <h1 class="greeting">Das Dashboard konnte nicht geladen werden</h1>
+      <p>Prüfe deine Verbindung. Deine Tipps sind nicht betroffen.</p>
+      <button type="button" class="button-main" (click)="retry()">Erneut laden</button>
+    </section>
+  </main>
+} @else {
+  <main class="page" aria-busy="true"><bet-dashboard-skeleton/></main>
+}

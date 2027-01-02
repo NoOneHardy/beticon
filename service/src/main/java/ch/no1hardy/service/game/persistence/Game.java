@@ -43,6 +43,14 @@ public class Game extends BaseEntity {
         return LocalDateTime.now().isBefore(this.getTimestamp());
     }
 
+    public boolean hasKickedOff(LocalDateTime now) {
+        return !timestamp.isAfter(now);
+    }
+
+    public boolean isOpenForBetting(LocalDateTime now) {
+        return !hasResult() && !hasKickedOff(now);
+    }
+
     public Boolean isKnockout() {
         if (getGroup() == null) return false;
         return getGroup().getIsKnockout();

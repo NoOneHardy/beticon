@@ -1,0 +1,34 @@
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.label {
+  margin-right: 4px;
+  color: var(--design-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--design-line);
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+
+  .material-symbols-rounded {
+    color: var(--design-text-secondary);
+    font-size: 18px;
+  }
+}

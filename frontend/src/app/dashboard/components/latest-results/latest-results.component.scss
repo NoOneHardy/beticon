@@ -1,0 +1,22 @@
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 36px 56px 52px;
+  padding: 8px 14px 6px 16px;
+  border-bottom: 1px solid var(--design-line);
+  color: var(--design-text-secondary);
+  font-size: 12px;
+  text-align: center;
+
+  span:first-child {
+    grid-column: 2;
+  }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: 1fr 36px 56px 52px 276px;
+    padding-right: 16px;
+  }
+}
+
+li + li {
+  border-top: 1px solid var(--design-line);
+}

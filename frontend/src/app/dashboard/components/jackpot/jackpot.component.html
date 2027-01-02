@@ -1,0 +1,25 @@
+<section class="block" aria-labelledby="jackpot-heading">
+  <div class="block-head">
+    <h2 id="jackpot-heading">{{ isWon() ? 'Gewinner' : 'Jackpot' }}</h2>
+    <b class="key-figure">{{ jackpot().amount | francs }}</b>
+  </div>
+  <div class="panel" [class.-raised]="isWon()">
+    <ol>
+      @for (paid of jackpot().paidPlaces; track paid.place) {
+        <li [class.-top]="paid.place <= 3" [class.-me]="paid.winner?.isMe">
+          <span class="place">{{ paid.place }}.</span>
+          @if (isWon()) {
+            <span class="name">{{ paid.winner?.username ?? '–' }}@if (paid.winner?.isMe) {<span class="you-tag">Du</span>}</span>
+          } @else {
+            <span class="bar" aria-hidden="true"><i [style.width.%]="paid.share / jackpot().paidPlaces[0].share * 100"></i></span>
+            <span class="share">{{ paid.share }} %</span>
+          }
+          <b>{{ paid.amount | francs }}</b>
+        </li>
+      }
+    </ol>
+    <p class="foot">
+      <span class="material-symbols-rounded" aria-hidden="true">group</span>{{ jackpot().players }} Teilnehmer · {{ jackpot().fee | francs }} Einsatz
+    </p>
+  </div>
+</section>

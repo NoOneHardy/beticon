@@ -4,12 +4,10 @@ import {GroupService} from '../services/group/group.service'
 import {catchError, exhaustMap, map, of, tap} from 'rxjs'
 import {
   betsSaved,
-  dashboardDataLoaded,
   getLeaderboard,
   getOverviewGroups,
   groupLoaded,
   leaderboardLoaded,
-  loadDashboardData,
   loadGroup,
   overviewGroupsLoaded,
   resetSaving,
@@ -20,7 +18,6 @@ import {
 } from './tournament.actions'
 import {SnackbarService} from '../services/snackbar/snackbar.service'
 import {LeaderboardService} from '../services/leaderboard/leaderboard.service'
-import {DashboardService} from '../../dashboard/dashboard.service'
 import {Router} from '@angular/router'
 
 // noinspection JSUnusedGlobalSymbols
@@ -33,7 +30,6 @@ export class TournamentEffects {
   private groupService = inject(GroupService)
   private leaderboardService = inject(LeaderboardService)
   private snackbarService = inject(SnackbarService)
-  private dashboardService = inject(DashboardService)
 
   getOverviewGroups = createEffect(() => this.actions$.pipe(
     ofType(getOverviewGroups),
@@ -110,16 +106,6 @@ export class TournamentEffects {
     exhaustMap(() => {
       return this.leaderboardService.getLeaderboard().pipe(
         map(leaderboard => leaderboardLoaded({leaderboard})),
-        catchError(() => of(resetTournamentLoading()))
-      )
-    })
-  ))
-
-  loadDashboardData = createEffect(() => this.actions$.pipe(
-    ofType(loadDashboardData),
-    exhaustMap(() => {
-      return this.dashboardService.loadDashboardData().pipe(
-        map(data => dashboardDataLoaded({data})),
         catchError(() => of(resetTournamentLoading()))
       )
     })

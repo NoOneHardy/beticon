@@ -146,7 +146,7 @@
       <p>Das gesamte Preisgeld wird aus den Teilnahmegebühren gesammelt und nach Abschluss der EM an die Top 5
         ausbezahlt.</p>
 
-      <bet-payout-board/>
+      <bet-payout-board [shares]="homeData()?.payoutShares ?? []"/>
     </bet-info-card>
   </div>
 </section>

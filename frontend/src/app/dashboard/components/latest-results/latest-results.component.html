@@ -1,0 +1,14 @@
+<section class="block" aria-labelledby="results-heading">
+  <div class="block-head">
+    <h2 id="results-heading">Letzte Resultate</h2>
+    <span class="supporting"><b class="key-figure">+{{ results().points }}</b> Punkte</span>
+  </div>
+  <div class="panel">
+    <div class="columns" aria-hidden="true"><span>Tipp</span><span>Resultat</span><span>Punkte</span></div>
+    <ul>
+      @for (game of results().games; track game.id) {
+        <li><bet-result-row [game]="game" [now]="now()"/></li>
+      }
+    </ul>
+  </div>
+</section>

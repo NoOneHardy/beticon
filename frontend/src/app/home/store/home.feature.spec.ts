@@ -30,14 +30,16 @@ describe('HomeFeature', () => {
       data: {
         jackpot: 210,
         players: 42,
-        games: 35
+        games: 35,
+        payoutShares: [60, 40]
       }
     }))
     expect(state.isHomeLoading).toBe(false)
     expect(state.homeData).toEqual({
       jackpot: 210,
       players: 42,
-      games: 35
+      games: 35,
+      payoutShares: [60, 40]
     })
   })
 

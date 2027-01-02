@@ -14,6 +14,7 @@ describe('PayoutBoardComponent', () => {
 
     fixture = TestBed.createComponent(PayoutBoardComponent)
     component = fixture.componentInstance
+    fixture.componentRef.setInput('shares', [60, 40])
     fixture.detectChanges()
   })
 

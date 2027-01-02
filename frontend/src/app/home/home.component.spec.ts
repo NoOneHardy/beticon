@@ -20,7 +20,8 @@ describe('HomeComponent', () => {
     store.overrideSelector(selectHomeData, {
       jackpot: 210,
       players: 42,
-      games: 35
+      games: 35,
+      payoutShares: [60, 40]
     })
     fixture = TestBed.createComponent(HomeComponent)
     component = fixture.componentInstance
@@ -30,6 +31,11 @@ describe('HomeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  it('should show the payout shares of the service', () => {
+    const shares = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('bet-payout-board .share'))
+    expect(shares.map(share => share.textContent)).toEqual(['60%', '40%'])
   })
 
   it('should load home data on init', () => {

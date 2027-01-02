@@ -108,7 +108,7 @@ Beticon runs as five containers: the Angular **frontend**, the Spring Boot **ser
 
 </details>
 
-**Tune the tournament** with the service's environment: `JOKER_DOUBLE` and `JOKER_TRIPLE` set the Joker limits (defaults 10 and 6). The participation fee behind the dashboard's jackpot is set in [`application.yml`](service/src/main/resources/application.yml).
+**Tune the tournament** with the service's environment: `JOKER_DOUBLE` and `JOKER_TRIPLE` set the Joker limits (defaults 10 and 6). The participation fee, the payout shares of the Jackpot and the TWINT number shown to players with a pending Application are set under `beticon.participation` in [`application.yml`](service/src/main/resources/application.yml).
 
 ## 🛠️ Development
 

@@ -26,6 +26,8 @@ security:
 beticon:
   participation:
     fee: 10
+    payout-shares: [40, 25, 20, 10, 5]
+    twint-number: '079 000 00 00'
   verification:
     email:
       validity: 5

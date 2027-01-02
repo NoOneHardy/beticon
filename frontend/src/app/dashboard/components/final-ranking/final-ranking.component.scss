@@ -1,0 +1,33 @@
+.panel {
+  padding: 18px 16px;
+}
+
+.panel h2 {
+  color: var(--design-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rank {
+  color: var(--design-text-secondary);
+  font-size: 14px;
+
+  .key-figure {
+    margin-right: 4px;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+}
+
+.points {
+  color: var(--design-text-secondary);
+
+  b {
+    color: var(--design-text);
+  }
+
+  .payout {
+    color: var(--design-primary);
+  }
+}

@@ -4,8 +4,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 
 public abstract class DateHelper {
+    static final ZoneId ZONE = ZoneId.of("CET");
+
     public static LocalDateTime getCurrentAbsoluteDate() {
-        return LocalDateTime.now(ZoneId.of("CET"));
+        return LocalDateTime.now(ZONE);
     }
 
     public static boolean isBeforeNow(LocalDateTime date) {

@@ -1,0 +1,31 @@
+li {
+  &:first-child {
+    border-radius: var(--design-radius-panel) var(--design-radius-panel) 0 0;
+  }
+
+  &:last-child {
+    border-radius: 0 0 var(--design-radius-panel) var(--design-radius-panel);
+  }
+
+  & + & {
+    border-top: 1px solid var(--design-line);
+  }
+}
+
+bet-next-game-row {
+  display: block;
+  border-radius: inherit;
+}
+
+.count {
+  color: var(--design-owed);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--design-primary);
+}

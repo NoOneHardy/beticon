@@ -1,0 +1,38 @@
+@let day = game().timestamp | gameDay:now();
+<div class="game-row" role="group" [class]="`-${state()}`" [class.-lead]="isLead()" [class.-second-line]="needsSecondLine()"
+     [attr.aria-label]="`${name()}, ${day}`">
+  <div class="meta">
+    <span class="when"><b>{{ day }}</b><span class="group">{{ game().groupName }}</span></span>
+    <bet-joker-chip [joker]="game().bet?.joker ?? 1"/>
+    <span class="status"><span class="dot" aria-hidden="true"></span>{{ status() }}</span>
+  </div>
+  <div class="team -home">
+    <bet-team-flag [flag]="game().teamHome.flag"/>
+    <span class="name">{{ game().teamHome.name }}</span>
+    <input #homeBox class="box" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder=" "
+           [attr.aria-label]="`Tore ${game().teamHome.name}, Spiel ${name()}, ${day}`"
+           [value]="digits().home" [disabled]="isLocked()"
+           (input)="enter('home', homeBox)" (focus)="onFocus(homeBox)" (blur)="onBlur()">
+  </div>
+  <div class="team -guest">
+    <bet-team-flag [flag]="game().teamGuest.flag"/>
+    <span class="name">{{ game().teamGuest.name }}</span>
+    <input #guestBox class="box" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder=" "
+           [attr.aria-label]="`Tore ${game().teamGuest.name}, Spiel ${name()}, ${day}`"
+           [value]="digits().guest" [disabled]="isLocked()"
+           (input)="enter('guest', guestBox)" (focus)="onFocus(guestBox)" (blur)="onBlur()">
+  </div>
+  @if (state() === 'removed') {
+    @if (saving()?.removedBet; as removed) {
+      <div class="actions">
+        <button type="button" class="button-quiet" (click)="undo(removed)">
+          <span class="material-symbols-rounded" aria-hidden="true">undo</span>Rückgängig
+        </button>
+      </div>
+    }
+  } @else if (state() === 'failed') {
+    <div class="actions">
+      <button type="button" class="button-quiet" (click)="save()">Erneut versuchen</button>
+    </div>
+  }
+</div>

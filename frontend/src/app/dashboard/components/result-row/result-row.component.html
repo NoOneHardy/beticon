@@ -1,0 +1,58 @@
+@let breakdownId = `breakdown-${game().id}`;
+<div class="result" [class.-zero]="points() === 0">
+  <div class="meta">
+    <span><b>{{ game().timestamp | gameDay:now() }}</b> · {{ game().groupName }}</span>
+    @if (game().isModified) {
+      <span class="tag">Resultat angepasst</span>
+    }
+    @if (hasWastedJoker()) {
+      <span class="tag -bad"><bet-joker-chip [joker]="game().bet?.joker ?? 1"/> verschenkt</span>
+    } @else {
+      <bet-joker-chip [joker]="game().bet?.joker ?? 1"/>
+    }
+    @if (!game().bet) {
+      <span class="tag">kein Tipp</span>
+    }
+  </div>
+  <div class="comparison">
+    <span class="visually-hidden">{{ summary() }}</span>
+    <div>
+      @for (line of lines(); track $index) {
+        <div class="line">
+          <bet-team-flag [flag]="line.team.flag"/>
+          <span class="name">{{ line.team.name }}</span>
+          <span class="bet" [class.-hit]="line.isHit" aria-hidden="true">{{ line.bet ?? '–' }}</span>
+          <span class="goals" aria-hidden="true">{{ line.goals }}</span>
+        </div>
+      }
+    </div>
+    <p class="points" aria-hidden="true"><b>{{ points() }}</b><span>Punkte</span></p>
+  </div>
+  <div class="foot">
+    <span class="strip" aria-hidden="true">
+      @for (part of parts(); track part.label) {
+        <i [style.flex-grow]="part.most" [class.-on]="part.points > 0"></i>
+      }
+    </span>
+    @if (showsToggle()) {
+      <button type="button" class="toggle" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="breakdownId"
+              (click)="isOpen.set(!isOpen())">
+        Punkteverteilung<span class="material-symbols-rounded" aria-hidden="true">keyboard_arrow_down</span>
+      </button>
+    }
+  </div>
+  <div class="breakdown" [id]="breakdownId" [hidden]="!showsBreakdown()">
+    @if (!game().bet) {
+      <p>Kein Tipp abgegeben.</p>
+    } @else if (showsBreakdown()) {
+      <dl>
+        @for (part of parts(); track part.label) {
+          <div [class.-on]="part.points > 0"><dt>{{ part.label }}</dt> <dd>{{ part.points }} <span>/ {{ part.most }}</span></dd></div>
+        }
+        @if ((game().bet?.joker ?? 1) > 1) {
+          <div class="-on"><dt>Joker</dt> <dd>×{{ game().bet?.joker }}</dd></div>
+        }
+      </dl>
+    }
+  </div>
+</div>

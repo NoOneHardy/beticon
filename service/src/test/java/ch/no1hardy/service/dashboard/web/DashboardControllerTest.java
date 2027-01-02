@@ -2,15 +2,27 @@ package ch.no1hardy.service.dashboard.web;
 
 import ch.no1hardy.service.ApiTestBase;
 import ch.no1hardy.service.auth.NotLoggedInException;
+import ch.no1hardy.service.bet.JokerStatusRes;
 import ch.no1hardy.service.game.BetGameRes;
+import ch.no1hardy.service.game.JokerQuota;
+import ch.no1hardy.service.game.LatestResultRes;
+import ch.no1hardy.service.game.LatestResultsRes;
+import ch.no1hardy.service.game.NextGamesRes;
+import ch.no1hardy.service.game.TournamentPhase;
+import ch.no1hardy.service.leaderboard.LeaderboardEntryRes;
+import ch.no1hardy.service.leaderboard.PointsGapRes;
 import ch.no1hardy.service.leaderboard.RankingRes;
+import ch.no1hardy.service.leaderboard.StandingRes;
+import ch.no1hardy.service.scoring.ScoringStatistics;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.json.JsonCompareMode;
 
-import java.util.Arrays;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -21,61 +33,41 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class DashboardControllerTest extends ApiTestBase {
-    @Test
-    @WithMockUser
-    @DisplayName("GET /dashboard - answers with the leaderboard preview, the user's summary, both statistics and the games")
-    void answersWithDashboard() throws Exception {
-        when(dashboardService.getDashboard()).thenReturn(
-                new DashboardData(
-                        Arrays.asList(null, new RankingRes("u-1", "anna", null, 30, 2, 1), null),
-                        new UserSummary(30, 1, 62.5, true),
-                        new Statistics(7, 1, 2),
-                        new GlobalStatistics(120, 4, 3),
-                        List.of(new BetGameRes("game-1", null, null, null, null, null, null, null)),
-                        List.of(new BetGameRes("game-2", null, null, null, null, null, null, null))
-                )
-        );
-
-        mockMvc.perform(get("/dashboard"))
-                .andExpect(status().isOk())
-                .andExpect(content().json("""
-                        {
-                          "data": {
-                            "leaderboardPreview": [
-                              null,
-                              {"id": "u-1", "username": "anna", "avatar": null, "points": 30,
-                               "prevRanking": 2, "ranking": 1},
-                              null
-                            ],
-                            "userSummary": {"points": 30, "ranking": 1, "percentage": 62.5, "isConfirmed": true},
-                            "stats": {"totalGoalsBet": 7, "exactBets": 1, "wastedJokers": 2},
-                            "globalStats": {"totalPoints": 120, "exactBets": 4, "wastedJokers": 3},
-                            "upcomingGames": [{
-                              "id": "game-1", "timestamp": null, "teamHome": null, "teamGuest": null,
-                              "result": null, "bet": null, "groupId": null, "groupName": null
-                            }],
-                            "recentResults": [{
-                              "id": "game-2", "timestamp": null, "teamHome": null, "teamGuest": null,
-                              "result": null, "bet": null, "groupId": null, "groupName": null
-                            }]
-                          },
-                          "globalData": null
-                        }
-                        """, JsonCompareMode.STRICT));
+    private static BetGameRes game(String id) {
+        return new BetGameRes(id, null, null, null, null, null, null, null);
     }
 
     @Test
     @WithMockUser
-    @DisplayName("GET /dashboard - answers with null for the ranking and confirmation of a user without them")
-    void answersWithNullsForUnrankedUser() throws Exception {
+    @DisplayName("GET /dashboard - answers with every block of the dashboard")
+    void answersWithDashboard() throws Exception {
         when(dashboardService.getDashboard()).thenReturn(
                 new DashboardData(
-                        List.of(),
-                        new UserSummary(0, null, 0.0, null),
-                        new Statistics(0, 0, 0),
-                        new GlobalStatistics(0, 0, 0),
-                        List.of(),
-                        List.of()
+                        TournamentPhase.BEFORE,
+                        new ApplicationRes(
+                                ApplicationStatus.PENDING, Optional.of(new PaymentRes(10, "079 000 00 00"))
+                        ),
+                        Optional.of(new HostCountsRes(2, 1)),
+                        new NextGamesRes(List.of(game("game-1")), 7),
+                        List.of(game("game-2")),
+                        new LatestResultsRes(8, List.of(new LatestResultRes(game("game-3"), true))),
+                        new JokerStatusRes(new JokerQuota(1, 2, 10, 6), 8, true),
+                        new StandingRes(true, 2, 1, 30, Optional.of(new PointsGapRes(3, 1)), 24),
+                        List.of(new LeaderboardEntryRes(new RankingRes("u-1", "anna", null, 30, 3, 2), 2, true)),
+                        new StatisticsRes(
+                                new ScoringStatistics(4, 3.5, 1, 58.5), new ScoringStatistics(2.5, 3, 0.5, 51)
+                        ),
+                        new JackpotRes(
+                                240, 24, 10,
+                                List.of(
+                                        new PaidPlaceRes(
+                                                1, 40, new BigDecimal("96.00"),
+                                                Optional.of(new WinnerRes("anna", true))
+                                        )
+                                )
+                        ),
+                        Optional.of(new BeforeRes(Optional.of(LocalDateTime.of(2026, 6, 11, 21, 0)), 9, 72)),
+                        Optional.of(new FinishedRes(Optional.empty(), 101, 104))
                 )
         );
 
@@ -84,12 +76,61 @@ public class DashboardControllerTest extends ApiTestBase {
                 .andExpect(content().json("""
                         {
                           "data": {
-                            "leaderboardPreview": [],
-                            "userSummary": {"points": 0, "ranking": null, "percentage": 0.0, "isConfirmed": null},
-                            "stats": {"totalGoalsBet": 0, "exactBets": 0, "wastedJokers": 0},
-                            "globalStats": {"totalPoints": 0, "exactBets": 0, "wastedJokers": 0},
-                            "upcomingGames": [],
-                            "recentResults": []
+                            "phase": "BEFORE",
+                            "application": {
+                              "status": "PENDING", "payment": {"fee": 10, "twintNumber": "079 000 00 00"}
+                            },
+                            "host": {"openApplications": 2, "gamesWithoutResult": 1},
+                            "nextGames": {
+                              "games": [{
+                                "id": "game-1", "timestamp": null, "teamHome": null, "teamGuest": null,
+                                "result": null, "bet": null, "groupId": null, "groupName": null
+                              }],
+                              "furtherOpenGames": 7
+                            },
+                            "gamesInPlay": [{
+                              "id": "game-2", "timestamp": null, "teamHome": null, "teamGuest": null,
+                              "result": null, "bet": null, "groupId": null, "groupName": null
+                            }],
+                            "latestResults": {
+                              "points": 8,
+                              "games": [{
+                                "id": "game-3", "timestamp": null, "teamHome": null, "teamGuest": null,
+                                "result": null, "bet": null, "groupId": null, "groupName": null, "isModified": true
+                              }]
+                            },
+                            "jokers": {
+                              "quota": {
+                                "remainingDoubleJokers": 1, "remainingTripleJokers": 2,
+                                "doubleJokerLimit": 10, "tripleJokerLimit": 6
+                              },
+                              "groupStageGamesOpenForBetting": 8,
+                              "isRunningOut": true
+                            },
+                            "standing": {
+                              "isRanked": true, "ranking": 2, "movement": 1, "points": 30,
+                              "gap": {"points": 3, "ranking": 1}, "rankedPlayers": 24
+                            },
+                            "leaderboard": [{
+                              "id": "u-1", "username": "anna", "avatar": null, "points": 30, "prevRanking": 3,
+                              "ranking": 2, "position": 2, "isMe": true
+                            }],
+                            "statistics": {
+                              "mine": {
+                                "exactBets": 4, "pointsPerBet": 3.5, "wastedJokers": 1, "correctWinnerRate": 58.5
+                              },
+                              "average": {
+                                "exactBets": 2.5, "pointsPerBet": 3, "wastedJokers": 0.5, "correctWinnerRate": 51
+                              }
+                            },
+                            "jackpot": {
+                              "amount": 240, "players": 24, "fee": 10,
+                              "paidPlaces": [{
+                                "place": 1, "share": 40, "amount": 96, "winner": {"username": "anna", "isMe": true}
+                              }]
+                            },
+                            "before": {"firstKickoff": "2026-06-11T21:00:00", "betsPlaced": 9, "betsPossible": 72},
+                            "finished": {"bestBet": null, "betsPlaced": 101, "games": 104}
                           },
                           "globalData": null
                         }
@@ -114,7 +155,6 @@ public class DashboardControllerTest extends ApiTestBase {
     void rejectsWithoutLogin() throws Exception {
         mockMvc.perform(get("/dashboard"))
                 .andExpect(status().isForbidden());
-
         verify(dashboardService, never()).getDashboard();
     }
 }

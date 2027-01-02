@@ -1,0 +1,12 @@
+<section class="block" aria-labelledby="final-ranking-heading">
+  <div class="panel -raised">
+    <h2 id="final-ranking-heading">Dein Schlussrang</h2>
+    <p class="rank"><b class="key-figure">{{ standing().ranking }}</b> von {{ standing().rankedPlayers }}</p>
+    <p class="points">
+      <b>{{ standing().points }}</b> Punkte
+      @if (payout(); as payout) {
+        · Dein Gewinn <b class="payout">{{ payout | francs }}</b>
+      }
+    </p>
+  </div>
+</section>

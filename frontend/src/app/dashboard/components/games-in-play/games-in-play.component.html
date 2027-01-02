@@ -1,0 +1,29 @@
+<section class="block" aria-labelledby="in-play-heading">
+  <div class="block-head"><h2 id="in-play-heading">Läuft</h2></div>
+  <ul class="panel">
+    @for (game of games(); track game.id) {
+      <li class="game-row">
+        <div class="meta">
+          <span class="when"><b>läuft seit {{ formatTime(game.timestamp) }}</b><span class="group">{{ game.groupName }}</span></span>
+          <span class="status">
+            <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+            @if (game.bet; as bet) {
+              <span>Dein Tipp <b>{{ bet.scoreTeamHome }}:{{ bet.scoreTeamGuest }}</b></span>
+              <bet-joker-chip [joker]="bet.joker"/>
+            } @else {
+              <span>Kein Tipp</span>
+            }
+          </span>
+        </div>
+        <div class="team -home">
+          <bet-team-flag [flag]="game.teamHome.flag"/>
+          <span class="name">{{ game.teamHome.name }}</span>
+        </div>
+        <div class="team -guest">
+          <bet-team-flag [flag]="game.teamGuest.flag"/>
+          <span class="name">{{ game.teamGuest.name }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

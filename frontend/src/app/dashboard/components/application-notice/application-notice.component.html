@@ -1,0 +1,27 @@
+<section class="notice" [class.-denied]="isDenied()" aria-labelledby="application-heading">
+  <span class="material-symbols-rounded" aria-hidden="true">{{ isDenied() ? 'error' : 'schedule' }}</span>
+  <div>
+    @if (isDenied()) {
+      <h2 id="application-heading">Deine Teilnahme wurde abgelehnt</h2>
+      <p>Du erscheinst nicht in der Rangliste. Wende dich an den Host, wenn das ein Irrtum ist.</p>
+      @if (hasPoints()) {
+        <p>Deine Tipps haben bisher <b>{{ data().standing.points }}</b> Punkte geholt.</p>
+      }
+    } @else {
+      <h2 id="application-heading">Deine Teilnahme ist noch nicht bestätigt</h2>
+      @if (hasPoints()) {
+        <p>Mit deinen <b>{{ data().standing.points }}</b> Punkten wärst du auf <b>Rang {{ data().standing.ranking }}</b>.</p>
+      }
+      @if (data().application.payment; as payment) {
+        <ol>
+          <li><span><b>{{ payment.fee | francs:'full' }}</b> via TWINT an <b>{{ payment.twintNumber }}</b> senden</span></li>
+          <li><span>Deinen Benutzernamen <b>«{{ username() }}»</b> in die Nachricht schreiben</span></li>
+          <li><span>Der Host bestätigt dich nach Zahlungseingang</span></li>
+        </ol>
+      }
+      @if (data().phase !== 'FINISHED') {
+        <p class="supporting">Tippen kannst du schon jetzt.</p>
+      }
+    }
+  </div>
+</section>
