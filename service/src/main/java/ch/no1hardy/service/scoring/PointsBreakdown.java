@@ -13,6 +13,10 @@ public record PointsBreakdown(
         return (correctWinner + correctGoalsHome + correctGoalsGuest + correctGoalsTotal) * joker;
     }
 
+    public boolean hasCorrectWinner() {
+        return correctWinner > 0;
+    }
+
     public boolean isExact() {
         return correctGoalsHome > 0 && correctGoalsGuest > 0;
     }

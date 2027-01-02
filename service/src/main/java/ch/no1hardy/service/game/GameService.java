@@ -15,13 +15,17 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 @Service
 @AllArgsConstructor
 public class GameService {
+    private static final int DASHBOARD_GAMES = 5;
+
     private final GameRepository repository;
     private final ResultEntryService resultEntryService;
     private final GameMapper mapper;
@@ -29,6 +33,7 @@ public class GameService {
     private final TeamService teamService;
     private final GameNotifications notifications;
     private final EntityManager entityManager;
+    private final Clock clock;
 
     public List<BetGameRes> list() {
         return responses.toDto(getAllActiveGames());
@@ -64,24 +69,40 @@ public class GameService {
         );
     }
 
-    public List<BetGameRes> getUpcomingGames() {
-        List<Game> upcoming = getAllActiveGames().stream()
-                .filter(g -> !g.hasResult())
-                .filter(g -> g.getTimestamp().isAfter(LocalDateTime.now()))
-                .filter(g -> g.getTimestamp().isBefore(LocalDateTime.now().plusDays(5)))
+    public NextGamesRes getNextGames() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Game> openForBetting = getAllActiveGames().stream()
+                .filter(game -> game.isOpenForBetting(now))
                 .sorted(Comparator.comparing(Game::getTimestamp))
-                .limit(5)
                 .toList();
-        return responses.toDto(upcoming);
+
+        return new NextGamesRes(
+                responses.toDto(openForBetting.stream().limit(DASHBOARD_GAMES).toList()),
+                responses.countWithoutBet(openForBetting.stream().skip(DASHBOARD_GAMES).toList())
+        );
     }
 
-    public List<BetGameRes> getRecentResults() {
-        List<Game> recent = getAllActiveGames().stream()
+    public List<BetGameRes> getGamesInPlay() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        return responses.toDto(
+                getAllActiveGames().stream()
+                        .filter(game -> !game.hasResult() && game.hasKickedOff(now))
+                        .sorted(Comparator.comparing(Game::getTimestamp))
+                        .toList()
+        );
+    }
+
+    public List<LatestResultRes> getLatestResults() {
+        List<Game> latest = getAllActiveGames().stream()
                 .filter(Game::hasResult)
-                .sorted((g1, g2) -> g2.getResult().getUpdatedAt().compareTo(g1.getResult().getUpdatedAt()))
-                .limit(5)
+                .sorted(Comparator.comparing((Game game) -> game.getResult().getUpdatedAt()).reversed())
+                .limit(DASHBOARD_GAMES)
                 .toList();
-        return responses.toDto(recent);
+        List<BetGameRes> games = responses.toDto(latest);
+
+        return IntStream.range(0, latest.size())
+                .mapToObj(i -> new LatestResultRes(games.get(i), latest.get(i).getResult().isModified()))
+                .toList();
     }
 
     public int countActiveGames() {

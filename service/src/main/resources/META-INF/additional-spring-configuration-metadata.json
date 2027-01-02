@@ -2,8 +2,18 @@
   "properties": [
     {
       "name": "beticon.participation.fee",
-      "type": "java.lang.Double",
-      "description": "How much the user has to pay to participate."
+      "type": "java.lang.Integer",
+      "description": "How much the user has to pay to participate, in francs."
+    },
+    {
+      "name": "beticon.participation.payout-shares",
+      "type": "java.util.List<java.lang.Integer>",
+      "description": "The share of the Jackpot each paid place gets, in percent, starting with the first place."
+    },
+    {
+      "name": "beticon.participation.twint-number",
+      "type": "java.lang.String",
+      "description": "The TWINT number that players with a pending Application send the fee to."
     },
     {
       "name": "beticon.verification.email.validity",

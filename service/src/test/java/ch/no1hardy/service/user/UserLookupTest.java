@@ -20,15 +20,15 @@ class UserLookupTest extends UserModuleTestBase {
     @DisplayName("findUser() - should show the avatar and the state of the Application")
     void findsUser() {
         assertThat(userLookup.findUser("other"))
-                .contains(new UserInfo("other", "other", Optional.empty(), false, false, false));
+                .contains(new UserInfo("other", "other", Optional.empty(), false, false, false, false));
 
         set("other", "user_application_status = 2, application_reviewed_at = now(), avatar_url = '/a.png'");
         assertThat(userLookup.findUser("other"))
-                .contains(new UserInfo("other", "other", Optional.of("/a.png"), false, false, true));
+                .contains(new UserInfo("other", "other", Optional.of("/a.png"), false, false, true, false));
 
         confirm("other");
         assertThat(userLookup.findUser("other"))
-                .contains(new UserInfo("other", "other", Optional.of("/a.png"), true, true, false));
+                .contains(new UserInfo("other", "other", Optional.of("/a.png"), true, true, false, false));
         assertThat(userLookup.findUser("unknown")).isEmpty();
     }
 

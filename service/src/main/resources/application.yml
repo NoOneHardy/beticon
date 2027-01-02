@@ -31,6 +31,8 @@ security:
 beticon:
   participation:
     fee: 10
+    payout-shares: [40, 25, 20, 10, 5]
+    twint-number: '076 440 43 58'
   verification:
     email:
       validity: 5

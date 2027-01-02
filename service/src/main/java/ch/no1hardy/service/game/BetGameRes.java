@@ -15,4 +15,7 @@ public record BetGameRes(
         String groupId,
         String groupName
 ) {
+    public int earnedPoints() {
+        return bet == null || bet.points() == null ? 0 : bet.points().total();
+    }
 }

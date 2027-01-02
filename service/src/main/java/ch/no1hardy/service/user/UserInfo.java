@@ -8,6 +8,7 @@ public record UserInfo(
         Optional<String> avatarUrl,
         boolean isConfirmed,
         boolean isApproved,
-        boolean isDenied
+        boolean isDenied,
+        boolean isAdmin
 ) {
 }

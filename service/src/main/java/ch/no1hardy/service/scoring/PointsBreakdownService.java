@@ -9,9 +9,10 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,15 +34,38 @@ public class PointsBreakdownService {
                 );
     }
 
-    public ScoringTally tallyActiveBetsOf(Collection<String> userIds) {
-        Collection<PointsBreakdown> breakdowns = getBreakdownsByBetId(betService.getActiveBetsOfUsers(userIds))
-                .values();
-        return new ScoringTally(
-                count(breakdowns, PointsBreakdown::isExact), count(breakdowns, PointsBreakdown::isWastedJoker)
-        );
+    public ScoringStatistics getStatistics(String userId) {
+        return getStatisticsOfEach(List.of(userId)).getFirst();
     }
 
-    private static int count(Collection<PointsBreakdown> breakdowns, Predicate<PointsBreakdown> condition) {
-        return (int) breakdowns.stream().filter(condition).count();
+    public ScoringStatistics getAverageStatistics(Collection<String> userIds) {
+        return ScoringStatistics.averageOf(getStatisticsOfEach(userIds));
+    }
+
+    private List<ScoringStatistics> getStatisticsOfEach(Collection<String> userIds) {
+        List<BetInfo> bets = betService.getActiveBetsOfUsers(userIds);
+        Map<String, PointsBreakdown> breakdowns = getBreakdownsByBetId(bets);
+        Map<String, List<PointsBreakdown>> scoredByUserId = bets.stream()
+                .filter(bet -> breakdowns.containsKey(bet.id()))
+                .collect(
+                        Collectors.groupingBy(
+                                BetInfo::userId,
+                                Collectors.mapping(bet -> breakdowns.get(bet.id()), Collectors.toList())
+                        )
+                );
+        return userIds.stream()
+                .map(id -> ScoringStatistics.of(scoredByUserId.getOrDefault(id, List.of())))
+                .toList();
+    }
+
+    public Optional<BetInfo> findBestBet(String userId) {
+        List<BetInfo> bets = betService.getActiveBetsOfUsers(List.of(userId));
+        Map<String, PointsBreakdown> breakdowns = getBreakdownsByBetId(bets);
+        return bets.stream()
+                .filter(bet -> breakdowns.containsKey(bet.id()) && breakdowns.get(bet.id()).total() > 0)
+                .max(
+                        Comparator.comparingInt((BetInfo bet) -> breakdowns.get(bet.id()).total())
+                                .thenComparing(BetInfo::id)
+                );
     }
 }

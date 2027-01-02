@@ -8,6 +8,6 @@ public abstract class UserInfos {
     }
 
     public static UserInfo userInfo(String id, String username) {
-        return new UserInfo(id, username, Optional.empty(), true, true, false);
+        return new UserInfo(id, username, Optional.empty(), true, true, false, false);
     }
 }

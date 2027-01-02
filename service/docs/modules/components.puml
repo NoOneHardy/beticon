@@ -71,8 +71,8 @@ Rel(ServiceApplication.ServiceApplication.Leaderboard, ServiceApplication.Servic
 Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.Auth, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.User, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.Game, "uses", $techn="", $tags="", $link="")
-Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.Leaderboard, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.Bet, "uses", $techn="", $tags="", $link="")
+Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.Leaderboard, "uses", $techn="", $tags="", $link="")
 Rel(ServiceApplication.ServiceApplication.Dashboard, ServiceApplication.ServiceApplication.Scoring, "uses", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)

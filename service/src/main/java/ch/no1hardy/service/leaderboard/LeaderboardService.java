@@ -14,11 +14,16 @@ import java.util.Comparator;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 @Service
 @AllArgsConstructor
 public class LeaderboardService {
+    private static final int TOP_PLACES = 3;
+    private static final int EXCERPT_PLACES = 10;
+
     private final UserLookup userLookup;
     private final AuthService authService;
     private final PointsService pointsService;
@@ -50,7 +55,7 @@ public class LeaderboardService {
                 .orElseThrow(NotLoggedInException::new);
     }
 
-    public List<RankingRes> getUserLeaderboard(UserInfo user) {
+    private List<RankingRes> getUserLeaderboard(UserInfo user) {
         if (!user.isConfirmed()) return List.of();
 
         List<RankingRes> leaderboard = getLeaderboard();
@@ -68,6 +73,48 @@ public class LeaderboardService {
         }
 
         return Arrays.stream(slimBoard).toList();
+    }
+
+    public StandingRes getStanding(String userId) {
+        List<RankingRes> leaderboard = getLeaderboard();
+        return leaderboard.stream()
+                .filter(ranking -> ranking.id().equals(userId))
+                .findFirst()
+                .map(mine -> getStanding(mine, leaderboard))
+                .orElseGet(() -> getWouldBeStanding(userId, leaderboard));
+    }
+
+    private StandingRes getStanding(RankingRes mine, List<RankingRes> leaderboard) {
+        Optional<PointsGapRes> gap = leaderboard.stream()
+                .filter(other -> other.points() > mine.points())
+                .reduce((first, second) -> second)
+                .map(above -> new PointsGapRes(above.points() - mine.points(), above.ranking()));
+        return new StandingRes(
+                true, mine.ranking(), mine.prevRanking() - mine.ranking(), mine.points(), gap, leaderboard.size()
+        );
+    }
+
+    private StandingRes getWouldBeStanding(String userId, List<RankingRes> leaderboard) {
+        int points = pointsService.getTotalsByUserId(List.of(userId)).get(userId).total();
+        int playersAbove = (int) leaderboard.stream().filter(other -> other.points() > points).count();
+        return new StandingRes(false, playersAbove + 1, 0, points, Optional.empty(), leaderboard.size());
+    }
+
+    public List<LeaderboardEntryRes> getExcerpt(String userId) {
+        List<RankingRes> leaderboard = getLeaderboard();
+        List<String> ids = leaderboard.stream().map(RankingRes::id).toList();
+        int mine = ids.indexOf(userId);
+        IntStream neighbourhood = mine < 0 ? IntStream.empty() : IntStream.rangeClosed(mine - 1, mine + 1);
+
+        return IntStream.concat(
+                IntStream.concat(IntStream.range(0, TOP_PLACES), neighbourhood), IntStream.range(0, leaderboard.size())
+        )
+                .filter(index -> index >= 0 && index < leaderboard.size())
+                .distinct()
+                .limit(EXCERPT_PLACES)
+                .sorted()
+                .mapToObj(index -> new LeaderboardEntryRes(leaderboard.get(index), index + 1, index == mine))
+                .toList();
     }
 
     private List<Integer> pointsInRankingOrder(

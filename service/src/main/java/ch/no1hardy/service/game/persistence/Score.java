@@ -15,11 +15,16 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+
 @Data
 @Entity
 @Table(name = "score")
 @EqualsAndHashCode(callSuper = false)
 public class Score extends BaseEntity {
+    private static final Duration CORRECTION_WINDOW = Duration.ofMinutes(5);
+
     @NotNull
     @OneToOne
     @EqualsAndHashCode.Exclude
@@ -34,6 +39,14 @@ public class Score extends BaseEntity {
             @AttributeOverride(name = "guest", column = @Column(name = "score_team_guest"))
     })
     private Scoreline scoreline;
+
+    public boolean isCorrectableAt(LocalDateTime time) {
+        return !time.isAfter(getCreatedAt().plus(CORRECTION_WINDOW));
+    }
+
+    public boolean isModified() {
+        return !isCorrectableAt(getUpdatedAt());
+    }
 
     public Integer getScoreTeamHome() {
         return scoreline == null ? null : scoreline.home();

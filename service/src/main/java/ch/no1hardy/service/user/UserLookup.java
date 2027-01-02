@@ -1,5 +1,6 @@
 package ch.no1hardy.service.user;
 
+import ch.no1hardy.service.user.domain.Role;
 import ch.no1hardy.service.user.persistence.User;
 import ch.no1hardy.service.user.persistence.UserRepository;
 import lombok.AllArgsConstructor;
@@ -29,6 +30,12 @@ public class UserLookup {
         return getAllUsers().stream().filter(UserInfo::isConfirmed).toList();
     }
 
+    public int countOpenApplications() {
+        return (int) repository.findAll().stream()
+                .filter(user -> user.isActive() && !user.isApproved() && !user.isDenied())
+                .count();
+    }
+
     private static UserInfo toInfo(User user) {
         return new UserInfo(
                 user.getId(),
@@ -36,7 +43,8 @@ public class UserLookup {
                 Optional.ofNullable(user.getAvatarUrl()),
                 user.isConfirmed(),
                 user.isApproved(),
-                user.isDenied()
+                user.isDenied(),
+                user.getRole() == Role.ADMIN
         );
     }
 }
