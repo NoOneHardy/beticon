@@ -17,7 +17,7 @@ Tests use Vitest + jsdom via the Angular `unit-test` builder. Coverage is not co
 
 ## Structure (`src/app/`)
 
-- `admin/` — admin panel (games/groups/teams/users/results); the only module using NgRx (`admin/store/`: actions, effects, reducers)
+- `admin/` — admin panel (games/groups/teams/users/results), with its own NgRx store (`admin/store/`: actions, effects, reducers), as `dashboard/`, `home/` and `user-management/` have
 - `bet-management/`, `dashboard/`, `game/`, `leaderboard/`, `home/`, `root/` (layout), `settings/`, `user-management/`, `verification/` (email flow)
 - `shared/` — shared components, services, utilities, models
 - `model/` — TypeScript interfaces and models
