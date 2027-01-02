@@ -1,5 +1,5 @@
-@for (position of positions; track $index) {
-  <div class="payout-row" [class]="position.class" [style.--share.%]="position.percentage">
+@for (share of shares(); track $index) {
+  <div class="payout-row" [class.-first]="$first" [class.-second]="$index === 1" [style.--share.%]="share">
     <div class="place-badge">
       <span class="place">{{ $index + 1 }}.</span>
       <span class="label">Platz</span>
@@ -7,6 +7,6 @@
     <div class="share-bar">
       <div class="fill"></div>
     </div>
-    <strong class="share">{{ position.percentage }}%</strong>
+    <strong class="share">{{ share }}%</strong>
   </div>
 }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import {Component, input} from '@angular/core'
 
 @Component({
   selector: 'bet-payout-board',
@@ -7,14 +7,5 @@ import { Component } from '@angular/core'
   styleUrl: './payout-board.component.scss'
 })
 export class PayoutBoardComponent {
-  positions: {
-    class?: string
-    percentage: number
-  }[] = [
-      {class: '-first', percentage: 40},
-      {class: '-second', percentage: 25},
-      {percentage: 20},
-      {percentage: 10},
-      {percentage: 5}
-    ]
+  readonly shares = input.required<number[]>()
 }
