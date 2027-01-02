@@ -1,0 +1,15 @@
+<section class="block" aria-labelledby="countdown-heading">
+  <div class="panel -raised">
+    <h2 id="countdown-heading">Noch</h2>
+    <p class="countdown">
+      <span><b class="key-figure">{{ left().days }}</b> {{ left().days === 1 ? 'Tag' : 'Tage' }}</span>
+      <span><b class="key-figure">{{ left().hours }}</b> Std</span>
+      <span><b class="key-figure">{{ left().minutes }}</b> Min</span>
+    </p>
+    <p class="kickoff">bis zum ersten Spiel · {{ firstKickoff() | gameDay:now() }} Uhr</p>
+    <div class="progress">
+      <p><b>{{ numbers().betsPlaced }}</b> von {{ numbers().betsPossible }} Tipps erfasst</p>
+      <div class="bar" aria-hidden="true"><i [style.width.%]="progress()"></i></div>
+    </div>
+  </div>
+</section>

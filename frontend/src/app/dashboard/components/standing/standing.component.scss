@@ -1,0 +1,112 @@
+.own {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 16px 16px 0;
+
+  span {
+    color: var(--design-text-secondary);
+    font-size: 13px;
+  }
+}
+
+.rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+
+  .key-figure {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: .9;
+  }
+}
+
+.own .movement {
+  display: inline-flex;
+  align-items: center;
+  color: var(--design-failed);
+  font-size: 15px;
+  font-weight: 600;
+
+  &, .material-symbols-rounded {
+    color: var(--design-failed);
+  }
+
+  &.-up, &.-up .material-symbols-rounded {
+    color: var(--design-primary);
+  }
+
+  .material-symbols-rounded {
+    font-size: 18px;
+  }
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-align: right;
+
+  b {
+    font-size: 26px;
+  }
+}
+
+.gap {
+  padding: 6px 16px 14px;
+  color: var(--design-text-secondary);
+  font-size: 14px;
+
+  b {
+    color: var(--design-text);
+  }
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 15px;
+
+  &.-me {
+    background: var(--design-own-row);
+    box-shadow: inset 3px 0 0 var(--design-primary);
+  }
+}
+
+.omission {
+  color: var(--design-text-secondary);
+  line-height: 20px;
+  text-align: center;
+}
+
+.place {
+  width: 28px;
+  color: var(--design-text-secondary);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+ol, .more {
+  border-top: 1px solid var(--design-line);
+}
+
+ol:first-child {
+  border-top: 0;
+  padding-top: 8px;
+}
+
+.more {
+  margin: 0;
+  border-radius: 0 0 var(--design-radius-panel) var(--design-radius-panel);
+}

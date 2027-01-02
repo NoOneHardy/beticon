@@ -1,5 +1,7 @@
 @if (isLoggedIn()) {
-  <bet-dashboard/>
+  @defer (on immediate) {
+    <bet-dashboard/>
+  }
 } @else {
   <bet-home/>
 }

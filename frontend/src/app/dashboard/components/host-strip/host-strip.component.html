@@ -1,0 +1,11 @@
+<nav aria-label="Aufgaben als Host">
+  <span class="label">Host</span>
+  <a routerLink="/admin/users">
+    <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
+    <span><b>{{ counts().openApplications }}</b> {{ counts().openApplications === 1 ? 'Antrag' : 'Anträge' }} offen</span>
+  </a>
+  <a routerLink="/admin/results">
+    <span class="material-symbols-rounded" aria-hidden="true">scoreboard</span>
+    <span><b>{{ counts().gamesWithoutResult }}</b> {{ counts().gamesWithoutResult === 1 ? 'Spiel' : 'Spiele' }} ohne Resultat</span>
+  </a>
+</nav>

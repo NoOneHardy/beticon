@@ -1,0 +1,118 @@
+@use '../../game-row';
+
+@include game-row.base;
+
+.team {
+  min-height: 48px;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.box {
+  flex: none;
+  width: 52px;
+  height: 44px;
+  border: 1px solid var(--design-input-border);
+  border-radius: var(--design-radius-input);
+  background: var(--design-input);
+  color: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+
+  &:focus {
+    border-color: var(--design-primary);
+    outline: 2px solid var(--design-primary);
+    outline-offset: 1px;
+    border-radius: var(--design-radius-input);
+  }
+
+  &:disabled {
+    opacity: .5;
+  }
+}
+
+@mixin state($color) {
+  .status {
+    color: $color;
+    font-weight: 600;
+  }
+
+  .dot {
+    background: $color;
+  }
+}
+
+.-open, .-partial, .-editing {
+  @include state(var(--design-owed));
+
+  .box:placeholder-shown:not(:focus) {
+    border-color: var(--design-owed);
+  }
+}
+
+.-saved .status {
+  color: var(--design-primary);
+}
+
+.-failed, .-locked {
+  @include state(var(--design-failed));
+}
+
+.-failed .box:not(:focus) {
+  border-color: var(--design-failed);
+}
+
+.-lead {
+  border-radius: inherit;
+  background: var(--design-surface-raised);
+  box-shadow: inset 3px 0 0 var(--design-owed);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+@media (min-width: 600px) and (max-width: 1199px) {
+  .name {
+    max-width: 260px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .status {
+    grid-column: 9;
+    justify-self: end;
+  }
+
+  bet-joker-chip {
+    grid-column: 8;
+    justify-self: center;
+  }
+
+  .-home .box {
+    grid-column: 4;
+  }
+
+  .-guest .box {
+    grid-column: 5;
+  }
+
+  .-second-line .status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 4px;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}

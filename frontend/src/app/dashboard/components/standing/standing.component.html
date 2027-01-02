@@ -1,0 +1,44 @@
+<section class="block" aria-labelledby="standing-heading">
+  <div class="block-head"><h2 id="standing-heading">{{ standing().isRanked ? 'Dein Stand' : 'Rangliste' }}</h2></div>
+  <div class="panel -raised">
+    @if (hasResults()) {
+      @if (standing().isRanked) {
+        <div class="own">
+          <p class="rank">
+            <span>Rang</span> <b class="key-figure">{{ standing().ranking }}</b> <span>von {{ standing().rankedPlayers }}</span>
+            @if (movement().count > 0) {
+              <span class="movement" [class.-up]="movement().isUp">
+                <span class="material-symbols-rounded" aria-hidden="true">{{ movement().isUp ? 'arrow_upward' : 'arrow_downward' }}</span>{{ movement().count }}<span class="visually-hidden"> {{ movement().text }}</span>
+              </span>
+            }
+          </p>
+          <p class="points"><b>{{ standing().points }}</b> <span>Punkte</span></p>
+        </div>
+        <p class="gap">
+          @if (standing().gap; as gap) {
+            <b>{{ gap.points }}</b> {{ gap.points === 1 ? 'Punkt' : 'Punkte' }} bis Rang {{ gap.ranking }}
+          } @else {
+            Du führst die Rangliste an.
+          }
+        </p>
+      }
+      <ol>
+        @for (entry of entries(); track entry.id) {
+          @if (entry.isAfterGap) {
+            <li class="omission" aria-hidden="true">…</li>
+          }
+          <li class="entry" [class.-me]="entry.isMe">
+            <span class="place">{{ entry.ranking }}.</span>
+            <span class="name">{{ entry.username }}@if (entry.isMe) {<span class="you-tag">Du</span>}</span>
+            <b>{{ entry.points }}</b>
+          </li>
+        }
+      </ol>
+      <a class="more" routerLink="/leaderboard">
+        Ganze Rangliste<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+      </a>
+    } @else {
+      <p class="empty">Die Rangliste startet mit dem ersten Resultat.</p>
+    }
+  </div>
+</section>

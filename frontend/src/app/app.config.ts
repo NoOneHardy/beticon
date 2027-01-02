@@ -8,6 +8,8 @@ import {provideState, provideStore} from '@ngrx/store'
 import {userFeature} from './user-management/store/user.feature'
 import {provideEffects} from '@ngrx/effects'
 import {UserEffects} from './user-management/store/user.effects'
+import {DashboardEffects} from './dashboard/store/dashboard.effects'
+import {dashboardFeature} from './dashboard/store/dashboard.feature'
 import {TournamentEffects} from './shared/store/tournament.effects'
 import {tournamentFeature} from './shared/store/tournament.feature'
 import {AdminEffects} from './admin/store/admin.effects'
@@ -32,10 +34,11 @@ export const appConfig: ApplicationConfig = {
     provideStore(),
     provideState(userFeature),
     provideState(tournamentFeature),
+    provideState(dashboardFeature),
     provideState(homeFeature),
     provideState(adminFeature),
     provideDateFnsAdapter(),
-    provideEffects(UserEffects, TournamentEffects, HomeEffects, AdminEffects),
+    provideEffects(UserEffects, TournamentEffects, DashboardEffects, HomeEffects, AdminEffects),
     {
       provide: LOCALE_ID,
       useValue: 'de-CH',

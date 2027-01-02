@@ -1,0 +1,55 @@
+.line {
+  max-width: 150px;
+  height: 20px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: var(--design-surface);
+
+  &.-greeting {
+    max-width: 300px;
+    height: 26px;
+    margin-bottom: 20px;
+  }
+}
+
+.panel {
+  margin-bottom: 28px;
+}
+
+.shape {
+  height: 132px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .04), transparent) no-repeat;
+  background-size: 50% 100%;
+  animation: shimmer 1.4s infinite linear;
+
+  & + & {
+    border-top: 1px solid var(--design-line);
+  }
+
+  &.-standing {
+    height: 300px;
+  }
+}
+
+@media (min-width: 900px) {
+  .zones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .shape:not(.-standing) {
+    height: 64px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 250% 0;
+  }
+}

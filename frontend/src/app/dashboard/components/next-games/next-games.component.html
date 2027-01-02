@@ -1,0 +1,36 @@
+<section class="block" aria-labelledby="next-games-heading">
+  <div class="block-head">
+    <h2 id="next-games-heading">
+      @if (games().length === 0) {
+        {{ title() }}
+      } @else if (openGames().length > 0) {
+        <b class="count">{{ openGames().length }}</b> {{ openGames().length === 1 ? 'offener Tipp' : 'offene Tipps' }}
+      } @else {
+        <span class="done"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>Nächste Spiele getippt</span></span>
+      }
+    </h2>
+    @if (openGames().length > 0) {
+      <span class="supporting">{{ title() }}</span>
+    }
+  </div>
+  <ng-content/>
+  @if (games().length > 0) {
+    <ul class="panel">
+      @for (game of games(); track game.id) {
+        <li>
+          <bet-next-game-row [game]="game" [saving]="savings()[game.id]" [isLocked]="lockedIds().has(game.id)"
+                             [isLead]="game.id === leadId()" [now]="now()"
+                             (busyChange)="busyChange.emit({gameId: game.id, isBusy: $event})"/>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="panel empty">Nächste Spiele noch nicht bekannt.</p>
+  }
+  @if (furtherOpenGames() > 0) {
+    <a class="more" routerLink="/bets">
+      {{ furtherOpenGames() === 1 ? '1 weiteres offenes Spiel' : `${furtherOpenGames()} weitere offene Spiele` }} im Tippschein
+      <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+    </a>
+  }
+</section>

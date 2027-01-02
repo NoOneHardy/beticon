@@ -1,128 +1,115 @@
-.dashboard {
-  display: grid;
-  grid-template-columns: 50% 50%;
-  grid-template-areas:
-    'greeting summary'
-    'ranking upcoming-games'
-    'stats .';
-  gap: var(--beticon-spacer-5);
-  padding: var(--beticon-spacer-8);
+:host {
+  display: block;
+  min-height: calc(100vh - var(--beticon-header-height));
+}
 
-  h3 {
-    font: var(--beticon-font-h3);
-    margin-bottom: var(--beticon-spacer-3);
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+// The global h1 is a centred gradient text, set with !important.
+.greeting {
+  max-width: 34ch;
+  margin-bottom: 20px;
+  background: none !important;
+  color: inherit !important;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: break-word;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: -8px 0 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--design-line);
+  border-radius: var(--design-radius-panel);
+  color: var(--design-text-secondary);
+  font-size: 14px;
+
+  .text {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .material-symbols-rounded {
+    color: var(--design-owed);
+  }
+}
+
+.load-failure {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 420px;
+  margin: 48px auto;
+  text-align: center;
+
+  .material-symbols-rounded {
+    color: var(--design-failed);
+    font-size: 40px;
   }
 
   .greeting {
-    grid-area: greeting;
-    word-break: break-word;
-
-    h1 {
-      text-align: left;
-    }
+    margin: 0;
+    text-align: center;
   }
 
-  .summary {
-    grid-area: summary;
-    display: flex;
-    place-self: end;
-    gap: var(--beticon-spacer-5);
-
-    .summary-item {
-      display: flex;
-      align-items: end;
-      gap: .25em;
-
-      h2 {
-        font: var(--beticon-font-h2);
-      }
-
-      i.material-symbols-rounded {
-        font-variation-settings: 'FILL' 1;
-        font-size: 2.5em;
-
-        &.denied {
-          background-image: linear-gradient(to bottom, var(--beticon-color-red-500) 0%, var(--beticon-color-red-600) 90%) !important;
-        }
-
-        &.pending {
-          background-image: linear-gradient(to bottom, var(--beticon-color-orange-500) 0%, var(--beticon-color-orange-600) 90%) !important;
-        }
-      }
-
-      span {
-        font: var(--beticon-font-regular-text);
-        color: var(--beticon-color-neutral-400);
-        margin-bottom: .25em;
-      }
-    }
-  }
-
-  .leaderboard-preview {
-    grid-area: ranking;
-
-    h3 {
-      margin-bottom: var(--beticon-spacer-3);
-    }
-
-    .leaderboard {
-      display: flex;
-      gap: var(--beticon-spacer-1);
-      flex-direction: column;
-
-      bet-position {
-        max-width: 40em;
-
-        &:first-child, &:last-child {
-          &:not(.-current) {
-            opacity: .6;
-          }
-        }
-      }
-    }
-  }
-
-  bet-upcoming-games {
-    grid-area: upcoming-games;
-  }
-
-  bet-statistics {
-    grid-area: stats;
+  p {
+    color: var(--design-text-secondary);
   }
 }
 
-@media screen and (max-width: 1200px) {
-  .dashboard {
-    grid-template-areas:
-    'greeting greeting'
-    'summary summary'
-    'ranking upcoming-games'
-    'stats .';
+.jackpot-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px 0;
+  color: var(--design-text-secondary);
+  font-size: 14px;
 
-    .summary {
-      place-self: start;
-      margin-top: calc((var(--beticon-spacer-5) - var(--beticon-spacer-3)) * -1);
-    }
+  b {
+    color: var(--design-text);
   }
 }
 
-@media screen and (max-width: 992px) {
-  .dashboard {
-    display: flex;
-    flex-direction: column;
-    padding: var(--beticon-spacer-6) var(--beticon-spacer-5);
+@media (min-width: 600px) and (max-width: 899px) {
+  .page {
+    max-width: 620px;
   }
 }
 
-@media screen and (max-width: 576px) {
-  .dashboard {
-    .greeting h1 {
-      font: var(--beticon-font-h2);
-    }
+@media (min-width: 900px) {
+  .page {
+    padding: 32px;
+  }
 
-    .summary {
-      flex-direction: column;
-      gap: var(--beticon-spacer-1);
-    }
+  .greeting {
+    max-width: none;
+    margin-bottom: 24px;
+    font-size: 24px;
+  }
+
+  .zones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  aside {
+    position: sticky;
+    top: calc(var(--beticon-header-height) + 24px);
   }
 }

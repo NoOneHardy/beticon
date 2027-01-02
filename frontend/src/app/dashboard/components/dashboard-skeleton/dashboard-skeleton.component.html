@@ -1,0 +1,22 @@
+<p class="visually-hidden" role="status">Dashboard wird geladen</p>
+<div class="line -greeting"></div>
+<div class="zones">
+  <div>
+    <div class="line"></div>
+    <div class="panel">
+      @for (game of [1, 2, 3, 4, 5]; track game) {
+        <div class="shape"></div>
+      }
+    </div>
+    @if (!isTwoZone()) {
+      <div class="line"></div>
+      <div class="panel"><div class="shape -standing"></div></div>
+    }
+  </div>
+  @if (isTwoZone()) {
+    <div>
+      <div class="line"></div>
+      <div class="panel"><div class="shape -standing"></div></div>
+    </div>
+  }
+</div>

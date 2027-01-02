@@ -1,0 +1,13 @@
+:host {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 21px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .16);
+  overflow: hidden;
+}
+
+img {
+  object-fit: cover;
+}

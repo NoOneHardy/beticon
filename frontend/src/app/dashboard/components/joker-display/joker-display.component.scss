@@ -1,0 +1,40 @@
+.jokers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  margin-bottom: 16px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--design-line);
+  border-radius: var(--design-radius-panel);
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+
+  &.-warning {
+    border-color: var(--design-owed);
+  }
+
+  b {
+    font-size: 16px;
+  }
+
+  > .material-symbols-rounded {
+    color: var(--design-text-secondary);
+  }
+}
+
+.label {
+  margin-right: auto;
+  color: var(--design-text-secondary);
+}
+
+.warning {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 6px;
+  color: var(--design-owed);
+  font-weight: 600;
+}

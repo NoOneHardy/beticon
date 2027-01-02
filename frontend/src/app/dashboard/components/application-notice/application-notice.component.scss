@@ -1,0 +1,61 @@
+.notice {
+  --notice: var(--design-owed);
+
+  display: flex;
+  gap: 12px;
+  max-width: 760px;
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--notice) 50%, transparent);
+  border-radius: var(--design-radius-panel);
+  background: color-mix(in srgb, var(--notice) 10%, transparent);
+  font-size: 15px;
+
+  &.-denied {
+    --notice: var(--design-failed);
+  }
+
+  > .material-symbols-rounded {
+    color: var(--notice);
+    font-size: 24px;
+  }
+
+  h2 {
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+
+  p + p, ol, .supporting {
+    margin-top: 10px;
+  }
+}
+
+ol {
+  display: grid;
+  gap: 6px;
+  counter-reset: step;
+}
+
+li {
+  display: flex;
+  gap: 10px;
+  counter-increment: step;
+
+  &::before {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--design-owed);
+    color: var(--design-on-primary);
+    content: counter(step);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  b {
+    overflow-wrap: anywhere;
+  }
+}

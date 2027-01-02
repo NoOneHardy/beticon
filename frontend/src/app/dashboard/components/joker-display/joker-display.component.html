@@ -1,0 +1,9 @@
+<a class="jokers" [class.-warning]="warning()" routerLink="/bets">
+  <span class="label">Joker übrig</span>
+  <span><b>{{ jokers().quota.remainingDoubleJokers }}</b> ×2</span>
+  <span><b>{{ jokers().quota.remainingTripleJokers }}</b> ×3</span>
+  <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+  @if (warning(); as warning) {
+    <span class="warning"><span class="material-symbols-rounded" aria-hidden="true">warning</span>{{ warning }}</span>
+  }
+</a>

@@ -2,14 +2,12 @@ import {createFeature, createReducer, on} from '@ngrx/store'
 import {CardGroup} from '../../model/group/card-group'
 import {
   betsSaved,
-  dashboardDataLoaded,
   getLeaderboard,
   getOverviewGroups,
   grantRemainingDoubleJoker,
   grantRemainingTripleJoker,
   groupLoaded,
   leaderboardLoaded,
-  loadDashboardData,
   loadGroup,
   overviewGroupsLoaded,
   resetSaving,
@@ -23,12 +21,10 @@ import {
 import {Group} from '../../model/group/group'
 import {JokerQuota} from '../../model/group/joker-quota'
 import {Ranking} from '../../model/leaderboard/ranking'
-import {DashboardData} from '../../model/dashboard/dashboard-data'
 
 export interface TournamentState {
   isTournamentLoading: boolean
   isTournamentSaving: boolean
-  dashboard: DashboardData | null
   groups: CardGroup[]
   percentage: number
   percentageResult: number
@@ -40,7 +36,6 @@ export interface TournamentState {
 export const initialState: TournamentState = {
   isTournamentLoading: false,
   isTournamentSaving: false,
-  dashboard: null,
   groups: [],
   percentage: 0,
   percentageResult: 0,
@@ -57,7 +52,6 @@ export const tournamentFeature = createFeature({
       getOverviewGroups,
       loadGroup,
       getLeaderboard,
-      loadDashboardData,
       (state): TournamentState => {
         return {
           ...state,
@@ -176,13 +170,6 @@ export const tournamentFeature = createFeature({
         leaderboard: action.leaderboard,
         isTournamentLoading: false
       }
-    }),
-    on(dashboardDataLoaded, (state, action): TournamentState => {
-      return {
-        ...state,
-        dashboard: action.data,
-        isTournamentLoading: false
-      }
     })
   )
 })
@@ -195,6 +182,5 @@ export const {
   selectActiveGroup,
   selectIsTournamentSaving,
   selectJokerQuota,
-  selectLeaderboard,
-  selectDashboard
+  selectLeaderboard
 } = tournamentFeature

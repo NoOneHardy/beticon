@@ -1,0 +1,18 @@
+<section class="block" aria-labelledby="numbers-heading">
+  <div class="block-head"><h2 id="numbers-heading">Dein Turnier in Zahlen</h2></div>
+  <dl class="panel figures">
+    <div><dt>Exakte Tipps</dt> <dd><b>{{ statistics().exactBets }}</b></dd></div>
+    <div>
+      <dt>Bester Tipp</dt>
+      <dd><b>{{ bestBet()?.points ?? 0 }} Punkte</b> <span>{{ bestBet()?.game }}</span></dd>
+    </div>
+    <div><dt>Verschenkte Joker</dt> <dd><b>{{ statistics().wastedJokers }}</b></dd></div>
+    <div><dt>Tipps abgegeben</dt> <dd><b>{{ numbers().betsPlaced }} von {{ numbers().games }}</b></dd></div>
+  </dl>
+  <a class="more" routerLink="/leaderboard">
+    Ganze Rangliste<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+  </a>
+  <a class="more" routerLink="/bets">
+    Mein Tippschein ansehen<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+  </a>
+</section>
