@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 @Data
 @EqualsAndHashCode(callSuper = false)
 public class BetPlaceException extends ApiException {
-    private final HttpStatus status = HttpStatus.BAD_REQUEST;
+    private final HttpStatus status = HttpStatus.CONFLICT;
 
     public BetPlaceException(String message, String displayMessage) {
         super(message, displayMessage);

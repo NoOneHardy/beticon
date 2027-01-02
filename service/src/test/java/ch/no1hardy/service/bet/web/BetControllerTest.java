@@ -109,16 +109,16 @@ public class BetControllerTest extends ApiTestBase {
 
     @Test
     @WithMockUser
-    @DisplayName("PUT /game/{id}/bet - answers a game that has started with a bad request")
+    @DisplayName("PUT /game/{id}/bet - answers a game that has started with a conflict")
     void answersToBetOnStartedGame() throws Exception {
         when(betPlacementService.uploadBet(any(), any()))
                 .thenThrow(new BetPlaceException("started", "Bereits begonnen"));
 
         mockMvc.perform(uploadBet())
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("started"))
                 .andExpect(jsonPath("$.displayMessage").value("Bereits begonnen"))
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value(409));
     }
 
     @Test
@@ -169,16 +169,16 @@ public class BetControllerTest extends ApiTestBase {
 
     @Test
     @WithMockUser
-    @DisplayName("PUT /group/{id}/bets - answers a game that has started with a bad request")
+    @DisplayName("PUT /group/{id}/bets - answers a game that has started with a conflict")
     void answersToBetsOnStartedGame() throws Exception {
         when(betPlacementService.updateBets(any(), any()))
                 .thenThrow(new BetPlaceException("started", "Bereits begonnen"));
 
         mockMvc.perform(updateBets())
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("started"))
                 .andExpect(jsonPath("$.displayMessage").value("Bereits begonnen"))
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value(409));
     }
 
     @Test
