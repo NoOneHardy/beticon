@@ -71,7 +71,7 @@ components:
 
 ## Overview
 
-Beticon is a calm, dark tool for a betting game among friends. The first design in this style is the dashboard; its prototype, Brief and record are in `docs/design/dashboard/`.
+Beticon is a calm, dark tool for a betting game among friends. The first design in this style is the dashboard; its Brief and record are in `docs/design/dashboard/`.
 
 ## Colors
 

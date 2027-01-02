@@ -63,15 +63,15 @@ Fixed and retested:
 
 ## Open findings
 
-- **Kick-off lock on wide desktop** (≥ 1200 px): the lock message sits on a second line, so the rows below move down by about 19 px at that moment. On the phone nothing moves.
-- **600 to 899 px**: the phone layout is used, capped at 620 px wide. Scoreline boxes are still up to about 450 px from the Team names. A one-line row from about 700 px would be better.
 - **Green still has several jobs**: key figures, saved, hits and the player's own row.
-- **Rows are not labelled groups** for assistive technology; each Scoreline box carries the Game in its own name instead.
-- **Unverified**: text-only zoom; the reload when the tab comes back into view (the prototype only shows its failure states); reading with a real screen reader.
+- **Unverified**: text-only zoom; reading with a real screen reader.
 - **Reviewer's opinion, not acted on**: on desktop the raised standing panel draws more attention than the Games list; the look is calm but ordinary, with football present mainly through the flags.
 
-## For the implementer
+## Implementation
 
-This Prototype shows look and behavior; its code is throwaway. Delete `prototype.html` as the last step of the implementation, and keep the Brief and this record.
+The prototype was removed once the dashboard was built (#617). Resolved on the way:
 
-The flags in the prototype are simplified stand-ins, the TWINT number is a placeholder, and all data is invented. The dashboard API has to supply more than today: the Tournament phase, Jackpot and player count, the Joker quota, Games in play, the new statistics with averages, the Host counts, a pending player's would-be Ranking, and the number of group-stage Games still open for betting. The payout shares need one shared source.
+- **Kick-off lock on wide desktop**: the lock message wraps inside the status column, so no row moves.
+- **600 to 1199 px**: a Team name takes at most 260 px, so the Scoreline boxes stay near it.
+- **Rows** are labelled groups for assistive technology.
+- **900 to 1199 px**: the Points breakdown is always visible, but below the row; beside it, the Team names had no room.
