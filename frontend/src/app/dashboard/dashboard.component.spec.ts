@@ -51,11 +51,10 @@ const before: Partial<DashboardData> = {
   before: {firstKickoff: '2026-06-20T20:46:00' as unknown as Date, betsPlaced: 9, betsPossible: 72}
 }
 
-// joins the text of neighbouring elements with a space, as the layout separates them
-function textOf(node: Node | null): string {
+function spacedTextOf(node: Node | null): string {
   if (!node) return ''
   if (node.nodeType === Node.TEXT_NODE) return (node.textContent ?? '').replace(/\s+/g, ' ').trim()
-  return Array.from(node.childNodes).map(textOf).filter(text => text !== '').join(' ').replace(/ ([.,])/g, '$1')
+  return Array.from(node.childNodes).map(spacedTextOf).filter(text => text !== '').join(' ').replace(/ ([.,])/g, '$1')
 }
 
 describe('DashboardComponent', () => {
@@ -97,9 +96,9 @@ describe('DashboardComponent', () => {
   }
 
   const element = () => fixture.nativeElement as HTMLElement
-  const text = (selector?: string) => textOf(selector ? findElement(fixture, selector) : element())
+  const text = (selector?: string) => spacedTextOf(selector ? findElement(fixture, selector) : element())
   const greeting = () => text('h1')
-  const headings = () => Array.from(element().querySelectorAll('h2')).map(heading => textOf(heading))
+  const headings = () => Array.from(element().querySelectorAll('h2')).map(heading => spacedTextOf(heading))
 
   function box(game: string, side: 'Heim' | 'Gast'): HTMLInputElement {
     const input = element().querySelector<HTMLInputElement>(`input[aria-label^="Tore ${side} ${game},"]`)
@@ -108,7 +107,7 @@ describe('DashboardComponent', () => {
   }
 
   const row = (game: string) => box(game, 'Heim').closest('[role="group"]')
-  const rowText = (game: string) => textOf(row(game))
+  const rowText = (game: string) => spacedTextOf(row(game))
   const shownGames = () => Array.from(element().querySelectorAll('input[aria-label^="Tore Heim"]'))
     .map(input => /Heim (\w+),/.exec(input.getAttribute('aria-label') ?? '')?.[1])
 
@@ -228,7 +227,7 @@ describe('DashboardComponent', () => {
 
   describe('standing', () => {
     const shownNames = () => Array.from(element().querySelectorAll('.entry .name'))
-      .map(name => textOf(name).replace(' Du', ''))
+      .map(name => spacedTextOf(name).replace(' Du', ''))
 
     it('should show the top three and the neighbours on the phone, and all ten places in two zones', () => {
       render()
@@ -287,7 +286,7 @@ describe('DashboardComponent', () => {
     it('should link the duties to their admin pages', () => {
       render({host: {openApplications: 2, gamesWithoutResult: 1}})
       const links = Array.from(element().querySelectorAll('nav a'))
-        .map(link => [link.getAttribute('href'), textOf(link)])
+        .map(link => [link.getAttribute('href'), spacedTextOf(link)])
       expect(links).toEqual([
         ['/admin/users', 'person_add 2 Anträge offen'], ['/admin/results', 'scoreboard 1 Spiel ohne Resultat']
       ])
@@ -398,6 +397,21 @@ describe('DashboardComponent', () => {
       expect(announce).toHaveBeenLastCalledWith('Tipp wiederhergestellt')
     })
 
+    it('should keep the Joker of a removed Bet when its restoring fails and is tried again', () => {
+      const removed = {...mockDashboard, nextGames: gamesWith(mockGame('g5', '2026-06-20T21:00:00'))}
+      render(removed, {savings: {g5: saving('removed', mockBet('g5', 3, 0, 2))}})
+      click('Rückgängig')
+      setState({data: removed, savings: {g5: saving('failed')}})
+      click('Erneut versuchen', row('g5') ?? undefined)
+      expect(dispatchedSaves()[1]).toEqual({game: 'g5', scoreTeamHome: 3, scoreTeamGuest: 0, joker: 2})
+
+      type('g5', 'Heim', '')
+      type('g5', 'Gast', '')
+      type('g5', 'Heim', '1')
+      type('g5', 'Gast', '1')
+      expect(dispatchedSaves().at(-1)).toEqual({game: 'g5', scoreTeamHome: 1, scoreTeamGuest: 1, joker: 1})
+    })
+
     it('should keep the digits of a failed save and try again', () => {
       render()
       type('g1', 'Heim', '2')
@@ -426,7 +440,7 @@ describe('DashboardComponent', () => {
       now.set(new Date('2026-06-18T18:00:00'))
       fixture.detectChanges()
     }
-    const inPlay = () => Array.from(element().querySelectorAll('bet-games-in-play li')).map(game => textOf(game))
+    const inPlay = () => Array.from(element().querySelectorAll('bet-games-in-play li')).map(game => spacedTextOf(game))
 
     it('should move a game to the games in play and load its successor', () => {
       render()
@@ -460,6 +474,20 @@ describe('DashboardComponent', () => {
       expect(store.dispatch).not.toHaveBeenCalledWith(reloadDashboard())
     })
 
+    it('should load successors again once a row with unsaved digits is gone', () => {
+      render()
+      type('g1', 'Gast', '1')
+      kickOffFirstGame()
+      const games = mockDashboard.nextGames.games.slice(1)
+      setState({loadedAt: new Date('2026-06-18T18:01:00'), data: {...mockDashboard, nextGames: {games, furtherOpenGames: 7}}})
+      expect(store.dispatch).not.toHaveBeenCalledWith(reloadDashboard())
+
+      now.set(new Date('2026-06-18T21:00:00'))
+      fixture.detectChanges()
+      expect(shownGames()).toEqual(['g3', 'g4', 'g5'])
+      expect(store.dispatch).toHaveBeenLastCalledWith(reloadDashboard())
+    })
+
     it('should lock a row whose Bet the service rejected because of the kick-off', () => {
       render()
       setState({savings: {g1: saving('locked')}})
@@ -490,7 +518,7 @@ describe('DashboardComponent', () => {
     it('should read the Bet, the Result and the Points as text, with their sum in the heading', () => {
       render()
       expect(text('bet-latest-results')).toContain('+20 Punkte')
-      expect(textOf(results()[0])).toContain('Dein Tipp 2:1, Resultat 2:1, 20 Punkte.')
+      expect(spacedTextOf(results()[0])).toContain('Dein Tipp 2:1, Resultat 2:1, 20 Punkte.')
       expect(results()[0].querySelectorAll('.strip .-on')).toHaveLength(4)
     })
 
@@ -504,16 +532,16 @@ describe('DashboardComponent', () => {
           ]
         }
       })
-      expect(textOf(results()[0])).toContain('Kein Tipp, Resultat 1:1, 0 Punkte.')
-      expect(textOf(results()[0])).toContain('Resultat angepasst')
-      expect(textOf(results()[1])).toContain('×3 verschenkt')
+      expect(spacedTextOf(results()[0])).toContain('Kein Tipp, Resultat 1:1, 0 Punkte.')
+      expect(spacedTextOf(results()[0])).toContain('Resultat angepasst')
+      expect(spacedTextOf(results()[1])).toContain('×3 verschenkt')
     })
 
     it('should open the Points breakdown on the phone and always show it in two zones', () => {
       render()
       expect(results()[0].querySelector('dl')).toBeNull()
       click('Punkteverteilung')
-      expect(textOf(results()[0].querySelector('dl'))).toContain('Heimtore 2 / 2')
+      expect(spacedTextOf(results()[0].querySelector('dl'))).toContain('Heimtore 2 / 2')
 
       isTwoZone.set(true)
       fixture.detectChanges()

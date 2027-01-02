@@ -39,7 +39,6 @@ export function mockEntry(position: number, username: string, points: number, is
 
 const statistics = {exactBets: 4, pointsPerBet: 3.9, wastedJokers: 1, correctWinnerRate: 58}
 
-// five next Games, the clock of the tests shows 2026-06-18 17:46
 export const mockDashboard: DashboardData = {
   phase: 'RUNNING',
   application: {status: 'APPROVED', payment: null},

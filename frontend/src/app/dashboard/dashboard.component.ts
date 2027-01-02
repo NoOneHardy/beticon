@@ -73,7 +73,10 @@ export class DashboardComponent implements OnInit {
   private readonly rejectedIds = computed(() =>
     this.loadedNextGames().filter(({id}) => this.savings()[id]?.status === 'locked').map(({id}) => id)
   )
-  private readonly busyIds = signal<ReadonlySet<string>>(new Set())
+  private readonly reportedBusyIds = signal<ReadonlySet<string>>(new Set())
+  private readonly busyIds = computed(() =>
+    this.loadedNextGames().map(({id}) => id).filter(id => this.reportedBusyIds().has(id))
+  )
   private readonly kickOffs = linkedSignal<KickOffSituation, KickOffs>({
     source: () => ({
       loadedAt: this.loadedAt(),
@@ -82,7 +85,7 @@ export class DashboardComponent implements OnInit {
     }),
     computation: (situation, previous) => decideKickOffs(situation, previous?.value)
   })
-  private readonly reloadedForIds = new Set<string>()
+  private readonly reloadedForIds = signal<ReadonlySet<string>>(new Set())
 
   private readonly loadedNextGames = computed<BetGame[]>(() => this.data()?.nextGames.games ?? [])
   readonly lockedIds = computed<ReadonlySet<string>>(() =>
@@ -130,7 +133,7 @@ export class DashboardComponent implements OnInit {
   }
 
   onBusyChange({gameId, isBusy}: { gameId: string, isBusy: boolean }): void {
-    this.busyIds.update(ids => {
+    this.reportedBusyIds.update(ids => {
       const others = [...ids].filter(id => id !== gameId)
       return new Set(isBusy ? [...others, gameId] : others)
     })
@@ -141,13 +144,12 @@ export class DashboardComponent implements OnInit {
     this.store.dispatch(reloadDashboard())
   }
 
-  // A reload would take away a locked row and hides nothing while the player types, so it waits.
   private loadSuccessorsOfMovedGames(): void {
-    const isUndisturbed = this.busyIds().size === 0 && this.lockedIds().size === 0
-    const newlyMoved = [...this.kickOffs().movedIds].filter(id => !this.reloadedForIds.has(id))
+    const isUndisturbed = this.busyIds().length === 0 && this.lockedIds().size === 0
+    const newlyMoved = [...this.kickOffs().movedIds].filter(id => !this.reloadedForIds().has(id))
     if (!isUndisturbed || newlyMoved.length === 0) return
 
-    newlyMoved.forEach(id => this.reloadedForIds.add(id))
+    this.reloadedForIds.update(ids => new Set([...ids, ...newlyMoved]))
     this.store.dispatch(reloadDashboard())
   }
 

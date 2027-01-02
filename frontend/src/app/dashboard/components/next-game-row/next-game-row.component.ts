@@ -29,7 +29,7 @@ export class NextGameRowComponent {
 
   private readonly homeBox = viewChild.required<ElementRef<HTMLInputElement>>('homeBox')
   private readonly hasFocus = signal(false)
-  private isRestoring = false
+  private readonly restoredJoker = signal<Bet['joker'] | null>(null)
 
   private readonly draft = linkedSignal<Bet | null, Digits>({
     source: () => this.game().bet,
@@ -62,29 +62,29 @@ export class NextGameRowComponent {
     const value = onlyDigits(box.value)
     if (value !== box.value) box.value = value
     this.draft.update(draft => ({...draft, [side]: value}))
-    this.isRestoring = false
+    if (isEmpty(this.draft())) this.restoredJoker.set(null)
 
     const bet = this.game().bet
     const isSaving = this.saving()?.status === 'saving'
     if (isEmpty(this.draft()) ? !!bet || isSaving : isComplete(this.draft())) this.save()
   }
 
-  save(joker = this.game().bet?.joker ?? 1): void {
+  save(): void {
     const {home, guest} = this.draft()
     this.store.dispatch(saveBet({
       bet: {
         game: this.game().id,
         scoreTeamHome: home === '' ? null : Number(home),
         scoreTeamGuest: guest === '' ? null : Number(guest),
-        joker: isEmpty(this.draft()) ? 1 : joker
+        joker: isEmpty(this.draft()) ? 1 : this.game().bet?.joker ?? this.restoredJoker() ?? 1
       }
     }))
   }
 
   undo(removed: Bet): void {
     this.draft.set(toDigits(removed))
-    this.isRestoring = true
-    this.save(removed.joker)
+    this.restoredJoker.set(removed.joker)
+    this.save()
     this.homeBox().nativeElement.focus()
   }
 
@@ -98,9 +98,11 @@ export class NextGameRowComponent {
   }
 
   private announce(status: BetSaving['status'] | undefined): void {
-    const message = this.isRestoring && status === 'saved'
+    const isRestored = status === 'saved' && this.restoredJoker() !== null
+    const message = isRestored
       ? 'Tipp wiederhergestellt'
       : announcement(status, this.name(), this.game().bet, this.saving())
+    if (isRestored) this.restoredJoker.set(null)
     if (message) void this.announcer.announce(message)
   }
 }
