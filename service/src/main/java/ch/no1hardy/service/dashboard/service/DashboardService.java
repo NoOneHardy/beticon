@@ -12,13 +12,11 @@ import ch.no1hardy.service.dashboard.web.FinishedRes;
 import ch.no1hardy.service.dashboard.web.HomeRes;
 import ch.no1hardy.service.dashboard.web.HostCountsRes;
 import ch.no1hardy.service.dashboard.web.JackpotRes;
-import ch.no1hardy.service.dashboard.web.LatestResultsRes;
 import ch.no1hardy.service.dashboard.web.PaymentRes;
 import ch.no1hardy.service.dashboard.web.StatisticsRes;
 import ch.no1hardy.service.game.BetGameRes;
 import ch.no1hardy.service.game.BetLookup;
 import ch.no1hardy.service.game.GameService;
-import ch.no1hardy.service.game.LatestResultRes;
 import ch.no1hardy.service.game.TournamentPhase;
 import ch.no1hardy.service.game.TournamentService;
 import ch.no1hardy.service.leaderboard.LeaderboardService;
@@ -60,7 +58,7 @@ public class DashboardService {
                         : Optional.empty(),
                 gameService.getNextGames(),
                 gamesInPlay,
-                getLatestResults(),
+                gameService.getLatestResults(),
                 jokerStatusService.getStatus(user.id()),
                 leaderboardService.getStanding(user.id()),
                 leaderboardService.getExcerpt(user.id()),
@@ -79,14 +77,6 @@ public class DashboardService {
                 ApplicationStatus.PENDING,
                 Optional.of(new PaymentRes(participation.fee(), participation.twintNumber()))
         );
-    }
-
-    private LatestResultsRes getLatestResults() {
-        List<LatestResultRes> results = gameService.getLatestResults();
-        int points = results.stream()
-                .mapToInt(result -> result.game().earnedPoints())
-                .sum();
-        return new LatestResultsRes(points, results);
     }
 
     private StatisticsRes getStatistics(String userId, List<RankingRes> leaderboard) {

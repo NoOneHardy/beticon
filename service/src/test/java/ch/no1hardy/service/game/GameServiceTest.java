@@ -61,7 +61,7 @@ public class GameServiceTest extends GameModuleTestBase {
 
         assertThat(service.getNextGames().games()).isEmpty();
         assertThat(service.getGamesInPlay()).isEmpty();
-        assertThat(service.getLatestResults()).isEmpty();
+        assertThat(service.getLatestResults().games()).isEmpty();
     }
 
     @Test
@@ -75,6 +75,6 @@ public class GameServiceTest extends GameModuleTestBase {
 
         assertThat(service.getNextGames().games()).extracting(BetGameRes::id).containsExactly("next");
         assertThat(service.getGamesInPlay()).extracting(BetGameRes::id).containsExactly("in-play");
-        assertThat(service.getLatestResults()).isEmpty();
+        assertThat(service.getLatestResults().games()).isEmpty();
     }
 }

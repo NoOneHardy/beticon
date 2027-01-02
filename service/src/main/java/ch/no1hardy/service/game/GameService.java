@@ -92,7 +92,7 @@ public class GameService {
         );
     }
 
-    public List<LatestResultRes> getLatestResults() {
+    public LatestResultsRes getLatestResults() {
         List<Game> latest = getAllActiveGames().stream()
                 .filter(Game::hasResult)
                 .sorted(Comparator.comparing((Game game) -> game.getResult().getUpdatedAt()).reversed())
@@ -100,9 +100,18 @@ public class GameService {
                 .toList();
         List<BetGameRes> games = responses.toDto(latest);
 
-        return IntStream.range(0, latest.size())
-                .mapToObj(i -> new LatestResultRes(games.get(i), latest.get(i).getResult().isModified()))
-                .toList();
+        int points = games.stream()
+                .map(BetGameRes::bet)
+                .filter(bet -> bet != null && bet.points() != null)
+                .mapToInt(bet -> bet.points().total())
+                .sum();
+
+        return new LatestResultsRes(
+                points,
+                IntStream.range(0, latest.size())
+                        .mapToObj(i -> new LatestResultRes(games.get(i), latest.get(i).getResult().isModified()))
+                        .toList()
+        );
     }
 
     public int countActiveGames() {

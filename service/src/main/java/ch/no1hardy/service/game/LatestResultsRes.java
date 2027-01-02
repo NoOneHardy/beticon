@@ -1,6 +1,4 @@
-package ch.no1hardy.service.dashboard.web;
-
-import ch.no1hardy.service.game.LatestResultRes;
+package ch.no1hardy.service.game;
 
 import java.util.List;
 

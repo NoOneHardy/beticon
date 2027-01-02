@@ -2,6 +2,7 @@ package ch.no1hardy.service.dashboard.web;
 
 import ch.no1hardy.service.bet.JokerStatusRes;
 import ch.no1hardy.service.game.BetGameRes;
+import ch.no1hardy.service.game.LatestResultsRes;
 import ch.no1hardy.service.game.NextGamesRes;
 import ch.no1hardy.service.game.TournamentPhase;
 import ch.no1hardy.service.leaderboard.LeaderboardEntryRes;
